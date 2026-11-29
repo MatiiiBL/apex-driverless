@@ -68,6 +68,37 @@ struct SteeringNoise {
     double stddev = 0.002;  // rad (0.11 deg)
 };
 
+// How far the true sensors are from what the car's software assumes about them: no calibration
+// is exact. Each error is drawn once per run from a zero-mean normal with these standard
+// deviations; 0 (every default) leaves that sensor exact. The magnitudes in docs/sim.md
+// ("Calibration") are modelling choices for a carefully calibrated car, not measurements.
+struct CalibrationErrors {
+    double lidar_yaw = 0.0;        // rad: the LiDAR's rotation about the vertical
+    double lidar_position = 0.0;   // m: its mount's offset, along each horizontal body axis
+    double camera_yaw = 0.0;       // rad: the camera's bearing zero
+    double wheel_radius = 0.0;     // relative: the tires' rolling radius against the nominal
+    double steering_offset = 0.0;  // rad: the wheels' angle when the steering reads zero
+    double imu_yaw = 0.0;          // rad: the IMU's misalignment about the vertical
+    double lidar_clock = 0.0;      // s: the LiDAR's stamps against the IMU's clock
+    double camera_clock = 0.0;     // s: the camera's
+};
+
+// One run's draw of the errors above.
+struct SensorErrors {
+    double lidar_yaw = 0.0;
+    double lidar_dx = 0.0;
+    double lidar_dy = 0.0;
+    double camera_yaw = 0.0;
+    double wheel_radius = 0.0;
+    double steering_offset = 0.0;
+    double imu_yaw = 0.0;
+    double lidar_clock = 0.0;
+    double camera_clock = 0.0;
+};
+
+// Draws each error from N(0, its standard deviation), in the order of the fields.
+[[nodiscard]] SensorErrors draw_sensor_errors(const CalibrationErrors& stddev, Rng& rng);
+
 struct SensorNoise {
     LidarNoise lidar;
     CameraNoise camera;
@@ -85,6 +116,8 @@ struct SensorNoise {
 
 // Throws std::invalid_argument naming the first noise parameter that is negative or non-finite.
 void validate_noise(const SensorNoise& noise);
+// The same for the calibration errors' standard deviations.
+void validate_calibration(const CalibrationErrors& stddev);
 
 // The IMU's biases, which the World carries from one sample to the next.
 struct ImuBias {

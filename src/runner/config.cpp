@@ -59,16 +59,27 @@ void to_json(json& j, const Latencies& l) {
          {"wheels", l.wheels},
          {"steering", l.steering},
          {"camera", l.camera},
-         {"lidar", l.lidar}};
+         {"lidar", l.lidar},
+         {"lidar_jitter", l.lidar_jitter},
+         {"camera_jitter", l.camera_jitter},
+         {"lidar_drop", l.lidar_drop},
+         {"camera_drop", l.camera_drop}};
 }
 
 void from_json(const json& j, Latencies& l) {
-    reject_unknown_keys(j, {"imu", "wheels", "steering", "camera", "lidar"}, "latency");
+    reject_unknown_keys(j,
+                        {"imu", "wheels", "steering", "camera", "lidar", "lidar_jitter",
+                         "camera_jitter", "lidar_drop", "camera_drop"},
+                        "latency");
     read_optional(j, "imu", l.imu);
     read_optional(j, "wheels", l.wheels);
     read_optional(j, "steering", l.steering);
     read_optional(j, "camera", l.camera);
     read_optional(j, "lidar", l.lidar);
+    read_optional(j, "lidar_jitter", l.lidar_jitter);
+    read_optional(j, "camera_jitter", l.camera_jitter);
+    read_optional(j, "lidar_drop", l.lidar_drop);
+    read_optional(j, "camera_drop", l.camera_drop);
 }
 
 void to_json(json& j, const DnfRules& r) {
@@ -116,6 +127,7 @@ void to_json(json& j, const RunConfig& c) {
          {"sensor_noise_scale", c.sensor_noise_scale},
          {"friction_scale", c.friction_scale},
          {"grip", c.grip},
+         {"calibration", c.calibration},
          {"latency", c.latency},
          {"control_period", c.control_period},
          {"seed", c.seed},
@@ -130,7 +142,7 @@ void from_json(const json& j, RunConfig& c) {
     reject_unknown_keys(
         j,
         {"name", "track", "vehicle", "nominal", "rig", "noise", "sensor_noise_scale",
-         "friction_scale", "grip", "latency", "control_period", "seed", "oracles",
+         "friction_scale", "grip", "calibration", "latency", "control_period", "seed", "oracles",
          "perception_oracle", "stack", "dnf", "log_period"},
         "run");
     read_optional(j, "name", c.name);
@@ -143,6 +155,7 @@ void from_json(const json& j, RunConfig& c) {
     read_optional(j, "sensor_noise_scale", c.sensor_noise_scale);
     read_optional(j, "friction_scale", c.friction_scale);
     read_optional(j, "grip", c.grip);
+    read_optional(j, "calibration", c.calibration);
     read_optional(j, "latency", c.latency);
     read_optional(j, "control_period", c.control_period);
     read_optional(j, "seed", c.seed);
@@ -173,6 +186,11 @@ void validate(const RunConfig& c) {
     (void)to_ticks(c.latency.steering, "latency.steering");
     (void)to_ticks(c.latency.camera, "latency.camera");
     (void)to_ticks(c.latency.lidar, "latency.lidar");
+    (void)to_ticks(c.latency.lidar_jitter, "latency.lidar_jitter");
+    (void)to_ticks(c.latency.camera_jitter, "latency.camera_jitter");
+    for (const double p : {c.latency.lidar_drop, c.latency.camera_drop}) {
+        if (!(p >= 0.0 && p < 1.0)) throw std::invalid_argument("latency: drops must be in [0, 1)");
+    }
     if (to_ticks(c.control_period, "control_period") == 0) {
         throw std::invalid_argument("control_period must be at least 1 ms");
     }
@@ -184,6 +202,7 @@ void validate(const RunConfig& c) {
         throw std::invalid_argument("friction_scale must be finite and positive");
     }
     sim::validate_grip(c.grip);
+    sim::validate_calibration(c.calibration);
     if (!(c.dnf.stall_speed >= 0.0) || !(c.dnf.stall_time > 0.0) || !(c.dnf.max_off_track > 0.0) ||
         !(c.dnf.time_limit > 0.0) || !(c.dnf.stop_timeout > 0.0) || !(c.dnf.stop_zone > 0.0)) {
         throw std::invalid_argument("dnf: thresholds must be positive");

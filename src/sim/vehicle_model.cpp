@@ -150,6 +150,10 @@ void VehicleModel::reset(const VehicleState& state, Time time) {
     state_.ay = now.ay;
 }
 
+void VehicleModel::set_steering_offset(double offset) {
+    if (std::isfinite(offset)) steering_offset_ = offset;
+}
+
 void VehicleModel::set_axle_grip(double front, double rear) {
     if (finite_positive(front)) grip_front_ = front;
     if (finite_positive(rear)) grip_rear_ = rear;
@@ -189,7 +193,9 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
     const double vx = x[kVx];
     const double vy = x[kVy];
     const double r = x[kR];
-    const double steer = x[kSteer];
+    // The actuator's angle, and the wheels' angle: off by the steering's zero error, if any.
+    const double actuator = x[kSteer];
+    const double steer = actuator + steering_offset_;
     const double length = p.wheelbase();
 
     Evaluation out;
@@ -197,7 +203,7 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
     TireForces& f = out.forces;
 
     // Actuators.
-    dx[kSteer] = std::clamp((steer_target_ - steer) / p.steer_time_constant, -p.max_steer_rate,
+    dx[kSteer] = std::clamp((steer_target_ - actuator) / p.steer_time_constant, -p.max_steer_rate,
                             p.max_steer_rate);
     dx[kForce] = (force_target_ - x[kForce]) / p.drive_time_constant;
     double applied = x[kForce];

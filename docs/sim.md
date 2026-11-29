@@ -356,6 +356,28 @@ nothing about which are false. These defaults are modelling choices, set so that
 reliable to about 15 m and detection fades out by about 28 m; the camera tests check the
 simulated statistics against these formulas over 4,000 frames.
 
+### Calibration
+
+The car's software assumes its sensors are exactly where and what the rig says. A real car's
+calibration is never exact, and every error is systematic: it biases every measurement the
+same way for the whole run. `CalibrationErrors` (sim/sensors.hpp, `WorldConfig::calibration`)
+gives each error a standard deviation, the World draws one value per run from its own stream
+(`World::sensor_errors()`), and the software is told none of them. All are 0 by default.
+
+| Error | How it acts | Scenario value (1 sigma) |
+|---|---|---|
+| `lidar_yaw`, `lidar_position` | the true LiDAR is turned about the vertical and moved on its mount: every point comes from where the true sensor is | 0.2 degrees, 1 cm |
+| `camera_yaw` | the camera's bearing zero: every detection's bearing is off | 0.3 degrees |
+| `wheel_radius` | the tires' rolling radius against the nominal (pressure, temperature, wear): wheel speeds read the ground speed over 1 + e | 1 % |
+| `steering_offset` | the wheels' angle when the actuator and the steering sensor read zero | 0.3 degrees |
+| `imu_yaw` | the IMU turned about the vertical: it reads part of ay as ax | 0.5 degrees |
+| `lidar_clock`, `camera_clock` | stamps off against the IMU's clock, as without hardware time sync | 2 ms, 5 ms |
+
+The scenario values are modelling choices for a carefully calibrated car, not measurements; a
+LiDAR turned by 0.2 degrees puts a cone 20 m away 7 cm to the side. AMZ synchronizes their
+LiDARs to a GNSS clock (Andresen et al., IROS 2020, section III-A), which this does not assume.
+The tests check each error's effect on its sensor (`Calibration` tests).
+
 ## Race officials
 
 `RaceMonitor` applies the FS trackdrive scoring from the truth after every tick:

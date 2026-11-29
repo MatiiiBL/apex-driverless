@@ -48,6 +48,13 @@ same tick reach the driver in the order the sensors produced them: a camera fram
 60 ms with 40 ms of latency is handed over before the IMU sample stamped at 100 ms. Each push
 and pop costs O(log n) for the n messages in flight, about a dozen at the default rates.
 
+**Jitter and drops** (`latency.lidar_jitter`, `camera_jitter`, `lidar_drop`, `camera_drop`,
+all 0 by default). A real pipeline is not that regular: a scan or frame can arrive later than
+usual, or not at all (a driver that dropped a packet, a detector that overran its period). Each
+LiDAR scan and camera frame (and each oracle observation set in place of a scan) is delayed by a
+further whole number of ticks drawn uniformly in [0, jitter], or lost with probability `drop`,
+from the runner's own stream. Jitter below a sensor's period never reorders its messages.
+
 A consequence the estimator must handle (docs/design.md, section 5.3): when a scan's cones
 arrive, the IMU has already moved the filter 50 ms past the scan's stamp.
 

@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <format>
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -21,6 +22,8 @@ namespace {
 // The runner's own random stream (the oracle's noise), split from the run seed apart from the
 // world's streams.
 constexpr std::uint64_t kOracleStream = 0x0AC1E;
+// The latency jitter and frame drops (Latencies), from a stream of their own.
+constexpr std::uint64_t kTimingStream = 0x71A1E;
 // Slower than this after the last lap, the car has come to rest.
 constexpr double kRestSpeed = 0.1;  // m/s
 // Window for projecting onto a closed reference around the previous projection.
@@ -109,6 +112,18 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
     DelayQueue<InFlight> in_flight;
     std::vector<InFlight> due;
     Rng oracle_rng = Rng(config.seed).split(kOracleStream);
+    Rng timing_rng = Rng(config.seed).split(kTimingStream);
+    const std::int64_t lidar_jitter = to_ticks(config.latency.lidar_jitter, "latency.lidar_jitter");
+    const std::int64_t camera_jitter =
+        to_ticks(config.latency.camera_jitter, "latency.camera_jitter");
+    // Extra ticks of latency for a LiDAR scan (or camera frame), or nothing if it is dropped.
+    auto delivery = [&](bool lidar_message) -> std::optional<std::int64_t> {
+        const double drop = lidar_message ? config.latency.lidar_drop : config.latency.camera_drop;
+        const std::int64_t jitter = lidar_message ? lidar_jitter : camera_jitter;
+        if (drop > 0.0 && timing_rng.bernoulli(drop)) return std::nullopt;
+        if (jitter == 0) return 0;
+        return static_cast<std::int64_t>(timing_rng.index(static_cast<std::size_t>(jitter) + 1));
+    };
     DnfMonitor dnf(config.dnf);
     PhaseAccumulator phases;
     std::size_t transitions_seen = 0;
@@ -130,18 +145,26 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
 
         for (SensorMessage& message : messages) {
             const bool lidar_scan = std::holds_alternative<LidarScan>(message);
-            if (config.oracles.perception &&
-                (lidar_scan || std::holds_alternative<CameraFrame>(message))) {
+            const bool camera_frame = std::holds_alternative<CameraFrame>(message);
+            if (config.oracles.perception && (lidar_scan || camera_frame)) {
                 if (lidar_scan) {
-                    in_flight.push(oracle_observations(truth_track.cones, truth, lidar,
-                                                       config.perception_oracle, stamp_of(message),
-                                                       oracle_rng),
-                                   tick + lidar_latency);
+                    ConeObservations observed = oracle_observations(truth_track.cones, truth, lidar,
+                                                                    config.perception_oracle,
+                                                                    stamp_of(message), oracle_rng);
+                    if (const auto extra = delivery(true)) {
+                        in_flight.push(std::move(observed), tick + lidar_latency + *extra);
+                    }
                 }
                 continue;
             }
             const std::size_t kind = message.index();
-            in_flight.push(std::move(message), tick + latency[kind]);
+            std::int64_t extra = 0;
+            if (lidar_scan || camera_frame) {
+                const std::optional<std::int64_t> late = delivery(lidar_scan);
+                if (!late) continue;
+                extra = *late;
+            }
+            in_flight.push(std::move(message), tick + latency[kind] + extra);
         }
         if (config.oracles.state) driver.on_oracle_state(oracle_state(truth, now));
         due.clear();

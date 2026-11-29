@@ -1,6 +1,7 @@
 # Tests may link apex::sim to generate realistic data, even for the car's modules.
 apex_tests(sim
     SOURCES
+        calibration_test.cpp
         camera_test.cpp
         config_json_test.cpp
         grip_test.cpp

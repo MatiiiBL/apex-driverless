@@ -20,7 +20,10 @@ struct WorldConfig {
     SensorNoise noise;            // sensor noise models (sim/sensors.hpp)
     double friction_scale = 1.0;  // multiplies both axles' mu: a dusty or damp track
     GripConfig grip;              // patches of lower grip along the track (sim/grip.hpp)
-    std::uint64_t seed = 1;       // every random draw in the world derives from this
+    // The true sensors' errors against `rig` and the nominal car, drawn once per run
+    // (sim/sensors.hpp); the car's software assumes none.
+    CalibrationErrors calibration;
+    std::uint64_t seed = 1;  // every random draw in the world derives from this
 };
 
 // The simulated world: one car on one track, its sensors, and the race officials.
@@ -53,6 +56,8 @@ public:
     [[nodiscard]] const Track& track() const;
     [[nodiscard]] const RaceMonitor& race() const;
     [[nodiscard]] const WorldConfig& config() const;
+    // This run's draw of config().calibration.
+    [[nodiscard]] const SensorErrors& sensor_errors() const;
 
 private:
     struct Impl;

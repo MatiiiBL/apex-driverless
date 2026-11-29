@@ -178,7 +178,9 @@ may read them**: a stack test shuffles every truth id and requires identical com
 | actuators | | steering 30 ms dead time + 30 ms lag; drive 20 ms + 50 ms |
 
 The runner models processing latency by delivering LiDAR and camera messages to the stack after
-their stamps (configurable; the defaults above). The estimator therefore receives cone
+their stamps (configurable; the defaults above), optionally with jitter and dropped frames
+(runner.md). The simulator can also offset the LiDAR's and camera's stamps against the IMU's
+clock (sim.md, "Calibration"), so a stamp is not always the exact tick a sensor fired on. The estimator therefore receives cone
 observations stamped 50 ms before its newest IMU sample, and must handle it (section 5.3).
 
 ## 5. Module contracts

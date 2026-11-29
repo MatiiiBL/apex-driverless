@@ -41,6 +41,13 @@ struct Latencies {
     double steering = 0.0;
     double camera = 0.040;  // the cone detector
     double lidar = 0.050;   // perception
+    // Real pipelines are not that regular. Each LiDAR scan and camera frame is late by a further
+    // whole number of ticks drawn uniformly in [0, jitter], and lost with probability `drop` (a
+    // frame the driver or the network dropped, or a detector that overran). 0: none, the default.
+    double lidar_jitter = 0.0;   // s, a whole number of ticks
+    double camera_jitter = 0.0;  // s
+    double lidar_drop = 0.0;     // probability per scan
+    double camera_drop = 0.0;    // probability per frame
 };
 
 void to_json(nlohmann::json& j, const Latencies& latencies);
@@ -95,6 +102,9 @@ struct RunConfig {
     double sensor_noise_scale = 1.0;
     double friction_scale = 1.0;  // the track's grip relative to the tires' nominal mu
     sim::GripConfig grip;         // patches of lower grip along the track (sim/grip.hpp)
+    // The true sensors' calibration errors, drawn per run (sim::CalibrationErrors); the car's
+    // software assumes none.
+    sim::CalibrationErrors calibration;
     Latencies latency;
     double control_period = 0.02;  // s, a whole number of ticks
     std::uint64_t seed = 1;        // every random draw of the run derives from it

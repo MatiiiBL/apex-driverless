@@ -120,6 +120,9 @@ public:
     // Where the track grips less under one axle than the other (sim/grip.hpp): multiplies each
     // axle's friction on top of friction_scale, from the next step on. 1 and 1 by default.
     void set_axle_grip(double front, double rear);
+    // A steering zero error: the wheels point `offset` rad to the left of the actuator's angle,
+    // which is what VehicleState::steer and the steering sensor report. 0 by default.
+    void set_steering_offset(double offset);
     // Steps whose result was not finite: the car was stopped where it stood. Always zero unless
     // something is badly wrong; tests check it.
     [[nodiscard]] std::size_t recoveries() const { return recoveries_; }
@@ -146,6 +149,7 @@ private:
 
     VehicleParams params_;
     double friction_scale_ = 1.0;
+    double steering_offset_ = 0.0;
     double grip_front_ = 1.0;
     double grip_rear_ = 1.0;
     VehicleState state_;

@@ -21,7 +21,8 @@ enum class Stream : std::uint64_t {
     Steering = 3,
     Camera = 4,
     Lidar = 5,
-    Grip = 6
+    Grip = 6,
+    Calibration = 7
 };
 
 Rng stream(std::uint64_t seed, Stream which) {
@@ -40,6 +41,14 @@ std::int64_t period_ticks(double rate_hz, const char* sensor) {
             "World: {} rate {} Hz does not divide the 1 kHz physics rate", sensor, rate_hz));
     }
     return static_cast<std::int64_t>(whole);
+}
+
+// The body pose that puts a sensor modelled at `mount` (axes parallel to the body) where the true
+// sensor is: at the mount moved by (dx, dy) and turned by `yaw`. Sensor models placed at this
+// pose see what the miscalibrated sensor sees.
+Pose2 misplaced(const Pose2& body, const Vec3& mount, double dx, double dy, double yaw) {
+    const Pose2 sensor = body.compose({mount.x() + dx, mount.y() + dy, yaw});
+    return sensor.compose({-mount.x(), -mount.y(), 0.0});
 }
 
 bool finite(const Vec3& v) {
@@ -85,6 +94,10 @@ struct World::Impl {
         validate_noise(config.noise);
         validate_rig(config.rig);
         validate_grip(config.grip);
+        validate_calibration(config.calibration);
+        Rng calibration_rng = stream(config.seed, Stream::Calibration);
+        errors = draw_sensor_errors(config.calibration, calibration_rng);
+        vehicle.set_steering_offset(errors.steering_offset);
         Rng grip_rng = stream(config.seed, Stream::Grip);
         patches = grip_patches(config.grip, track.centerline.length(), grip_rng);
         for (std::size_t i = 0; i < track.cones.size(); ++i) {
@@ -121,15 +134,71 @@ struct World::Impl {
         while (poses.size() > history_size) poses.pop_front();
     }
 
+    [[nodiscard]] bool lidar_misplaced() const {
+        return errors.lidar_dx != 0.0 || errors.lidar_dy != 0.0 || errors.lidar_yaw != 0.0;
+    }
+    [[nodiscard]] Pose2 lidar_pose(const Pose2& body) const {
+        if (!lidar_misplaced()) return body;
+        return misplaced(body, config.rig.lidar.mount, errors.lidar_dx, errors.lidar_dy,
+                         errors.lidar_yaw);
+    }
+
     [[nodiscard]] LidarScan scan(Time now) {
         const LidarGeometry& lidar = config.rig.lidar;
+        LidarScan result;
         if (!lidar.rolling_scan) {
-            return simulate_lidar(lidar, config.noise.lidar, vehicle.state(), track.cones, now,
-                                  lidar_rng);
+            VehicleState state = vehicle.state();
+            state.pose = lidar_pose(state.pose);
+            result = simulate_lidar(lidar, config.noise.lidar, state, track.cones, now, lidar_rng);
+        } else {
+            history.clear();
+            for (const Pose2& pose : poses) history.push_back(lidar_pose(pose));
+            result = simulate_lidar(lidar, config.noise.lidar, PoseHistory{history, kTickSeconds},
+                                    track.cones, now, lidar_rng);
         }
-        history.assign(poses.begin(), poses.end());
-        return simulate_lidar(lidar, config.noise.lidar, PoseHistory{history, kTickSeconds},
-                              track.cones, now, lidar_rng);
+        if (errors.lidar_clock != 0.0) result.stamp += errors.lidar_clock;
+        return result;
+    }
+
+    [[nodiscard]] CameraFrame frame(Time now) {
+        VehicleState state = vehicle.state();
+        if (errors.camera_yaw != 0.0) {
+            state.pose =
+                misplaced(state.pose, config.rig.camera.mount, 0.0, 0.0, errors.camera_yaw);
+        }
+        CameraFrame result = simulate_camera(config.rig.camera, config.noise.camera, state,
+                                             track.cones, now, camera_rng);
+        if (errors.camera_clock != 0.0) result.stamp += errors.camera_clock;
+        return result;
+    }
+
+    [[nodiscard]] ImuSample imu(Time now) {
+        const double period = static_cast<double>(imu_period) * kTickSeconds;
+        ImuSample sample =
+            simulate_imu(config.noise.imu, vehicle.state(), now, period, imu_bias, imu_rng);
+        if (errors.imu_yaw != 0.0) {
+            // The IMU's axes are turned by imu_yaw: it reads the body's force in its own axes.
+            const double c = std::cos(errors.imu_yaw);
+            const double s = std::sin(errors.imu_yaw);
+            const double ax = sample.ax;
+            const double ay = sample.ay;
+            sample.ax = c * ax + s * ay;
+            sample.ay = -s * ax + c * ay;
+        }
+        return sample;
+    }
+
+    [[nodiscard]] WheelSpeeds wheels(Time now) {
+        WheelSpeeds speeds =
+            simulate_wheel_speeds(config.vehicle, config.noise.wheels, vehicle.state(),
+                                  vehicle.tire_forces(), now, wheel_rng);
+        if (errors.wheel_radius != 0.0) {
+            // A larger tire turns slower for the same ground speed; the sensor assumes the
+            // nominal radius.
+            speeds.front /= 1.0 + errors.wheel_radius;
+            speeds.rear /= 1.0 + errors.wheel_radius;
+        }
+        return speeds;
     }
 
     Track track;
@@ -150,6 +219,7 @@ struct World::Impl {
     ImuBias imu_bias;
     // The car's pose at each of the last ticks, for a rolling LiDAR scan; empty otherwise.
     std::vector<GripPatch> patches;  // of this run, drawn once
+    SensorErrors errors;             // of this run, drawn once
     std::size_t history_size = 0;
     std::deque<Pose2> poses;
     std::vector<Pose2> history;  // scratch: `poses`, contiguous
@@ -178,20 +248,13 @@ std::vector<SensorMessage> World::step() {
 
     std::vector<SensorMessage> messages;
     const SensorNoise& noise = w.config.noise;
-    if (w.tick % w.imu_period == 0) {
-        const double period = static_cast<double>(w.imu_period) * kTickSeconds;
-        messages.emplace_back(simulate_imu(noise.imu, truth, now, period, w.imu_bias, w.imu_rng));
-    }
-    if (w.tick % w.wheel_period == 0) {
-        messages.emplace_back(simulate_wheel_speeds(w.config.vehicle, noise.wheels, truth,
-                                                    w.vehicle.tire_forces(), now, w.wheel_rng));
-    }
+    if (w.tick % w.imu_period == 0) messages.emplace_back(w.imu(now));
+    if (w.tick % w.wheel_period == 0) messages.emplace_back(w.wheels(now));
     if (w.tick % w.steering_period == 0) {
         messages.emplace_back(simulate_steering(noise.steering, truth, now, w.steering_rng));
     }
     if (w.tick % w.camera_period == 0) {
-        messages.emplace_back(simulate_camera(w.config.rig.camera, noise.camera, truth,
-                                              w.track.cones, now, w.camera_rng));
+        messages.emplace_back(w.frame(now));
     }
     if (w.tick % w.lidar_period == 0) {
         messages.emplace_back(w.scan(now));
@@ -216,6 +279,9 @@ const RaceMonitor& World::race() const {
 }
 const WorldConfig& World::config() const {
     return impl_->config;
+}
+const SensorErrors& World::sensor_errors() const {
+    return impl_->errors;
 }
 
 }  // namespace apex::sim

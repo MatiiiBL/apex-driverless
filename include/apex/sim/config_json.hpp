@@ -33,5 +33,7 @@ void to_json(nlohmann::json& j, const GripPatch& patch);
 void from_json(const nlohmann::json& j, GripPatch& patch);
 void to_json(nlohmann::json& j, const GripConfig& config);
 void from_json(const nlohmann::json& j, GripConfig& config);
+void to_json(nlohmann::json& j, const CalibrationErrors& errors);
+void from_json(const nlohmann::json& j, CalibrationErrors& errors);
 
 }  // namespace apex::sim

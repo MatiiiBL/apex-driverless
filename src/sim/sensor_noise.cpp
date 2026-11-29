@@ -86,4 +86,33 @@ void validate_noise(const SensorNoise& noise) {
     check(noise.steering.stddev, "steering.stddev");
 }
 
+void validate_calibration(const CalibrationErrors& c) {
+    for (const double v : {c.lidar_yaw, c.lidar_position, c.camera_yaw, c.wheel_radius,
+                           c.steering_offset, c.imu_yaw, c.lidar_clock, c.camera_clock}) {
+        if (!(std::isfinite(v) && v >= 0.0)) {
+            throw std::invalid_argument(
+                "CalibrationErrors: standard deviations must be finite and non-negative");
+        }
+    }
+    // A tire 50% larger than nominal is not a calibration error.
+    if (c.wheel_radius > 0.1) {
+        throw std::invalid_argument("CalibrationErrors: wheel_radius must be at most 0.1");
+    }
+}
+
+SensorErrors draw_sensor_errors(const CalibrationErrors& c, Rng& rng) {
+    // One named draw per field, in order (docs/design.md, section 3).
+    SensorErrors e;
+    e.lidar_yaw = rng.normal(0.0, c.lidar_yaw);
+    e.lidar_dx = rng.normal(0.0, c.lidar_position);
+    e.lidar_dy = rng.normal(0.0, c.lidar_position);
+    e.camera_yaw = rng.normal(0.0, c.camera_yaw);
+    e.wheel_radius = rng.normal(0.0, c.wheel_radius);
+    e.steering_offset = rng.normal(0.0, c.steering_offset);
+    e.imu_yaw = rng.normal(0.0, c.imu_yaw);
+    e.lidar_clock = rng.normal(0.0, c.lidar_clock);
+    e.camera_clock = rng.normal(0.0, c.camera_clock);
+    return e;
+}
+
 }  // namespace apex::sim

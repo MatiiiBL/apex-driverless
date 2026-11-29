@@ -81,6 +81,18 @@ auto fields_of_weights(N& n) {
                                            {"chicane_weight", &n.chicane_weight}}};
 }
 
+template <class N>
+auto fields_of_calibration(N& n) {
+    return std::array<Field<Value<N>>, 8>{{{"lidar_yaw", &n.lidar_yaw},
+                                           {"lidar_position", &n.lidar_position},
+                                           {"camera_yaw", &n.camera_yaw},
+                                           {"wheel_radius", &n.wheel_radius},
+                                           {"steering_offset", &n.steering_offset},
+                                           {"imu_yaw", &n.imu_yaw},
+                                           {"lidar_clock", &n.lidar_clock},
+                                           {"camera_clock", &n.camera_clock}}};
+}
+
 void require_object(const json& j, std::string_view context) {
     if (!j.is_object()) {
         throw std::invalid_argument(std::string(context) + ": expected a JSON object");
@@ -224,6 +236,14 @@ void from_json(const json& j, GripConfig& c) {
     read_optional(j, "random_scale_min", c.random_scale_min);
     read_optional(j, "random_scale_max", c.random_scale_max);
     read_optional(j, "ramp", c.ramp);
+}
+
+void to_json(json& j, const CalibrationErrors& c) {
+    j = json::object();
+    write(j, fields_of_calibration(c));
+}
+void from_json(const json& j, CalibrationErrors& c) {
+    read_strict(j, fields_of_calibration(c), "CalibrationErrors");
 }
 
 }  // namespace apex::sim

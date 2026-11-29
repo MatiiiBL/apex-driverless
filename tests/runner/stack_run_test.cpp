@@ -2,6 +2,7 @@
 // mission, in the simulator (docs/design.md, section 7).
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <utility>
 #include <vector>
@@ -137,6 +138,45 @@ TEST(FullStack, FinishesCleanlyWithRollingScans) {
     RunConfig config = mission(generated(3), 2);
     config.rig.lidar.rolling_scan = true;
     expect_clean_mission(run_stack(config));
+}
+
+// Irregular pipelines: scans and frames late by up to 20 ms more and some lost. The stack sees
+// fewer scans than the LiDAR made and still runs a clean mission.
+TEST(FullStack, FinishesCleanlyWithJitterAndDroppedFrames) {
+    RunConfig config = mission(generated(3), 2);
+    config.latency.lidar_jitter = 0.02;
+    config.latency.camera_jitter = 0.02;
+    config.latency.lidar_drop = 0.2;
+    config.latency.camera_drop = 0.2;
+    const RunResult r = run_stack(config);
+    expect_clean_mission(r);
+    const auto scans = r.compute.at("perception").at("count").get<double>();
+    const double made = std::floor(r.sim_time * 10.0);
+    EXPECT_NEAR(scans / made, 0.8, 0.05);
+}
+
+// Calibration errors of a carefully calibrated car (docs/sim.md, "Calibration"): the mission is
+// still clean, while the map is several times worse than with exact sensors (a turned LiDAR
+// rotates every cone about the car), closer to the decimeters real teams report.
+TEST(FullStack, FinishesCleanlyWithCalibrationErrors) {
+    RunConfig config = mission(generated(3), 2);
+    config.calibration.lidar_yaw = 0.0035;
+    config.calibration.lidar_position = 0.01;
+    config.calibration.camera_yaw = 0.005;
+    config.calibration.wheel_radius = 0.01;
+    config.calibration.steering_offset = 0.005;
+    config.calibration.imu_yaw = 0.009;
+    config.calibration.lidar_clock = 0.002;
+    config.calibration.camera_clock = 0.005;
+    const RunResult r = run_stack(config);
+    EXPECT_TRUE(r.completed) << r.dnf_reason;
+    EXPECT_TRUE(r.stopped);
+    EXPECT_EQ(r.cones_hit, 0U);
+    EXPECT_EQ(r.off_course, 0U);
+    EXPECT_EQ(r.map.false_landmarks, 0U);
+    EXPECT_GT(r.map.coverage, 0.95);
+    EXPECT_GT(r.map.position.rms, 0.05);
+    EXPECT_LT(r.map.position.rms, 0.3);
 }
 
 // The stop is measured against the FS rule: the front of the car past the finish line, all
