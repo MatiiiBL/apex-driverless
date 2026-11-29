@@ -17,25 +17,32 @@ void to_json(json& j, const TrackSpec& spec) {
     switch (spec.source) {
         case TrackSpec::Source::Generated:
             j = {{"seed", spec.seed}};
-            return;
+            break;
         case TrackSpec::Source::Layout:
             j = {{"layout", spec.layout}};
-            return;
+            break;
         case TrackSpec::Source::File:
             j = {{"file", spec.file}};
-            return;
+            break;
         case TrackSpec::Source::Oval:
             j = {{"oval", {{"straight", spec.oval_straight}, {"radius", spec.oval_radius}}}};
-            return;
+            break;
     }
+    if (spec.width > 0.0) j["width"] = spec.width;
+    if (spec.cone_placement > 0.0) j["cone_placement"] = spec.cone_placement;
 }
 
 void from_json(const json& j, TrackSpec& spec) {
-    reject_unknown_keys(j, {"seed", "layout", "file", "oval"}, "track");
-    if (j.size() != 1) {
+    reject_unknown_keys(j, {"seed", "layout", "file", "oval", "width", "cone_placement"}, "track");
+    const auto sources =
+        static_cast<int>(j.contains("seed")) + static_cast<int>(j.contains("layout")) +
+        static_cast<int>(j.contains("file")) + static_cast<int>(j.contains("oval"));
+    if (sources != 1) {
         throw std::invalid_argument("track: give exactly one of seed, layout, file, oval");
     }
     spec = TrackSpec{};
+    read_optional(j, "width", spec.width);
+    read_optional(j, "cone_placement", spec.cone_placement);
     if (j.contains("seed")) {
         spec.source = TrackSpec::Source::Generated;
         spec.seed = j.at("seed").get<std::uint64_t>();
@@ -264,6 +271,14 @@ void validate(const RunConfig& c) {
             "threshold non-negative");
     }
     if (!(c.log_period > 0.0)) throw std::invalid_argument("log_period must be positive");
+    if (!(c.track.width >= 0.0) || !(c.track.width == 0.0 || c.track.width >= 2.0) ||
+        !(c.track.cone_placement >= 0.0) || !(c.track.cone_placement <= 0.5)) {
+        throw std::invalid_argument(
+            "track: width must be 0 (the default) or at least 2 m, cone_placement in [0, 0.5] m");
+    }
+    if (c.track.source == TrackSpec::Source::File && c.track.width > 0.0) {
+        throw std::invalid_argument("track: a saved track has its own width");
+    }
     if (c.track.source == TrackSpec::Source::Oval &&
         (!(c.track.oval_straight > 0.0) || !(c.track.oval_radius > 0.0))) {
         throw std::invalid_argument("track.oval: lengths must be positive");

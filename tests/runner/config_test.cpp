@@ -85,6 +85,20 @@ TEST(RunConfig, RejectsUnknownKeysAtEveryLevel) {
                  std::invalid_argument);
 }
 
+TEST(TrackSpec, WidthAndConePlacementGoWithAnySource) {
+    const TrackSpec spec =
+        json({{"layout", "mixed"}, {"width", 3.0}, {"cone_placement", 0.05}}).get<TrackSpec>();
+    EXPECT_EQ(spec.source, TrackSpec::Source::Layout);
+    EXPECT_EQ(spec.width, 3.0);
+    EXPECT_EQ(spec.cone_placement, 0.05);
+    EXPECT_EQ(json(spec).get<TrackSpec>().width, 3.0);
+    EXPECT_FALSE(json(json({{"seed", 2}}).get<TrackSpec>()).contains("width"));
+    EXPECT_THROW((void)json({{"width", 3.0}}).get<TrackSpec>(), std::invalid_argument);
+    RunConfig config;
+    config.track.width = 1.0;
+    EXPECT_THROW(validate(config), std::invalid_argument);
+}
+
 TEST(TrackSpec, EachForm) {
     EXPECT_EQ(json({{"seed", 3}}).get<TrackSpec>().seed, 3U);
     EXPECT_EQ(json({{"layout", "hairpins"}}).get<TrackSpec>().layout, "hairpins");

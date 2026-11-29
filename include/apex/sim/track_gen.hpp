@@ -5,6 +5,7 @@
 #include <string_view>
 #include <vector>
 
+#include "apex/core/rng.hpp"
 #include "apex/core/track.hpp"
 #include "apex/sim/track_rules.hpp"
 
@@ -60,6 +61,11 @@ struct SiteConfig {
 
 // Appends the site's cones to `track` (ids continuing its own); nothing for the default config.
 void add_site_cones(Track& track, const SiteConfig& site);
+
+// Cones are placed by hand, with a measuring wheel and a tape: moves every cone of `track` by an
+// error drawn from N(0, stddev) along each axis. The centerline, its widths and the timekeeping
+// line stay as designed, so the race officials still judge the designed lines.
+void place_cones_by_hand(Track& track, double stddev, Rng& rng);
 
 // Fixed layouts for repeatable experiments: "technical" (short and tight: hairpins and
 // chicanes), "flowing" (long and fast: sweepers and long straights) and "mixed".

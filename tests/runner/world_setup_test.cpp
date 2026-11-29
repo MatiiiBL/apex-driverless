@@ -1,8 +1,10 @@
+#include <cmath>
 #include <filesystem>
 #include <stdexcept>
 
 #include <gtest/gtest.h>
 
+#include "apex/core/rng.hpp"
 #include "apex/core/track.hpp"
 #include "apex/runner/run.hpp"
 #include "apex/sim/track_gen.hpp"
@@ -53,6 +55,40 @@ TEST(MakeTrack, FromAFile) {
 
     spec.file = (std::filesystem::path(testing::TempDir()) / "apex_missing_track.json").string();
     EXPECT_THROW((void)make_track(spec), std::runtime_error);
+}
+
+// The FS rules' minimum width (D 8.1.1): the same layout, its cone lines 3 m apart.
+TEST(MakeTrack, NarrowerTracks) {
+    TrackSpec spec;
+    spec.source = TrackSpec::Source::Layout;
+    spec.layout = "mixed";
+    spec.width = 3.0;
+    const Track narrow = make_track(spec);
+    const Track standard = sim::reference_track("mixed");
+    EXPECT_NEAR(narrow.centerline.length(), standard.centerline.length(), 1e-9);
+    EXPECT_DOUBLE_EQ(narrow.centerline[0].width_left, 1.5);
+    EXPECT_DOUBLE_EQ(narrow.centerline[0].width_right, 1.5);
+    EXPECT_NEAR((narrow.timing_line_left - narrow.timing_line_right).norm(), 3.0, 1e-9);
+}
+
+// Hand placement moves every cone by its own small error, the same for the same seed.
+TEST(PlaceConesByHand, SmallSeededErrors) {
+    Track a = sim::reference_track("mixed");
+    Track b = a;
+    const Track designed = a;
+    Rng first(3);
+    Rng second(3);
+    sim::place_cones_by_hand(a, 0.05, first);
+    sim::place_cones_by_hand(b, 0.05, second);
+    double sum_sq = 0.0;
+    for (std::size_t i = 0; i < a.cones.size(); ++i) {
+        EXPECT_EQ(a.cones[i].position, b.cones[i].position);
+        sum_sq += (a.cones[i].position - designed.cones[i].position).squaredNorm();
+    }
+    // Two axes at 5 cm each: an RMS displacement of about 7 cm.
+    EXPECT_NEAR(std::sqrt(sum_sq / static_cast<double>(a.cones.size())), 0.05 * std::sqrt(2.0),
+                0.01);
+    EXPECT_EQ(a.centerline.length(), designed.centerline.length());
 }
 
 TEST(MakeWorldConfig, TrueCarFrictionNoiseAndSeed) {

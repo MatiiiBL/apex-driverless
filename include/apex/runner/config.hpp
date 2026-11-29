@@ -30,6 +30,12 @@ struct TrackSpec {
     std::string file;
     double oval_straight = 40.0;  // m
     double oval_radius = 12.0;    // m
+    // Optional, with any source but a file: the distance between the cone lines (m), 0 for the
+    // builder's 3.5 m (the FS rules' minimum is 3 m, D 8.1.1), and how far off its line each cone
+    // was placed by hand (m, the standard deviation per axis, drawn from the run seed), 0 for
+    // exactly on it. {"layout": "mixed", "width": 3.0, "cone_placement": 0.05}
+    double width = 0.0;
+    double cone_placement = 0.0;
 };
 
 void to_json(nlohmann::json& j, const TrackSpec& spec);

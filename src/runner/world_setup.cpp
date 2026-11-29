@@ -8,13 +8,18 @@
 namespace apex::runner {
 
 Track make_track(const TrackSpec& spec) {
+    TrackBuildOptions build;
+    if (spec.width > 0.0) build.half_width = 0.5 * spec.width;
     switch (spec.source) {
         case TrackSpec::Source::Oval:
-            return make_oval_track(spec.oval_straight, spec.oval_radius);
-        case TrackSpec::Source::Generated:
-            return sim::generate_track(spec.seed);
+            return make_oval_track(spec.oval_straight, spec.oval_radius, build);
+        case TrackSpec::Source::Generated: {
+            sim::TrackGenOptions options;
+            options.build = build;
+            return sim::generate_track(spec.seed, options);
+        }
         case TrackSpec::Source::Layout:
-            return sim::reference_track(spec.layout);
+            return sim::reference_track(spec.layout, build);
         case TrackSpec::Source::File:
             return load_track(spec.file);
     }

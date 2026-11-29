@@ -9,7 +9,7 @@ the oracle inputs an ablation asks for. Results and their methodology are in
 
 | Header (`include/apex/runner/`) | What it holds |
 |---|---|
-| `config.hpp` | `RunConfig` and its JSON form: track, true and nominal car, grip patches (`{"grip": {"random_patches": 4}}`, docs/sim.md, "Grip"), calibration errors (`calibration`, sim.md, "Calibration"), knocked cones (`"knocked_cones": "displaced"`), the site's extra cones (`{"site": {"timing_cones": true, "spare_cones": true}}`), sensor rig (geometry and rates, known to both sides; `{"rig": {"lidar": {"rolling_scan": true}}}` turns on the rolling LiDAR), noise and friction scales, latencies, oracles, module configs, DNF rules |
+| `config.hpp` | `RunConfig` and its JSON form: track (with an optional `width` and `cone_placement`, docs/sim.md, "Against the FS rules"), true and nominal car, grip patches (`{"grip": {"random_patches": 4}}`, docs/sim.md, "Grip"), calibration errors (`calibration`, sim.md, "Calibration"), knocked cones (`"knocked_cones": "displaced"`), the site's extra cones (`{"site": {"timing_cones": true, "spare_cones": true}}`), sensor rig (geometry and rates, known to both sides; `{"rig": {"lidar": {"rolling_scan": true}}}` turns on the rolling LiDAR), noise and friction scales, latencies, oracles, module configs, DNF rules |
 | `run.hpp` | `run_closed_loop` (any `stack::Driver`), `make_track`, `make_world_config`, the `RunObserver` hook |
 | `run_stack.hpp` | `run_stack`: a run of the full stack built from the config |
 | `delay_queue.hpp` | the delay line that models processing latency |

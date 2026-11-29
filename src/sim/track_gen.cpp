@@ -281,4 +281,13 @@ void add_site_cones(Track& track, const SiteConfig& site) {
     }
 }
 
+void place_cones_by_hand(Track& track, double stddev, Rng& rng) {
+    if (!(stddev > 0.0)) return;
+    for (Cone& cone : track.cones) {
+        const double dx = rng.normal(0.0, stddev);
+        const double dy = rng.normal(0.0, stddev);
+        cone.position += Vec2(dx, dy);
+    }
+}
+
 }  // namespace apex::sim

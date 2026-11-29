@@ -51,6 +51,21 @@ The 20 m adjacency length exceeds the half circle of a 6 m hairpin (18.8 m), so 
 a hairpin must keep their 4 m of clearance: the generator cannot cheat with a hairpin that
 folds the track back onto itself.
 
+**Against the FS rules.** The rules ask for a closed loop of about 200-500 m, straights up to
+80 m, a track at least 3 m wide, cones at most 5 m apart in the driving direction, and a minimum
+turning diameter of 9 m, "the diameter of the smallest circle within which a vehicle can be
+turned round completely" (FS Rules 2026, D 8.1.1-2, D 1.1.10; FS Driverless Specification 2026,
+DS 1.1). The defaults are easier: 3.5 m wide, and hairpins of at least 6 m centerline radius,
+15.5 m across their outer cone line. Narrower tracks are one setting away (`TrackBuildOptions::
+half_width`, the runner's `track.width`). Tighter hairpins are not: this car steers 0.40 rad, so
+the smallest circle it turns in is 9.1 m across at its outer front wheel and 9.9 m at the front
+corner of its body (a 3.67 m radius at the rear axle), and a hairpin at the rules' 9 m limit is
+one it cannot drive.
+Cones are also placed exactly on their lines, where a real track is laid out by hand with a
+measuring wheel; `place_cones_by_hand` (the runner's `track.cone_placement`) moves each cone by
+a seeded error along each axis, leaving the designed lines, which the officials judge, as they
+were.
+
 ### Generator
 
 `generate_track(seed)` draws candidates until one meets every rule, all randomness from
