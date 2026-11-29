@@ -79,6 +79,7 @@ struct Stack::Impl {
         : config(validated(c)),
           nominal(nominal_params),
           oracles(oracle_switches),
+          lidar_sweep(rig.lidar.sweep_duration()),
           perception(c.perception, rig),
           estimator(c.estimation, nominal_params, rig, start_pose),
           explorer(c.exploration, nominal_params),
@@ -117,6 +118,26 @@ struct Stack::Impl {
                 return nullptr;
         }
         return nullptr;
+    }
+
+    // The car's twist over a LiDAR scan's sweep, for its motion compensation: the odometry's (or
+    // the truth's) at the middle of the sweep. For an instantaneous scan, the current estimate's.
+    [[nodiscard]] BodyTwist scan_motion(const LidarScan& scan) const {
+        if (lidar_sweep == 0.0) {
+            const StateEstimate state = current_state();
+            return {state.vx, state.vy, state.yaw_rate};
+        }
+        const Time middle = scan.stamp - 0.5 * lidar_sweep;
+        if (!oracles.state) return estimator.twist_at(middle);
+        const auto it =
+            std::lower_bound(truth_history.begin(), truth_history.end(), middle,
+                             [](const StateEstimate& s, Time t) { return s.stamp < t; });
+        if (it == truth_history.end()) {
+            if (truth_history.empty()) return {};
+            return {truth_history.back().vx, truth_history.back().vy,
+                    truth_history.back().yaw_rate};
+        }
+        return {it->vx, it->vy, it->yaw_rate};
     }
 
     // The oracle's true pose closest to `stamp`.
@@ -288,6 +309,7 @@ struct Stack::Impl {
     StackConfig config;
     VehicleParams nominal;
     Oracles oracles;
+    double lidar_sweep = 0.0;  // s, LidarGeometry::sweep_duration
     perception::ConePerception perception;
     estimation::StateEstimator estimator;
     planning::ExplorationPlanner explorer;
@@ -331,8 +353,7 @@ void Stack::on_sensor(const SensorMessage& message) {
     } else if (const auto* scan = std::get_if<LidarScan>(&message)) {
         if (s.oracles.perception) return;
         const Stopwatch watch;
-        const ConeObservations observations =
-            s.perception.on_lidar(*scan, s.current_state().yaw_rate);
+        const ConeObservations observations = s.perception.on_lidar(*scan, s.scan_motion(*scan));
         s.process_observations(observations, watch);
     }
 }

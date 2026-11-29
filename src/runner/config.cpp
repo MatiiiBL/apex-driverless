@@ -110,6 +110,7 @@ void to_json(json& j, const RunConfig& c) {
          {"track", c.track},
          {"vehicle", c.vehicle},
          {"nominal", c.nominal},
+         {"rig", c.rig},
          {"noise", c.noise},
          {"sensor_noise_scale", c.sensor_noise_scale},
          {"friction_scale", c.friction_scale},
@@ -125,15 +126,16 @@ void to_json(json& j, const RunConfig& c) {
 
 void from_json(const json& j, RunConfig& c) {
     reject_unknown_keys(j,
-                        {"name", "track", "vehicle", "nominal", "noise", "sensor_noise_scale",
-                         "friction_scale", "latency", "control_period", "seed", "oracles",
-                         "perception_oracle", "stack", "dnf", "log_period"},
+                        {"name", "track", "vehicle", "nominal", "rig", "noise",
+                         "sensor_noise_scale", "friction_scale", "latency", "control_period",
+                         "seed", "oracles", "perception_oracle", "stack", "dnf", "log_period"},
                         "run");
     read_optional(j, "name", c.name);
     read_optional(j, "track", c.track);
     read_optional(j, "vehicle", c.vehicle);
     c.nominal = c.vehicle;
     read_optional(j, "nominal", c.nominal);
+    read_optional(j, "rig", c.rig);
     read_optional(j, "noise", c.noise);
     read_optional(j, "sensor_noise_scale", c.sensor_noise_scale);
     read_optional(j, "friction_scale", c.friction_scale);

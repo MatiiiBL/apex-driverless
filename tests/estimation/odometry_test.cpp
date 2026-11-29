@@ -113,6 +113,22 @@ TEST(OdometryBuffer, TakingASplitPrefixLeavesTheRestPending) {
     EXPECT_EQ(buffer.pending().covariance, Mat3::Zero());
 }
 
+// The twist at a past time is that of the increment covering it; outside the span, none.
+TEST(OdometryBuffer, ReportsTheTwistAtAPastTime) {
+    OdometryBuffer buffer;
+    buffer.reset(1.0);
+    for (int i = 1; i <= 10; ++i) {
+        buffer.push(increment(1.0 + 0.005 * i, 10.0 + i, 0.1, 0.3 - 0.05 * i));
+    }
+    const std::optional<BodyTwist> twist = buffer.twist_at(1.0124);  // in the third increment
+    ASSERT_TRUE(twist.has_value());
+    EXPECT_DOUBLE_EQ(twist->vx, 13.0);
+    EXPECT_DOUBLE_EQ(twist->vy, 0.1);
+    EXPECT_DOUBLE_EQ(twist->yaw_rate, 0.3 - 0.15);
+    EXPECT_FALSE(buffer.twist_at(0.99).has_value());
+    EXPECT_FALSE(buffer.twist_at(1.06).has_value());
+}
+
 TEST(OdometryBuffer, KeepsItsSpanContiguous) {
     OdometryBuffer buffer;
     buffer.reset(0.0);

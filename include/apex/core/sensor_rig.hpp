@@ -25,8 +25,17 @@ struct LidarGeometry {
     double azimuth_step = 0.0034906585039886592;  // rad (0.2 degrees)
     double min_range = 0.3;                       // m
     double max_range = 50.0;                      // m
+    // Off (the default): every ray of a scan fires at its stamp, an idealization. On: the head
+    // turns clockwise seen from above, once per 1 / rate_hz, so the columns fire from
+    // azimuth_max down to azimuth_min, the last at the scan's stamp; with the default +/-90
+    // degrees the sweep takes 50 ms, in which a car at 20 m/s moves 1 m.
+    bool rolling_scan = false;
 
     [[nodiscard]] static std::vector<double> default_elevations();
+    // Seconds from the first column's firing to the scan's stamp: 0 unless rolling_scan.
+    [[nodiscard]] double sweep_duration() const;
+    // When the column at `azimuth` fires, relative to the stamp (<= 0): 0 unless rolling_scan.
+    [[nodiscard]] double firing_time(double azimuth) const;
 };
 
 // A camera with a cone detector. The simulator produces detections, not pixels: bearing,

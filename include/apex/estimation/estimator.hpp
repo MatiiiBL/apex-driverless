@@ -80,6 +80,10 @@ public:
 
     // The state at the stamp of the latest message processed.
     [[nodiscard]] StateEstimate estimate() const;
+    // The body twist the odometry integrated at time t, within its history (the last
+    // SlamConfig::history_duration); outside it, the latest estimate's. For the motion
+    // compensation of a rolling LiDAR scan, whose sweep is already past when it arrives.
+    [[nodiscard]] BodyTwist twist_at(Time t) const;
     [[nodiscard]] const ConeMap& map() const;
 
     // On (the default): unmatched, confirmed cones become new landmarks. Off: the map is final

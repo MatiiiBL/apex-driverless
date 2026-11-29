@@ -3,6 +3,7 @@
 #include <nlohmann/json.hpp>
 
 #include "apex/core/messages.hpp"
+#include "apex/core/sensor_rig.hpp"
 #include "apex/core/track.hpp"
 #include "apex/core/trajectory.hpp"
 #include "apex/core/types.hpp"
@@ -30,6 +31,13 @@ void from_json(const nlohmann::json& j, TireParams& params);
 void to_json(nlohmann::json& j, const VehicleParams& params);
 void from_json(const nlohmann::json& j, VehicleParams& params);
 void to_json(nlohmann::json& j, const ConeMap& map);
+// The rig's geometry and rates; vectors (mounts) as [x, y, z], angles in radians.
+void to_json(nlohmann::json& j, const LidarGeometry& lidar);
+void from_json(const nlohmann::json& j, LidarGeometry& lidar);
+void to_json(nlohmann::json& j, const CameraGeometry& camera);
+void from_json(const nlohmann::json& j, CameraGeometry& camera);
+void to_json(nlohmann::json& j, const SensorRig& rig);
+void from_json(const nlohmann::json& j, SensorRig& rig);
 
 [[nodiscard]] nlohmann::json vec2_to_json(const Vec2& v);
 [[nodiscard]] Vec2 vec2_from_json(const nlohmann::json& j);

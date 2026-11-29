@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <deque>
+#include <optional>
 
 #include "apex/core/types.hpp"
 
@@ -60,6 +61,8 @@ public:
     [[nodiscard]] std::size_t size() const { return increments_.size(); }
     // The composite motion over [start(), end()].
     [[nodiscard]] const RelativeMotion& pending() const { return pending_; }
+    // The twist of the increment covering time t, if one does.
+    [[nodiscard]] std::optional<BodyTwist> twist_at(Time t) const;
 
 private:
     std::deque<OdometryIncrement> increments_;

@@ -16,6 +16,23 @@ Vec2 vec2_from_json(const json& j) {
     return {j[0].get<double>(), j[1].get<double>()};
 }
 
+namespace {
+
+json vec3_to_json(const Vec3& v) {
+    return json::array({v.x(), v.y(), v.z()});
+}
+
+Vec3 vec3_from_json(const json& j) {
+    if (!j.is_array() || j.size() != 3) throw std::invalid_argument("expected [x, y, z]");
+    return {j[0].get<double>(), j[1].get<double>(), j[2].get<double>()};
+}
+
+void read_vec3(const json& j, std::string_view key, Vec3& value) {
+    if (const auto it = j.find(key); it != j.end()) value = vec3_from_json(*it);
+}
+
+}  // namespace
+
 void reject_unknown_keys(const json& j, std::initializer_list<std::string_view> known,
                          std::string_view context) {
     if (!j.is_object()) {
@@ -219,6 +236,67 @@ void to_json(json& j, const ConeMap& map) {
              {"truth_id", cone.truth_id}});
     }
     j = {{"revision", map.revision}, {"cones", std::move(cones)}};
+}
+
+}  // namespace apex
+
+namespace apex {
+
+void to_json(json& j, const LidarGeometry& g) {
+    j = {{"mount", vec3_to_json(g.mount)}, {"rate_hz", g.rate_hz},
+         {"elevations", g.elevations},     {"azimuth_min", g.azimuth_min},
+         {"azimuth_max", g.azimuth_max},   {"azimuth_step", g.azimuth_step},
+         {"min_range", g.min_range},       {"max_range", g.max_range},
+         {"rolling_scan", g.rolling_scan}};
+}
+
+void from_json(const json& j, LidarGeometry& g) {
+    reject_unknown_keys(j,
+                        {"mount", "rate_hz", "elevations", "azimuth_min", "azimuth_max",
+                         "azimuth_step", "min_range", "max_range", "rolling_scan"},
+                        "lidar");
+    read_vec3(j, "mount", g.mount);
+    read_optional(j, "rate_hz", g.rate_hz);
+    read_optional(j, "elevations", g.elevations);
+    read_optional(j, "azimuth_min", g.azimuth_min);
+    read_optional(j, "azimuth_max", g.azimuth_max);
+    read_optional(j, "azimuth_step", g.azimuth_step);
+    read_optional(j, "min_range", g.min_range);
+    read_optional(j, "max_range", g.max_range);
+    read_optional(j, "rolling_scan", g.rolling_scan);
+}
+
+void to_json(json& j, const CameraGeometry& g) {
+    j = {{"mount", vec3_to_json(g.mount)},
+         {"rate_hz", g.rate_hz},
+         {"horizontal_fov", g.horizontal_fov},
+         {"max_range", g.max_range}};
+}
+
+void from_json(const json& j, CameraGeometry& g) {
+    reject_unknown_keys(j, {"mount", "rate_hz", "horizontal_fov", "max_range"}, "camera");
+    read_vec3(j, "mount", g.mount);
+    read_optional(j, "rate_hz", g.rate_hz);
+    read_optional(j, "horizontal_fov", g.horizontal_fov);
+    read_optional(j, "max_range", g.max_range);
+}
+
+void to_json(json& j, const SensorRig& rig) {
+    j = {{"lidar", rig.lidar},
+         {"camera", rig.camera},
+         {"imu_rate_hz", rig.imu_rate_hz},
+         {"wheel_rate_hz", rig.wheel_rate_hz},
+         {"steering_rate_hz", rig.steering_rate_hz}};
+}
+
+void from_json(const json& j, SensorRig& rig) {
+    reject_unknown_keys(j, {"lidar", "camera", "imu_rate_hz", "wheel_rate_hz", "steering_rate_hz"},
+                        "rig");
+    read_optional(j, "lidar", rig.lidar);
+    read_optional(j, "camera", rig.camera);
+    read_optional(j, "imu_rate_hz", rig.imu_rate_hz);
+    read_optional(j, "wheel_rate_hz", rig.wheel_rate_hz);
+    read_optional(j, "steering_rate_hz", rig.steering_rate_hz);
 }
 
 }  // namespace apex

@@ -37,14 +37,20 @@ struct SteeringSample {
 };
 
 struct LidarPoint {
-    float x = 0.0F;  // LiDAR frame (m)
+    float x = 0.0F;  // LiDAR frame at the time the ray fired (m)
     float y = 0.0F;
     float z = 0.0F;
     std::int32_t truth_id = -1;
+    // When the ray fired, in seconds relative to the scan's stamp (<= 0), as a spinning LiDAR
+    // timestamps its points. 0 for every point of an instantaneous scan
+    // (LidarGeometry::rolling_scan off), which has no motion distortion.
+    float time = 0.0F;
 };
 
-// One revolution, treated as instantaneous at `stamp` (no motion distortion within a scan).
-// Only returns are listed: rays that hit nothing within range are omitted.
+// One revolution. Only returns are listed: rays that hit nothing within range are omitted.
+// With LidarGeometry::rolling_scan the columns fire as the head turns, so the points of one scan
+// are seen from the poses the car had during the sweep (motion distortion); each point's `time`
+// says when.
 struct LidarScan {
     Time stamp = 0.0;
     std::vector<LidarPoint> points;

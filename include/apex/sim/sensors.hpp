@@ -126,6 +126,23 @@ struct ImuBias {
                                        const VehicleState& state, std::span<const Cone> cones,
                                        Time stamp, Rng& rng);
 
+// The car's poses over the sweep of a rolling scan (LidarGeometry::rolling_scan): poses.back()
+// at the scan's stamp, each earlier one `period` seconds before the next, oldest first. The
+// World keeps one at its 1 ms tick.
+struct PoseHistory {
+    std::span<const Pose2> poses;
+    double period = 1e-3;  // s
+};
+
+// A rolling scan: as simulate_lidar above, but each column is cast from the pose of `history`
+// nearest its firing time (LidarGeometry::firing_time), so a moving car sees a distorted scan,
+// and each point's `time` is that pose's, relative to `stamp`. Columns fire in packets, one per
+// pose; columns earlier than the history are cast from its oldest pose. Throws
+// std::invalid_argument for an empty history or a period that is not positive.
+[[nodiscard]] LidarScan simulate_lidar(const LidarGeometry& geometry, const LidarNoise& noise,
+                                       const PoseHistory& history, std::span<const Cone> cones,
+                                       Time stamp, Rng& rng);
+
 // The cone detector's output for one camera frame. A cone in the horizontal field of view,
 // between min_range and the camera's max_range, is a candidate unless the line of sight from
 // the camera to the middle of its body passes through another cone. Each candidate is detected

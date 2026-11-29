@@ -7,6 +7,7 @@
 #include "apex/core/sensor_rig.hpp"
 #include "apex/core/types.hpp"
 #include "apex/core/vehicle.hpp"
+#include "apex/sim/sensors.hpp"
 
 // The geometry behind simulate_lidar (sim/sensors.hpp), exposed for its tests and benchmark.
 namespace apex::sim {
@@ -27,6 +28,10 @@ namespace apex::sim {
 // reference simulate_lidar is tested against; slow (tens of milliseconds per scan).
 [[nodiscard]] LidarScan simulate_lidar_brute_force(const LidarGeometry& geometry,
                                                    const VehicleState& state,
+                                                   std::span<const Cone> cones, Time stamp);
+// The same reference for a rolling scan: each column cast from its own pose of the history.
+[[nodiscard]] LidarScan simulate_lidar_brute_force(const LidarGeometry& geometry,
+                                                   const PoseHistory& history,
                                                    std::span<const Cone> cones, Time stamp);
 
 }  // namespace apex::sim

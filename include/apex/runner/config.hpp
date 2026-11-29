@@ -5,6 +5,7 @@
 
 #include <nlohmann/json_fwd.hpp>
 
+#include "apex/core/sensor_rig.hpp"
 #include "apex/core/vehicle.hpp"
 #include "apex/perception/cone_model.hpp"
 #include "apex/sim/sensors.hpp"
@@ -80,8 +81,10 @@ void from_json(const nlohmann::json& j, PerceptionOracleConfig& config);
 struct RunConfig {
     std::string name;  // a label for results and sweeps
     TrackSpec track;
-    VehicleParams vehicle;   // the true car, in the simulator
-    VehicleParams nominal;   // the car's software's model of it
+    VehicleParams vehicle;  // the true car, in the simulator
+    VehicleParams nominal;  // the car's software's model of it
+    // The sensors' geometry and rates, which the car's software knows (docs/design.md, 4.4).
+    SensorRig rig;
     sim::SensorNoise noise;  // the simulator's sensor noise models (docs/sim.md)
     // Multiplies every noise standard deviation and bias of `noise` (sim::scale_noise).
     double sensor_noise_scale = 1.0;

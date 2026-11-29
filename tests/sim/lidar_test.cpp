@@ -71,7 +71,8 @@ void expect_identical(const LidarScan& fast, const LidarScan& reference) {
     for (std::size_t i = 0; i < fast.points.size(); ++i) {
         const LidarPoint& a = fast.points[i];
         const LidarPoint& b = reference.points[i];
-        ASSERT_TRUE(a.x == b.x && a.y == b.y && a.z == b.z && a.truth_id == b.truth_id)
+        ASSERT_TRUE(a.x == b.x && a.y == b.y && a.z == b.z && a.truth_id == b.truth_id &&
+                    a.time == b.time)
             << "point " << i << ": (" << a.x << ", " << a.y << ", " << a.z << ") id " << a.truth_id
             << " vs (" << b.x << ", " << b.y << ", " << b.z << ") id " << b.truth_id;
         if (a.truth_id >= 0) ++cone_points;
@@ -205,6 +206,115 @@ TEST(Lidar, RangeNoiseAndDropoutHaveTheirConfiguredLevels) {
     dropping.dropout = 0.02;
     const LidarScan thinned = simulate_lidar(geometry, dropping, state, track.cones, 0.0, rng);
     EXPECT_NEAR(static_cast<double>(thinned.points.size()) / n, 0.98, 0.003);
+}
+
+}  // namespace
+}  // namespace apex::sim
+
+namespace apex::sim {
+namespace {
+
+// The poses of a car driving at `speed` along a circle of curvature `curvature` from `start`,
+// one per millisecond, the last at the scan's stamp.
+std::vector<Pose2> drive(const Pose2& start, double speed, double curvature, std::size_t count) {
+    std::vector<Pose2> poses;
+    for (std::size_t i = 0; i < count; ++i) {
+        const double t = 1e-3 * static_cast<double>(i);
+        poses.push_back(
+            start.compose(integrate_twist(BodyTwist{speed, 0.0, speed * curvature}, t)));
+    }
+    return poses;
+}
+
+LidarGeometry rolling(double step_deg = 0.5) {
+    LidarGeometry geometry;
+    geometry.rolling_scan = true;
+    geometry.azimuth_step = deg_to_rad(step_deg);
+    return geometry;
+}
+
+// The head turns once per 100 ms from +90 to -90 degrees: 50 ms from the first column to the
+// stamp, linear in azimuth.
+TEST(RollingLidar, ColumnsFireAsTheHeadTurns) {
+    const LidarGeometry geometry = rolling();
+    EXPECT_NEAR(geometry.sweep_duration(), 0.05, 1e-12);
+    EXPECT_NEAR(geometry.firing_time(geometry.azimuth_min), 0.0, 1e-12);
+    EXPECT_NEAR(geometry.firing_time(0.0), -0.025, 1e-12);
+    EXPECT_NEAR(geometry.firing_time(geometry.azimuth_max), -0.05, 1e-12);
+    EXPECT_EQ(LidarGeometry{}.sweep_duration(), 0.0);
+    EXPECT_EQ(LidarGeometry{}.firing_time(1.0), 0.0);
+}
+
+// A car at rest: the rolling scan is the instantaneous one, point for point, with the times of
+// the packets the points came in.
+TEST(RollingLidar, AtRestMatchesTheInstantaneousScan) {
+    const Track track = generate_track(3);
+    const TrajectoryPoint p = track.centerline.at(60.0);
+    const Pose2 pose{p.position.x(), p.position.y(), p.yaw};
+    const std::vector<Pose2> still(51, pose);
+    Rng a(4);
+    Rng b(4);
+    const LidarGeometry geometry = rolling();
+    const LidarScan swept =
+        simulate_lidar(geometry, LidarNoise{}, PoseHistory{still, 1e-3}, track.cones, 2.0, a);
+    const LidarScan instant = simulate_lidar(
+        geometry, LidarNoise{}, at_pose(pose.x, pose.y, pose.yaw), track.cones, 2.0, b);
+    ASSERT_EQ(swept.points.size(), instant.points.size());
+    for (std::size_t i = 0; i < swept.points.size(); ++i) {
+        const LidarPoint& s = swept.points[i];
+        const LidarPoint& q = instant.points[i];
+        ASSERT_TRUE(s.x == q.x && s.y == q.y && s.z == q.z && s.truth_id == q.truth_id) << i;
+        const double azimuth = std::atan2(s.y, s.x);
+        EXPECT_NEAR(s.time, geometry.firing_time(azimuth), 0.5e-3 + 1e-6) << i;
+        EXPECT_LE(s.time, 0.0F);
+    }
+}
+
+// Culling per packet changes nothing: the rolling scan of a car turning at speed is exactly
+// what casting every ray against every cone from its own pose gives.
+TEST(RollingLidar, MatchesBruteForceExactly) {
+    const Track track = generate_track(3);
+    Rng rng(1);
+    const LidarGeometry geometry = rolling();
+    for (const double s : {track.centerline.length() - 6.0, 60.0, 140.0}) {
+        SCOPED_TRACE(s);
+        const TrajectoryPoint p = track.centerline.at(s);
+        const std::vector<Pose2> poses =
+            drive({p.position.x(), p.position.y(), p.yaw}, 20.0, p.curvature, 51);
+        const PoseHistory history{poses, 1e-3};
+        expect_identical(simulate_lidar(geometry, silent(), history, track.cones, 1.0, rng),
+                         simulate_lidar_brute_force(geometry, history, track.cones, 1.0));
+    }
+    EXPECT_THROW((void)simulate_lidar(geometry, silent(), PoseHistory{}, track.cones, 1.0, rng),
+                 std::invalid_argument);
+}
+
+// The distortion itself: driving straight at 20 m/s past a cone ahead on the left, which the
+// head sees about 44 ms before the stamp, the scan puts the cone where it was relative to the
+// sensor then: 0.87 m further ahead than it is relative to the sensor at the stamp.
+TEST(RollingLidar, AMovingCarSeesConesWhereItWas) {
+    const std::vector<Cone> cones = {{0, Vec2(3.0, 4.0), ConeColor::Blue}};
+    const std::vector<Pose2> poses = drive({0.0, 0.0, 0.0}, 20.0, 0.0, 51);
+    Rng rng(2);
+    const LidarGeometry geometry = rolling(0.2);
+    const LidarScan scan =
+        simulate_lidar(geometry, silent(), PoseHistory{poses, 1e-3}, cones, 0.05, rng);
+    double sum_x = 0.0;
+    double sum_t = 0.0;
+    int n = 0;
+    for (const LidarPoint& p : scan.points) {
+        if (p.truth_id != 0) continue;
+        sum_x += p.x;
+        sum_t += p.time;
+        ++n;
+    }
+    ASSERT_GT(n, 20);
+    const double time = sum_t / n;
+    EXPECT_NEAR(time, -0.0437, 0.002);
+    const double sensor_then = geometry.mount.x() + 20.0 * (0.05 + time);
+    const double sensor_at_stamp = geometry.mount.x() + poses.back().x;
+    EXPECT_NEAR(sum_x / n, 3.0 - sensor_then, 0.1);
+    EXPECT_GT(sum_x / n - (3.0 - sensor_at_stamp), 0.75);
 }
 
 }  // namespace

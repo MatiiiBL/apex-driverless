@@ -3,6 +3,8 @@
 #include <array>
 #include <cstddef>
 #include <memory>
+#include <span>
+#include <vector>
 
 #include <nlohmann/json_fwd.hpp>
 
@@ -25,6 +27,8 @@ struct PerceptionConfig {
     CenterFitConfig center_fit;
     CovarianceModel covariance;
     CameraFusionConfig camera;
+    // Deskew rolling scans (deskew below). Off only to measure what the distortion costs.
+    bool motion_compensation = true;
 };
 
 // JSON keys are the field names; missing keys keep their defaults, unknown keys throw.
@@ -51,9 +55,18 @@ struct PerceptionStats {
     std::size_t scans_without_camera = 0;    // no buffered frame within max_time_gap of the scan
 };
 
+// Motion compensation of a rolling scan: each point, seen from the sensor at its own `time`
+// before the stamp, moved into the sensor frame at the stamp, assuming the car moved with the
+// constant body twist `motion` over the sweep (the SE(2) exponential, integrate_twist). Heights
+// are kept. Points with time 0 come out unchanged, so an instantaneous scan is copied as is.
+// `mount` is the LiDAR's position in the body frame, whose axes the sensor's are parallel to.
+void deskew(std::span<const LidarPoint> points, const Vec3& mount, const BodyTwist& motion,
+            std::vector<LidarPoint>& out);
+
 // LiDAR cone detection fused with the camera's colors.
 //
-// on_lidar finds cones in the point cloud (ground removal, clustering, shape checks), estimates
+// on_lidar deskews a rolling scan, finds cones in the point cloud (ground removal, clustering,
+// shape checks), estimates
 // each center and its covariance, then colors each cone from the buffered camera frame closest
 // in time, compensating the car's rotation between the two stamps with yaw_rate. Cones the camera
 // did not see come out Unknown. Positions are in the body frame at the scan's stamp.
@@ -65,6 +78,11 @@ public:
     ConePerception& operator=(ConePerception&&) noexcept;
 
     void on_camera(const CameraFrame& frame);
+    // `motion` is the car's body twist over the scan's sweep: it deskews a rolling scan's
+    // points (deskew above) and its yaw rate compensates the rotation between the scan and the
+    // camera frame. A scan whose points all have time 0 is not moved.
+    [[nodiscard]] ConeObservations on_lidar(const LidarScan& scan, const BodyTwist& motion);
+    // The same with only a yaw rate: for instantaneous scans, where the translation is unused.
     [[nodiscard]] ConeObservations on_lidar(const LidarScan& scan, double yaw_rate);
     [[nodiscard]] const PerceptionStats& stats() const;
 

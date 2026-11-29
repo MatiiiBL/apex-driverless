@@ -29,24 +29,21 @@ RelativeMotion compose(const RelativeMotion& first, const RelativeMotion& second
 }
 
 Pose2 integrate_twist(double vx, double vy, double yaw_rate, double dt) {
-    const double theta = yaw_rate * dt;
-    double sin_ratio = 1.0;  // sin(theta) / theta
-    double cos_ratio = 0.0;  // (1 - cos(theta)) / theta
-    if (std::abs(theta) > 1e-6) {
-        sin_ratio = std::sin(theta) / theta;
-        cos_ratio = (1.0 - std::cos(theta)) / theta;
-    } else {
-        const double theta2 = theta * theta;
-        sin_ratio = 1.0 - theta2 / 6.0;
-        cos_ratio = theta / 2.0 - theta * theta2 / 24.0;
-    }
-    return {(sin_ratio * vx - cos_ratio * vy) * dt, (cos_ratio * vx + sin_ratio * vy) * dt,
-            wrap_angle(theta)};
+    return apex::integrate_twist(BodyTwist{vx, vy, yaw_rate}, dt);
 }
 
 RelativeMotion OdometryIncrement::motion(Time until) const {
     const double dt = std::clamp(until, start, end) - start;
     return {integrate_twist(vx, vy, yaw_rate, dt), noise_density * dt, dt};
+}
+
+std::optional<BodyTwist> OdometryBuffer::twist_at(Time t) const {
+    // Newest first: callers ask about the last few tenths of a second.
+    for (auto it = increments_.rbegin(); it != increments_.rend(); ++it) {
+        if (it->start <= t && t <= it->end) return BodyTwist{it->vx, it->vy, it->yaw_rate};
+        if (it->end < t) break;
+    }
+    return std::nullopt;
 }
 
 void OdometryBuffer::reset(Time time) {

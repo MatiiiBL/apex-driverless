@@ -297,6 +297,21 @@ automotive LiDARs specify (Velodyne HDL-64E, Hesai Pandar64). Points are in the 
 A scan from the track has about 41,700 returns, of which about 1,000 are on cones: perception's
 ground removal has most of the work.
 
+**Rolling scans** (`LidarGeometry::rolling_scan`, off by default). A spinning LiDAR does not see
+the whole scan at once: its head turns once per period, so a car moving at 20 m/s moves 1 m
+between the first and the last column of a ±90 degree scan. AMZ measured distortions "as large
+as 2 m in a single scan" before compensating them (Gosala et al., "Redundant perception and
+state estimation for reliable autonomous racing", ICRA 2019, section III-A), and KIT reports
+that at 10 Hz it "can not be neglected" (Alvarez et al., "The software stack that won the
+Formula Student Driverless competition", arXiv 2210.10933, 2022, section IV-A). With
+`rolling_scan` the head turns clockwise seen from above, firing the columns from `azimuth_max`
+down to `azimuth_min`, the last at the scan's stamp: 50 ms for the default field of view. The
+World keeps the car's pose at each of the last 51 ticks, and each column is cast from the pose
+of the tick nearest its firing time, so the scan comes in 1 ms packets of about 18 columns each,
+with each point's `time` (relative to the stamp) that of its packet. Culling runs per packet;
+the result is tested to be bit-identical to the brute-force reference casting every ray from
+its own pose, and a car at rest gets the instantaneous scan back point for point.
+
 ### Camera
 
 The camera (core's `CameraGeometry`: on the main hoop 1.1 m up, 100 degree field of view, 30 m)
@@ -364,13 +379,18 @@ Release build, Apple M4, one core; `./build/release/bench/sim/apex_sim_bench`
 | Vehicle model step | 1.2 us |
 | World, a 45.7 s lap of `generated-1` with every sensor | 1.07 s wall: 42.7x real time (target 10x); tick p50 3.0 us, p99 1.09 ms (the LiDAR ticks) |
 
+A rolling scan (51 packets, each culled on its own) costs 1.4 times an instantaneous one: p50
+658 µs against 475 µs over the same 245 poses, measured in one run of `apex_sim_bench`
+(`rolling_lidar`) with the machine partly loaded, so only the ratio is quoted.
+
 The LiDAR is about 85% of the World's cost (a mean tick of 22.3 us, against 3 us for a tick with
 only the physics, the race monitor and the IMU, wheel and steering models).
 
 ## Limitations
 
 - Knocked cones are not displaced; the sensors keep seeing them where they stood.
-- The LiDAR scan is instantaneous at its stamp (no motion distortion within a revolution), has
+- The LiDAR scan is instantaneous at its stamp unless `rolling_scan` is on (then distorted in
+  1 ms packets; the car's pose is interpolated no finer than the tick), has
   no beam divergence or intensity, and sees the cone bodies but not their square base plates.
 - The camera is a detector model: no lighting, motion blur or image-level failure modes, and
   occlusion is decided by one sight line per cone.

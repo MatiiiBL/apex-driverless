@@ -119,6 +119,34 @@ json lidar() {
             {"speedup_mean", brute.mean() / fast.mean()}};
 }
 
+// The same poses as rolling scans of a car at 20 m/s along the centerline: 51 packets, each
+// culled on its own.
+json rolling_lidar() {
+    apex::LidarGeometry geometry;
+    geometry.rolling_scan = true;
+    const apex::sim::LidarNoise noise;
+    apex::Rng rng(1);
+    LatencyStats time;
+    double points = 0.0;
+    int scans = 0;
+    for (const Track& track : bench_tracks()) {
+        for (const apex::VehicleState& state : poses(track, 5.0)) {
+            std::vector<apex::Pose2> history;
+            for (int k = 50; k >= 0; --k) {
+                history.push_back(state.pose.compose(
+                    apex::integrate_twist(apex::BodyTwist{20.0, 0.0, 0.0}, -1e-3 * k)));
+            }
+            Stopwatch watch;
+            const apex::LidarScan scan = apex::sim::simulate_lidar(
+                geometry, noise, apex::sim::PoseHistory{history, 1e-3}, track.cones, 0.0, rng);
+            time.add(watch.elapsed_seconds());
+            points += static_cast<double>(scan.points.size());
+            ++scans;
+        }
+    }
+    return {{"scans", scans}, {"mean_returns", points / scans}, {"time", time.summary()}};
+}
+
 json camera() {
     const apex::CameraGeometry geometry;
     const apex::sim::CameraNoise noise;
@@ -215,6 +243,7 @@ int main(int argc, char** argv) {
     json results;
     results["track_generation"] = track_generation();
     results["lidar"] = lidar();
+    results["rolling_lidar"] = rolling_lidar();
     results["camera"] = camera();
     results["vehicle_step"] = vehicle_step();
     results["world"] = world_run();

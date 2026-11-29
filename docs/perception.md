@@ -1,7 +1,7 @@
 # Perception: LiDAR cone detection and camera color fusion
 
 `apex::perception` turns one LiDAR scan and the buffered camera frames into the cones around the
-car: `ConePerception::on_lidar(scan, yaw_rate)` returns `ConeObservations` with each cone's
+car: `ConePerception::on_lidar(scan, motion)` returns `ConeObservations` with each cone's
 center in the body frame at the scan's stamp, a calibrated covariance, and a color with its
 confidence. The contract is `docs/design.md`, section 5.2; this document explains how the module
 meets it, why each choice was made, what it measures, and where it fails.
@@ -208,8 +208,24 @@ returns, 14 mm and 13 mm. The hand-set model this replaced was about nine times 
 The model is calibrated on the simulator's LiDAR (`apex_perception_eval` prints and saves the
 fitted coefficients on every run, so a change of the sensor model shows up as a mismatch
 there). A real sensor must be recalibrated: its errors also include beam divergence, mixed
-returns at cone edges, extrinsic calibration and motion distortion, which the simulated scans
-and so this model have no term for.
+returns at cone edges and extrinsic calibration, which the simulated scans and so this model
+have no term for; motion distortion is compensated before it (below).
+
+## Motion compensation
+
+A rolling scan (docs/sim.md, "Rolling scans") lists each point in the sensor frame at the time
+its ray fired, up to 50 ms before the stamp. `deskew` moves every point into the sensor frame
+at the stamp: the body's pose at the point's time, relative to the body at the stamp, is the
+SE(2) exponential of the car's body twist over that time (`integrate_twist`), and the point is
+carried through it, keeping its height. The stack passes the twist the estimator's odometry
+integrated at the middle of the sweep (`StateEstimator::twist_at`; the truth's with the
+perfect-state oracle), so a car braking at 15 m/s² is compensated to within
+`a T^2 / 8` = 5 mm of a constant-acceleration motion over the 50 ms sweep. Points with time 0
+are left alone, so an instantaneous scan goes through unchanged. On a rolling scan of a car at
+20 m/s on a curve of the technical layout, the compensated cones land within 1 cm of where an
+instantaneous scan from the pose at the stamp puts them, and the uncompensated ones more than
+30 cm away (`Deskew` tests). `motion_compensation = false` skips it, only to measure what the
+distortion costs (docs/evaluation.md).
 
 ## Camera fusion
 

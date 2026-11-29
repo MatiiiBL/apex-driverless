@@ -36,6 +36,18 @@ struct Pose2 {
     [[nodiscard]] Pose2 between(const Pose2& other) const;
 };
 
+// A rigid body's velocity in its own frame: forward and leftward speed (m/s) and yaw rate
+// (rad/s, counter-clockwise).
+struct BodyTwist {
+    double vx = 0.0;
+    double vy = 0.0;
+    double yaw_rate = 0.0;
+};
+
+// The pose reached from the origin by moving with a constant body twist for dt seconds (dt may
+// be negative): the exponential map of SE(2), exact for a constant twist.
+[[nodiscard]] Pose2 integrate_twist(const BodyTwist& twist, double dt);
+
 // Cone colors per the Formula Student rules. Blue cones mark the left edge of the track and
 // yellow cones the right edge, relative to the driving direction. Big orange cones mark the
 // start/finish (timekeeping) line; small orange cones mark exits and are unused on a trackdrive.

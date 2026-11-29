@@ -131,6 +131,14 @@ TEST(FullStack, FinishesCleanlyWithTheOracles) {
     }
 }
 
+// A LiDAR whose scans roll with the head: perception deskews them with the estimator's twist,
+// and the mission is as clean as with instantaneous scans.
+TEST(FullStack, FinishesCleanlyWithRollingScans) {
+    RunConfig config = mission(generated(3), 2);
+    config.rig.lidar.rolling_scan = true;
+    expect_clean_mission(run_stack(config));
+}
+
 // A one-lap mission stops straight from the exploration path, with no raceline, and only
 // brakes once the lap is done.
 TEST(FullStack, ExploresAndStopsCleanly) {

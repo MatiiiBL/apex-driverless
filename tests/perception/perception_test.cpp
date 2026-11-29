@@ -228,7 +228,7 @@ TEST(ConePerception, RejectsFarAwayNoise) {
     for (int i = 0; i < 300; ++i) {
         scan.points.push_back({static_cast<float>(rng.uniform(5.0, 40.0)),
                                static_cast<float>(rng.uniform(-20.0, 20.0)),
-                               static_cast<float>(rng.uniform(-0.15, 1.0)), -1});
+                               static_cast<float>(rng.uniform(-0.15, 1.0)), -1, 0.0F});
     }
     ConePerception perception(PerceptionConfig{}, scene.rig);
     EXPECT_TRUE(perception.on_lidar(scan, 0.0).cones.empty());
@@ -303,7 +303,7 @@ TEST(ConePerception, IgnoresNonFiniteReturns) {
     LidarScan dirty = clean;
     const float nan = std::numeric_limits<float>::quiet_NaN();
     dirty.points.insert(dirty.points.begin() + 100, {nan, 1.0F, 0.0F, 3});
-    dirty.points.push_back({5.0F, std::numeric_limits<float>::infinity(), 0.0F, -1});
+    dirty.points.push_back({5.0F, std::numeric_limits<float>::infinity(), 0.0F, -1, 0.0F});
     ConePerception a(PerceptionConfig{}, scene.rig);
     ConePerception b(PerceptionConfig{}, scene.rig);
     const ConeObservations expected = a.on_lidar(clean, 0.0);
@@ -402,6 +402,90 @@ TEST(PerceptionConfig, InvalidValuesThrowAtConstruction) {
     config.clustering.max_range = 0.0;
     EXPECT_THROW(ConePerception(config, rig), std::invalid_argument);
     EXPECT_NO_THROW(ConePerception(PerceptionConfig{}, rig));
+}
+
+}  // namespace
+}  // namespace apex::perception
+
+namespace apex::perception {
+namespace {
+
+// A point seen 40 ms before the stamp by a car driving forward at 10 m/s and turning left at
+// 0.5 rad/s: deskew moves it by the motion since, exactly the SE(2) exponential's.
+TEST(Deskew, MovesEachPointByTheMotionSinceItsTime) {
+    const Vec3 mount(1.2, 0.0, 0.2);
+    const BodyTwist motion{10.0, 0.3, 0.5};
+    const std::vector<LidarPoint> points = {{5.0F, 2.0F, 0.1F, 7, -0.04F},
+                                            {3.0F, -1.0F, -0.2F, -1, 0.0F}};
+    std::vector<LidarPoint> out;
+    deskew(points, mount, motion, out);
+    ASSERT_EQ(out.size(), 2U);
+    const Pose2 then = integrate_twist(motion, -0.04);  // the body then, in the body at the stamp
+    const Vec2 expected = then.to_parent(Vec2(5.0 + 1.2, 2.0)) - Vec2(1.2, 0.0);
+    EXPECT_NEAR(out[0].x, expected.x(), 1e-5);
+    EXPECT_NEAR(out[0].y, expected.y(), 1e-5);
+    EXPECT_EQ(out[0].z, 0.1F);
+    EXPECT_EQ(out[0].truth_id, 7);
+    // About 0.4 m back towards the car: it moved forward since.
+    EXPECT_NEAR(out[0].x, 5.0 - 0.4, 0.05);
+    // A point at the stamp is not moved.
+    EXPECT_EQ(out[1].x, 3.0F);
+    EXPECT_EQ(out[1].y, -1.0F);
+}
+
+// A rolling scan from a car at 20 m/s on a curve, through perception with the true twist: the
+// cones come out where an instantaneous scan from the pose at the stamp puts them, within a
+// centimeter; without the compensation the side cones are tens of centimeters off.
+TEST(Deskew, RecoversTheConesOfARollingScan) {
+    static const Track track = sim::reference_track("technical");
+    SensorRig rig;
+    rig.lidar.rolling_scan = true;
+    const TrajectoryPoint p = track.centerline.at(60.0);
+    const BodyTwist motion{20.0, 0.0, 20.0 * p.curvature};
+    // Poses over the sweep, 1 ms apart, ending on the centerline point at the stamp.
+    const Pose2 at_stamp{p.position.x(), p.position.y(), p.yaw};
+    std::vector<Pose2> poses;
+    for (int k = 50; k >= 0; --k) {
+        poses.push_back(at_stamp.compose(integrate_twist(motion, -1e-3 * k)));
+    }
+    sim::LidarNoise silent;
+    silent.range_stddev = 0.0;
+    silent.dropout = 0.0;
+    Rng rng(3);
+    const LidarScan rolling = sim::simulate_lidar(rig.lidar, silent, sim::PoseHistory{poses, 1e-3},
+                                                  track.cones, 1.0, rng);
+    SensorRig instant_rig;
+    VehicleState state;
+    state.pose = at_stamp;
+    const LidarScan instant =
+        sim::simulate_lidar(instant_rig.lidar, silent, state, track.cones, 1.0, rng);
+
+    auto positions = [](const ConeObservations& o) {
+        std::map<std::int32_t, Vec2> by_id;
+        for (const ConeObservation& c : o.cones) by_id[c.truth_id] = c.position;
+        return by_id;
+    };
+    ConePerception reference(PerceptionConfig{}, instant_rig);
+    const auto truth = positions(reference.on_lidar(instant, motion));
+    ConePerception compensated(PerceptionConfig{}, rig);
+    const auto fixed = positions(compensated.on_lidar(rolling, motion));
+    PerceptionConfig off;
+    off.motion_compensation = false;
+    ConePerception uncompensated(off, rig);
+    const auto raw = positions(uncompensated.on_lidar(rolling, motion));
+
+    int compared = 0;
+    double worst_fixed = 0.0;
+    double worst_raw = 0.0;
+    for (const auto& [id, position] : truth) {
+        if (id < 0 || !fixed.contains(id) || !raw.contains(id)) continue;
+        ++compared;
+        worst_fixed = std::max(worst_fixed, (fixed.at(id) - position).norm());
+        worst_raw = std::max(worst_raw, (raw.at(id) - position).norm());
+    }
+    EXPECT_GT(compared, 10);
+    EXPECT_LT(worst_fixed, 0.01);
+    EXPECT_GT(worst_raw, 0.3);
 }
 
 }  // namespace

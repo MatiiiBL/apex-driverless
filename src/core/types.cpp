@@ -87,6 +87,30 @@ std::vector<double> LidarGeometry::default_elevations() {
     return elevations;
 }
 
+double LidarGeometry::sweep_duration() const {
+    return rolling_scan ? (azimuth_max - azimuth_min) / (kTwoPi * rate_hz) : 0.0;
+}
+
+double LidarGeometry::firing_time(double azimuth) const {
+    return rolling_scan ? -(azimuth - azimuth_min) / (kTwoPi * rate_hz) : 0.0;
+}
+
+Pose2 integrate_twist(const BodyTwist& twist, double dt) {
+    const double theta = twist.yaw_rate * dt;
+    double sin_ratio = 1.0;  // sin(theta) / theta
+    double cos_ratio = 0.0;  // (1 - cos(theta)) / theta
+    if (std::abs(theta) > 1e-6) {
+        sin_ratio = std::sin(theta) / theta;
+        cos_ratio = (1.0 - std::cos(theta)) / theta;
+    } else {
+        const double theta2 = theta * theta;
+        sin_ratio = 1.0 - theta2 / 6.0;
+        cos_ratio = theta / 2.0 - theta * theta2 / 24.0;
+    }
+    return {(sin_ratio * twist.vx - cos_ratio * twist.vy) * dt,
+            (cos_ratio * twist.vx + sin_ratio * twist.vy) * dt, wrap_angle(theta)};
+}
+
 Time stamp_of(const SensorMessage& message) {
     return std::visit([](const auto& m) { return m.stamp; }, message);
 }

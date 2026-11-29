@@ -38,7 +38,8 @@ using nlohmann::json;
     X(buffer_frames) X(max_time_gap) X(bearing_sigma) X(bearing_sigma_per_second) \
     X(range_sigma) X(range_sigma_per_meter) X(gate) X(fov_margin) X(range_margin)
 #define APEX_PERCEPTION_FIELDS(X) \
-    X(ground) X(clustering) X(cone_check) X(center_fit) X(covariance) X(camera)
+    X(ground) X(clustering) X(cone_check) X(center_fit) X(covariance) X(camera) \
+    X(motion_compensation)
 // clang-format on
 
 APEX_CONFIG_JSON(GroundConfig, APEX_GROUND_FIELDS, "perception.ground")

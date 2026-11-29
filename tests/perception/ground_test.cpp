@@ -85,13 +85,14 @@ TEST(GroundEstimator, IgnoresReturnsAboveTheGround) {
         for (int iy = -40; iy <= 40; ++iy) {
             const auto x = static_cast<float>(ix);
             const auto y = static_cast<float>(iy);
-            points.push_back({x, y, -0.25F, -1});
+            points.push_back({x, y, -0.25F, -1, 0.0F});
             // A third of the cells also hold an obstacle, some lower than the ground nearby.
-            if ((ix + iy) % 3 == 0) points.push_back({x + 0.3F, y, 0.4F, 5});
+            if ((ix + iy) % 3 == 0) points.push_back({x + 0.3F, y, 0.4F, 5, 0.0F});
         }
     }
     // Some cells hold only obstacle returns (no ground under them), as behind a wall.
-    for (int iy = -40; iy <= 40; ++iy) points.push_back({45.0F, static_cast<float>(iy), 0.1F, 6});
+    for (int iy = -40; iy <= 40; ++iy)
+        points.push_back({45.0F, static_cast<float>(iy), 0.1F, 6, 0.0F});
     GroundEstimator estimator(GroundConfig{}, geometry);
     const GroundFit fit = estimator.fit(points);
     ASSERT_TRUE(fit.ok);
@@ -126,7 +127,7 @@ TEST(GroundEstimator, FallsBackToTheLastGoodPlane) {
     for (int i = 0; i < 40; ++i) {
         for (int j = 0; j < 40; ++j) {
             wall.push_back({2.0F * static_cast<float>(i), 2.0F * static_cast<float>(j - 20),
-                            0.5F * static_cast<float>(i), -1});
+                            0.5F * static_cast<float>(i), -1, 0.0F});
         }
     }
     EXPECT_FALSE(estimator.fit(wall).ok);
@@ -141,8 +142,8 @@ TEST(GroundEstimator, SkipsNonFiniteReturns) {
     const float nan = std::numeric_limits<float>::quiet_NaN();
     const float inf = std::numeric_limits<float>::infinity();
     scan.points.insert(scan.points.begin(), {nan, 1.0F, 0.0F, -1});
-    scan.points.push_back({1.0F, inf, 0.0F, -1});
-    scan.points.push_back({1.0F, 1.0F, -inf, -1});
+    scan.points.push_back({1.0F, inf, 0.0F, -1, 0.0F});
+    scan.points.push_back({1.0F, 1.0F, -inf, -1, 0.0F});
     GroundEstimator noisy(GroundConfig{}, geometry);
     const GroundFit fit = noisy.fit(scan.points);
     ASSERT_TRUE(fit.ok);
@@ -166,12 +167,12 @@ TEST(ExtractObstacles, KeepsOnlyFiniteReturnsAboveTheThresholdAndInRange) {
     const GroundPlane plane{0.0, 0.0, -0.2};
     const float nan = std::numeric_limits<float>::quiet_NaN();
     const std::vector<LidarPoint> points = {
-        {5.0F, 0.0F, -0.19F, -1},  // 1 cm above the ground: ground
-        {5.0F, 0.0F, -0.15F, 3},   // 5 cm: obstacle
-        {5.0F, 0.0F, 0.10F, 3},    // 30 cm: obstacle
-        {nan, 0.0F, 0.10F, 3},     // not finite
-        {45.0F, 0.0F, 0.0F, 4},    // beyond max_range
-        {5.0F, 0.0F, -0.5F, -1},   // below the ground (noise): not an obstacle
+        {5.0F, 0.0F, -0.19F, -1, 0.0F},  // 1 cm above the ground: ground
+        {5.0F, 0.0F, -0.15F, 3, 0.0F},   // 5 cm: obstacle
+        {5.0F, 0.0F, 0.10F, 3, 0.0F},    // 30 cm: obstacle
+        {nan, 0.0F, 0.10F, 3, 0.0F},     // not finite
+        {45.0F, 0.0F, 0.0F, 4, 0.0F},    // beyond max_range
+        {5.0F, 0.0F, -0.5F, -1, 0.0F},   // below the ground (noise): not an obstacle
     };
     std::vector<ObstaclePoint> out;
     extract_obstacles(points, plane, 0.04, 40.0, out);

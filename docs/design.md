@@ -149,7 +149,7 @@ not compensate drag or rolling resistance; the controller must).
 | `ImuSample` | sim → estimation | 200 Hz | body: specific force ax, ay; yaw rate |
 | `WheelSpeeds` | sim → estimation | 100 Hz | front/rear axle circumferential speed |
 | `SteeringSample` | sim → estimation | 100 Hz | measured front wheel angle |
-| `LidarScan` | sim → perception | 10 Hz | LiDAR frame; returns only |
+| `LidarScan` | sim → perception | 10 Hz | LiDAR frame at each point's firing `time` (0, the stamp, unless the scan rolls); returns only |
 | `CameraFrame` | sim → perception | 20 Hz | bearing/range per detection |
 | `SensorMessage` | variant of the five | | `stamp_of()` |
 | `ConeObservations` | perception → estimation | per scan | body frame at the scan's stamp, with covariance |
@@ -234,13 +234,16 @@ the four wheel contact points), all from the truth.
 
 ### 5.2 perception (`include/apex/perception/perception.hpp`)
 
-`ConePerception::on_lidar(scan, yaw_rate)` returns the cones in a scan: ground removal (the
+`ConePerception::on_lidar(scan, motion)` returns the cones in a scan, given the car's body twist
+over the scan's sweep: a rolling scan's points are first moved to the sensor frame at the stamp
+by that twist (motion compensation, `deskew`); then ground removal (the
 ground is flat, but the method must not rely on knowing the mount height exactly: a fitted plane
 or a robust height threshold), clustering, shape checks against cone dimensions (height, width,
 point count expected at that range) to reject non-cones, a center estimate corrected for seeing
 only the near face, and a covariance that grows with range and shrinks with point count. Color
 comes from the camera frame closest in time (`on_camera` buffers them), matched by bearing after
 compensating the rotation `yaw_rate * (t_camera - t_scan)`; unmatched cones are `Unknown`.
+`on_lidar(scan, yaw_rate)` is the same with no translation, for instantaneous scans.
 Camera-only cones beyond LiDAR range are optional and, if added, carry a larger covariance.
 
 ### 5.3 estimation (`include/apex/estimation/estimator.hpp`)
@@ -259,6 +262,10 @@ between t_scan and t_now before updating (or an equivalent, documented, approach
 `set_mapping(false)` freezes the landmark set (no new landmarks; positions may keep being refined
 or be fixed, documented) for the racing laps. The estimator must stay real-time with the 200+
 landmarks of a long track: report the update cost against landmark count.
+
+`twist_at(t)` gives the body twist the odometry integrated at a past time t within its history
+(else the latest estimate's), which the stack passes to perception to compensate a rolling
+LiDAR scan's motion distortion over its sweep.
 
 `last_associations()` gives, for the most recent `on_cones` call, the id of the confirmed landmark
 each observation was associated to, or -1 if it was rejected, gated out, initialized a new

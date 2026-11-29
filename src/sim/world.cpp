@@ -1,6 +1,7 @@
 #include "apex/sim/world.hpp"
 
 #include <cmath>
+#include <deque>
 #include <format>
 #include <stdexcept>
 #include <utility>
@@ -84,6 +85,30 @@ struct World::Impl {
         imu_bias = draw_imu_bias(config.noise.imu, imu_rng);
         vehicle.reset(VehicleState{track.start_pose}, 0.0);
         race.update(vehicle.state(), 0.0);
+        if (config.rig.lidar.rolling_scan) {
+            // One pose per tick over the sweep, plus the one at its stamp.
+            history_size = static_cast<std::size_t>(
+                               std::ceil(config.rig.lidar.sweep_duration() / kTickSeconds - 1e-9)) +
+                           1;
+            record_pose();
+        }
+    }
+
+    void record_pose() {
+        if (history_size == 0) return;
+        poses.push_back(vehicle.state().pose);
+        while (poses.size() > history_size) poses.pop_front();
+    }
+
+    [[nodiscard]] LidarScan scan(Time now) {
+        const LidarGeometry& lidar = config.rig.lidar;
+        if (!lidar.rolling_scan) {
+            return simulate_lidar(lidar, config.noise.lidar, vehicle.state(), track.cones, now,
+                                  lidar_rng);
+        }
+        history.assign(poses.begin(), poses.end());
+        return simulate_lidar(lidar, config.noise.lidar, PoseHistory{history, kTickSeconds},
+                              track.cones, now, lidar_rng);
     }
 
     Track track;
@@ -102,6 +127,10 @@ struct World::Impl {
     Rng camera_rng;
     Rng lidar_rng;
     ImuBias imu_bias;
+    // The car's pose at each of the last ticks, for a rolling LiDAR scan; empty otherwise.
+    std::size_t history_size = 0;
+    std::deque<Pose2> poses;
+    std::vector<Pose2> history;  // scratch: `poses`, contiguous
 };
 
 World::World(Track track, const WorldConfig& config)
@@ -119,6 +148,7 @@ std::vector<SensorMessage> World::step() {
     Impl& w = *impl_;
     w.vehicle.step(kTickSeconds);
     ++w.tick;
+    w.record_pose();
     const Time now = time();
     const VehicleState& truth = w.vehicle.state();
     w.race.update(truth, now);
@@ -141,8 +171,7 @@ std::vector<SensorMessage> World::step() {
                                               w.track.cones, now, w.camera_rng));
     }
     if (w.tick % w.lidar_period == 0) {
-        messages.emplace_back(simulate_lidar(w.config.rig.lidar, noise.lidar, truth, w.track.cones,
-                                             now, w.lidar_rng));
+        messages.emplace_back(w.scan(now));
     }
     return messages;
 }

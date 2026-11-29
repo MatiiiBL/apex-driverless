@@ -96,7 +96,7 @@ LidarScan cast_lidar(const LidarGeometry& geometry, const Pose2& sensor_pose,
                 options.range_sigma > 0.0 ? best + rng.normal(0.0, options.range_sigma) : best;
             const Vec3 p = range * ds;
             scan.points.push_back({static_cast<float>(p.x()), static_cast<float>(p.y()),
-                                   static_cast<float>(p.z()), id});
+                                   static_cast<float>(p.z()), id, 0.0F});
         }
     }
     return scan;

@@ -338,6 +338,12 @@ struct StateEstimator::Impl {
             map.cones.size());
     }
 
+    [[nodiscard]] BodyTwist twist_at(Time t) const {
+        if (const std::optional<BodyTwist> twist = motion.odometry().twist_at(t)) return *twist;
+        const VelocityFilter& velocity = motion.velocity();
+        return {velocity.vx(), velocity.vy(), velocity.yaw_rate()};
+    }
+
     [[nodiscard]] StateEstimate estimate() const {
         // The filter's pose (at its own, older time) followed by the pending odometry: a world
         // pose composed with a relative motion, with the same first-order propagation, and the
@@ -411,6 +417,10 @@ void StateEstimator::on_cones(const ConeObservations& observations) {
 
 StateEstimate StateEstimator::estimate() const {
     return impl_->estimate();
+}
+
+BodyTwist StateEstimator::twist_at(Time t) const {
+    return impl_->twist_at(t);
 }
 
 const ConeMap& StateEstimator::map() const {
