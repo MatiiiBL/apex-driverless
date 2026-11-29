@@ -8,6 +8,7 @@
 #include "apex/core/sensor_rig.hpp"
 #include "apex/core/vehicle.hpp"
 #include "apex/perception/cone_model.hpp"
+#include "apex/sim/grip.hpp"
 #include "apex/sim/sensors.hpp"
 #include "apex/stack/driver.hpp"
 #include "apex/stack/stack_config.hpp"
@@ -93,6 +94,7 @@ struct RunConfig {
     // Multiplies every noise standard deviation and bias of `noise` (sim::scale_noise).
     double sensor_noise_scale = 1.0;
     double friction_scale = 1.0;  // the track's grip relative to the tires' nominal mu
+    sim::GripConfig grip;         // patches of lower grip along the track (sim/grip.hpp)
     Latencies latency;
     double control_period = 0.02;  // s, a whole number of ticks
     std::uint64_t seed = 1;        // every random draw of the run derives from it

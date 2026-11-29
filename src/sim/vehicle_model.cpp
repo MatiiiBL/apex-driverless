@@ -150,6 +150,11 @@ void VehicleModel::reset(const VehicleState& state, Time time) {
     state_.ay = now.ay;
 }
 
+void VehicleModel::set_axle_grip(double front, double rear) {
+    if (finite_positive(front)) grip_front_ = front;
+    if (finite_positive(rear)) grip_rear_ = rear;
+}
+
 void VehicleModel::command(const ControlCommand& command) {
     if (std::isfinite(command.steer)) {
         steer_queue_.push_back({time_ + params_.steer_dead_time,
@@ -208,8 +213,8 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
         p.mass * kGravity * p.lr / length + p.aero_balance_front * downforce;
     const double static_rear =
         p.mass * kGravity * p.lf / length + (1.0 - p.aero_balance_front) * downforce;
-    const double mu_front = p.front_tire.mu * friction_scale_;
-    const double mu_rear = p.rear_tire.mu * friction_scale_;
+    const double mu_front = p.front_tire.mu * friction_scale_ * grip_front_;
+    const double mu_rear = p.rear_tire.mu * friction_scale_ * grip_rear_;
     f.slip_front = std::atan2(vy + p.lf * r, vx) - steer;
     f.slip_rear = std::atan2(vy - p.lr * r, vx);
     const double cos_steer = std::cos(steer);

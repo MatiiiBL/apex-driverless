@@ -15,7 +15,14 @@ namespace {
 
 // Rng streams split from the world seed, one per sensor, so that adding draws to one sensor
 // never shifts another's numbers.
-enum class Stream : std::uint64_t { Imu = 1, Wheels = 2, Steering = 3, Camera = 4, Lidar = 5 };
+enum class Stream : std::uint64_t {
+    Imu = 1,
+    Wheels = 2,
+    Steering = 3,
+    Camera = 4,
+    Lidar = 5,
+    Grip = 6
+};
 
 Rng stream(std::uint64_t seed, Stream which) {
     return Rng(seed).split(static_cast<std::uint64_t>(which));
@@ -77,6 +84,9 @@ struct World::Impl {
           lidar_rng(stream(config.seed, Stream::Lidar)) {
         validate_noise(config.noise);
         validate_rig(config.rig);
+        validate_grip(config.grip);
+        Rng grip_rng = stream(config.seed, Stream::Grip);
+        patches = grip_patches(config.grip, track.centerline.length(), grip_rng);
         for (std::size_t i = 0; i < track.cones.size(); ++i) {
             if (track.cones[i].id != static_cast<std::int32_t>(i)) {
                 throw std::invalid_argument("World: cone ids must equal their index");
@@ -92,6 +102,17 @@ struct World::Impl {
                            1;
             record_pose();
         }
+    }
+
+    // The grip under each axle, from the patches at its centerline position: the CoG's (from the
+    // race officials' last projection) plus or minus its distance along the car.
+    void update_grip() {
+        if (patches.empty()) return;
+        const double length = track.centerline.length();
+        const double s = race.s();
+        const VehicleParams& p = config.vehicle;
+        vehicle.set_axle_grip(grip_at(patches, config.grip.ramp, s + p.lf, length),
+                              grip_at(patches, config.grip.ramp, s - p.lr, length));
     }
 
     void record_pose() {
@@ -128,6 +149,7 @@ struct World::Impl {
     Rng lidar_rng;
     ImuBias imu_bias;
     // The car's pose at each of the last ticks, for a rolling LiDAR scan; empty otherwise.
+    std::vector<GripPatch> patches;  // of this run, drawn once
     std::size_t history_size = 0;
     std::deque<Pose2> poses;
     std::vector<Pose2> history;  // scratch: `poses`, contiguous
@@ -146,6 +168,7 @@ void World::command(const ControlCommand& command) {
 
 std::vector<SensorMessage> World::step() {
     Impl& w = *impl_;
+    w.update_grip();
     w.vehicle.step(kTickSeconds);
     ++w.tick;
     w.record_pose();

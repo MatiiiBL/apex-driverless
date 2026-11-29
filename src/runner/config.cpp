@@ -115,6 +115,7 @@ void to_json(json& j, const RunConfig& c) {
          {"noise", c.noise},
          {"sensor_noise_scale", c.sensor_noise_scale},
          {"friction_scale", c.friction_scale},
+         {"grip", c.grip},
          {"latency", c.latency},
          {"control_period", c.control_period},
          {"seed", c.seed},
@@ -126,11 +127,12 @@ void to_json(json& j, const RunConfig& c) {
 }
 
 void from_json(const json& j, RunConfig& c) {
-    reject_unknown_keys(j,
-                        {"name", "track", "vehicle", "nominal", "rig", "noise",
-                         "sensor_noise_scale", "friction_scale", "latency", "control_period",
-                         "seed", "oracles", "perception_oracle", "stack", "dnf", "log_period"},
-                        "run");
+    reject_unknown_keys(
+        j,
+        {"name", "track", "vehicle", "nominal", "rig", "noise", "sensor_noise_scale",
+         "friction_scale", "grip", "latency", "control_period", "seed", "oracles",
+         "perception_oracle", "stack", "dnf", "log_period"},
+        "run");
     read_optional(j, "name", c.name);
     read_optional(j, "track", c.track);
     read_optional(j, "vehicle", c.vehicle);
@@ -140,6 +142,7 @@ void from_json(const json& j, RunConfig& c) {
     read_optional(j, "noise", c.noise);
     read_optional(j, "sensor_noise_scale", c.sensor_noise_scale);
     read_optional(j, "friction_scale", c.friction_scale);
+    read_optional(j, "grip", c.grip);
     read_optional(j, "latency", c.latency);
     read_optional(j, "control_period", c.control_period);
     read_optional(j, "seed", c.seed);
@@ -180,6 +183,7 @@ void validate(const RunConfig& c) {
     if (!(c.friction_scale > 0.0) || !std::isfinite(c.friction_scale)) {
         throw std::invalid_argument("friction_scale must be finite and positive");
     }
+    sim::validate_grip(c.grip);
     if (!(c.dnf.stall_speed >= 0.0) || !(c.dnf.stall_time > 0.0) || !(c.dnf.max_off_track > 0.0) ||
         !(c.dnf.time_limit > 0.0) || !(c.dnf.stop_timeout > 0.0) || !(c.dnf.stop_zone > 0.0)) {
         throw std::invalid_argument("dnf: thresholds must be positive");

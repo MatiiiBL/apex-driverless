@@ -217,6 +217,24 @@ axle saturates first (the car understeers at the limit), and the drive force tha
 against drag and cornering drag both uses some of the friction ellipse and moves load off the
 front axle.
 
+### Grip
+
+A real track does not grip the same everywhere or every day. The FS rules run events on dry,
+damp or wet tracks, as the officials decide (D 3.1.1-2), and no rule keeps the driverless
+events out of the wet. A master's thesis on an FS car fits a friction coefficient of about 0.6
+on a wet track with cold tires (Scurti, Politecnico di Torino, 2025, section 8.3), against
+1.6 here when dry.
+Two settings model it, and the car's software is told neither:
+
+- `friction_scale` multiplies both axles' mu everywhere: a uniformly damp or dusty track.
+- `grip` (`GripConfig`, sim/grip.hpp) lays patches across the track's width along the
+  centerline, each with its own scale and a linear ramp (2 m) in and out: a damp line under
+  trees, a painted marking, dust. Patches can be listed (`patches`) or drawn from the world seed
+  (`random_patches`, with ranges for length and scale), so the same run seed lays the same
+  patches. Each tick the World sets each axle's grip from the patches at its own position, the
+  CoG's centerline position plus `lf` or minus `lr`, so a car entering a patch loses front grip
+  first. A patch covering the whole lap is a friction scale bit for bit (test).
+
 ### Simplifications
 
 - One track: by default no lateral load transfer and no roll, both wheels of an axle sharing

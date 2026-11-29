@@ -193,4 +193,37 @@ void from_json(const json& j, TrackGenOptions& options) {
     read_optional(j, "max_attempts", options.max_attempts);
 }
 
+void to_json(json& j, const GripPatch& p) {
+    j = {{"s_start", p.s_start}, {"length", p.length}, {"scale", p.scale}};
+}
+void from_json(const json& j, GripPatch& p) {
+    reject_unknown_keys(j, {"s_start", "length", "scale"}, "GripPatch");
+    read_optional(j, "s_start", p.s_start);
+    read_optional(j, "length", p.length);
+    read_optional(j, "scale", p.scale);
+}
+
+void to_json(json& j, const GripConfig& c) {
+    j = {{"patches", c.patches},
+         {"random_patches", c.random_patches},
+         {"random_length_min", c.random_length_min},
+         {"random_length_max", c.random_length_max},
+         {"random_scale_min", c.random_scale_min},
+         {"random_scale_max", c.random_scale_max},
+         {"ramp", c.ramp}};
+}
+void from_json(const json& j, GripConfig& c) {
+    reject_unknown_keys(j,
+                        {"patches", "random_patches", "random_length_min", "random_length_max",
+                         "random_scale_min", "random_scale_max", "ramp"},
+                        "GripConfig");
+    read_optional(j, "patches", c.patches);
+    read_optional(j, "random_patches", c.random_patches);
+    read_optional(j, "random_length_min", c.random_length_min);
+    read_optional(j, "random_length_max", c.random_length_max);
+    read_optional(j, "random_scale_min", c.random_scale_min);
+    read_optional(j, "random_scale_max", c.random_scale_max);
+    read_optional(j, "ramp", c.ramp);
+}
+
 }  // namespace apex::sim

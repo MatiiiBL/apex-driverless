@@ -8,6 +8,7 @@
 #include "apex/core/sensor_rig.hpp"
 #include "apex/core/track.hpp"
 #include "apex/core/vehicle.hpp"
+#include "apex/sim/grip.hpp"
 #include "apex/sim/race.hpp"
 #include "apex/sim/sensors.hpp"
 
@@ -18,6 +19,7 @@ struct WorldConfig {
     SensorRig rig;                // sensor geometry and rates
     SensorNoise noise;            // sensor noise models (sim/sensors.hpp)
     double friction_scale = 1.0;  // multiplies both axles' mu: a dusty or damp track
+    GripConfig grip;              // patches of lower grip along the track (sim/grip.hpp)
     std::uint64_t seed = 1;       // every random draw in the world derives from this
 };
 

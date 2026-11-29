@@ -2,6 +2,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "apex/sim/grip.hpp"
 #include "apex/sim/sensors.hpp"
 #include "apex/sim/track_gen.hpp"
 #include "apex/sim/track_rules.hpp"
@@ -28,5 +29,9 @@ void to_json(nlohmann::json& j, const TrackRules& rules);
 void from_json(const nlohmann::json& j, TrackRules& rules);
 void to_json(nlohmann::json& j, const TrackGenOptions& options);
 void from_json(const nlohmann::json& j, TrackGenOptions& options);
+void to_json(nlohmann::json& j, const GripPatch& patch);
+void from_json(const nlohmann::json& j, GripPatch& patch);
+void to_json(nlohmann::json& j, const GripConfig& config);
+void from_json(const nlohmann::json& j, GripConfig& config);
 
 }  // namespace apex::sim

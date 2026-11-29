@@ -27,6 +27,7 @@ sim::WorldConfig make_world_config(const RunConfig& config) {
     world.rig = config.rig;
     world.noise = sim::scale_noise(config.noise, config.sensor_noise_scale);
     world.friction_scale = config.friction_scale;
+    world.grip = config.grip;
     world.seed = config.seed;
     return world;
 }
