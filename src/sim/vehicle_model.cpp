@@ -44,6 +44,11 @@ void validate_tire(const TireParams& tire, const char* axle) {
         throw std::invalid_argument("VehicleParams: " + prefix +
                                     "needs B, C, mu > 0 and E <= 1, all finite");
     }
+    if (!std::isfinite(tire.load_sensitivity) || std::abs(tire.load_sensitivity) > 1.0 ||
+        !finite_positive(tire.nominal_load)) {
+        throw std::invalid_argument("VehicleParams: " + prefix +
+                                    "needs |load_sensitivity| <= 1 and nominal_load > 0");
+    }
 }
 
 // Lateral force of one axle (N) from the simplified magic formula, before combined slip.
@@ -53,7 +58,37 @@ double magic_formula(const TireParams& tire, double mu, double fz, double alpha)
     return -mu * fz * std::sin(tire.C * shape);
 }
 
+// A load-sensitive friction coefficient never falls below this share of mu, which keeps it
+// positive for any load (at -0.2 sensitivity it is reached only at 5.5 times the nominal load).
+constexpr double kMinLoadFactor = 0.1;
+
 }  // namespace
+
+double wheel_friction(const TireParams& tire, double mu, double fz) {
+    if (tire.load_sensitivity == 0.0) return mu;
+    const double factor =
+        1.0 + tire.load_sensitivity * (fz - tire.nominal_load) / tire.nominal_load;
+    return mu * std::max(factor, kMinLoadFactor);
+}
+
+AxleForces axle_forces(const TireParams& tire, double mu, double fz, double transfer,
+                       double fx_command, double alpha) {
+    // The inner wheel carries what the transfer leaves it, at least nothing; the outer wheel the
+    // rest, so the axle's load is kept even when the inner wheel lifts.
+    const double inner_load = std::max(0.5 * fz - std::abs(transfer), 0.0);
+    const double outer_load = std::max(fz, 0.0) - inner_load;
+    AxleForces axle;
+    for (const double load : {inner_load, outer_load}) {
+        const double capacity = wheel_friction(tire, mu, load) * load;
+        if (!(capacity > 0.0)) continue;
+        const double fx = std::clamp(0.5 * fx_command, -capacity, capacity);
+        const double used = std::min(std::abs(fx) / capacity, 1.0);
+        axle.fx += fx;
+        axle.fy += magic_formula(tire, wheel_friction(tire, mu, load), load, alpha) *
+                   std::sqrt(1.0 - used * used);
+    }
+    return axle;
+}
 
 void validate_vehicle_params(const VehicleParams& p) {
     require(finite_positive(p.mass), "mass must be positive");
@@ -61,6 +96,7 @@ void validate_vehicle_params(const VehicleParams& p) {
     require(finite_positive(p.lf) && finite_positive(p.lr), "lf and lr must be positive");
     require(finite_non_negative(p.cg_height), "cg_height must be non-negative");
     require(finite_positive(p.track_width), "track_width must be positive");
+    require(share(p.roll_stiffness_front), "roll_stiffness_front must be in [0, 1]");
     require(finite_positive(p.body_front) && finite_positive(p.body_rear) &&
                 finite_positive(p.body_width),
             "body dimensions must be positive");
@@ -174,14 +210,54 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
         p.mass * kGravity * p.lf / length + (1.0 - p.aero_balance_front) * downforce;
     const double mu_front = p.front_tire.mu * friction_scale_;
     const double mu_rear = p.rear_tire.mu * friction_scale_;
+    f.slip_front = std::atan2(vy + p.lf * r, vx) - steer;
+    f.slip_rear = std::atan2(vy - p.lr * r, vx);
+    const double cos_steer = std::cos(steer);
+    const double sin_steer = std::sin(steer);
     double fx_front = split * applied;
     double fx_rear = (1.0 - split) * applied;
-    for (int pass = 0; pass < 2; ++pass) {
-        const double transfer = p.cg_height * (fx_front + fx_rear) / length;
-        f.fz_front = std::max(static_front - transfer, 0.0);
-        f.fz_rear = std::max(static_rear + transfer, 0.0);
-        fx_front = std::clamp(split * applied, -mu_front * f.fz_front, mu_front * f.fz_front);
-        fx_rear = std::clamp((1.0 - split) * applied, -mu_rear * f.fz_rear, mu_rear * f.fz_rear);
+    if (!p.lateral_load_transfer) {
+        for (int pass = 0; pass < 2; ++pass) {
+            const double transfer = p.cg_height * (fx_front + fx_rear) / length;
+            f.fz_front = std::max(static_front - transfer, 0.0);
+            f.fz_rear = std::max(static_rear + transfer, 0.0);
+            fx_front = std::clamp(split * applied, -mu_front * f.fz_front, mu_front * f.fz_front);
+            fx_rear =
+                std::clamp((1.0 - split) * applied, -mu_rear * f.fz_rear, mu_rear * f.fz_rear);
+        }
+        auto lateral = [](const TireParams& tire, double mu, double fz, double fx, double alpha) {
+            const double capacity = mu * fz;
+            if (!(capacity > 0.0)) return 0.0;
+            const double used = std::min(std::abs(fx) / capacity, 1.0);
+            return magic_formula(tire, mu, fz, alpha) * std::sqrt(1.0 - used * used);
+        };
+        f.fy_front = lateral(p.front_tire, mu_front, f.fz_front, fx_front, f.slip_front);
+        f.fy_rear = lateral(p.rear_tire, mu_rear, f.fz_rear, fx_rear, f.slip_rear);
+    } else {
+        // Per-wheel loads. The lateral transfer needs ay, which needs the forces: start from the
+        // steady-state ay = vx r, then use the ay those forces give.
+        const double transfer_per_ay = p.mass * p.cg_height / p.track_width;
+        double ay = vx * r;
+        for (int lateral_pass = 0; lateral_pass < 2; ++lateral_pass) {
+            f.transfer_front = p.roll_stiffness_front * transfer_per_ay * ay;
+            f.transfer_rear = (1.0 - p.roll_stiffness_front) * transfer_per_ay * ay;
+            AxleForces front{split * applied, 0.0};
+            AxleForces rear{(1.0 - split) * applied, 0.0};
+            for (int pass = 0; pass < 2; ++pass) {
+                const double transfer = p.cg_height * (front.fx + rear.fx) / length;
+                f.fz_front = std::max(static_front - transfer, 0.0);
+                f.fz_rear = std::max(static_rear + transfer, 0.0);
+                front = axle_forces(p.front_tire, mu_front, f.fz_front, f.transfer_front,
+                                    split * applied, f.slip_front);
+                rear = axle_forces(p.rear_tire, mu_rear, f.fz_rear, f.transfer_rear,
+                                   (1.0 - split) * applied, f.slip_rear);
+            }
+            fx_front = front.fx;
+            fx_rear = rear.fx;
+            f.fy_front = front.fy;
+            f.fy_rear = rear.fy;
+            ay = (fx_front * sin_steer + f.fy_front * cos_steer + f.fy_rear) / p.mass;
+        }
     }
     f.fx_front = fx_front;
     f.fx_rear = fx_rear;
@@ -191,18 +267,6 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
         p.drag(v_air) + p.rolling_resistance * (p.mass * kGravity + downforce);
 
     // Dynamic model.
-    f.slip_front = std::atan2(vy + p.lf * r, vx) - steer;
-    f.slip_rear = std::atan2(vy - p.lr * r, vx);
-    auto lateral = [](const TireParams& tire, double mu, double fz, double fx, double alpha) {
-        const double capacity = mu * fz;
-        if (!(capacity > 0.0)) return 0.0;
-        const double used = std::min(std::abs(fx) / capacity, 1.0);
-        return magic_formula(tire, mu, fz, alpha) * std::sqrt(1.0 - used * used);
-    };
-    f.fy_front = lateral(p.front_tire, mu_front, f.fz_front, fx_front, f.slip_front);
-    f.fy_rear = lateral(p.rear_tire, mu_rear, f.fz_rear, fx_rear, f.slip_rear);
-    const double cos_steer = std::cos(steer);
-    const double sin_steer = std::sin(steer);
     const double front_lateral = fx_front * sin_steer + f.fy_front * cos_steer;
     const double force_x = fx_front * cos_steer - f.fy_front * sin_steer + fx_rear - resistance;
     const double force_y = front_lateral + f.fy_rear;

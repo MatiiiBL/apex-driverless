@@ -26,9 +26,28 @@ struct TireForces {
     double fz_rear = 0.0;
     double slip_front = 0.0;  // slip angle (rad)
     double slip_rear = 0.0;
+    // Load moved from each axle's inner to its outer wheel (N), with
+    // VehicleParams::lateral_load_transfer; 0 otherwise.
+    double transfer_front = 0.0;
+    double transfer_rear = 0.0;
     double blend =
         1.0;  // weight of the dynamic model: 0 below kKinematicSpeed, 1 above kDynamicSpeed
 };
+
+// The friction coefficient of one wheel carrying fz (N): mu, scaled by the tire's load
+// sensitivity around its nominal load (TireParams), never below a tenth of mu.
+[[nodiscard]] double wheel_friction(const TireParams& tire, double mu, double fz);
+
+// One axle as two wheels: the inner carries fz / 2 - |transfer| (at least 0), the outer the
+// rest; each gets half of fx_command, limited by its own traction, and the magic-formula
+// lateral force at slip angle alpha left by its friction ellipse. Returns the axle's totals
+// (fz is the axle's load, mu the axle's friction coefficient before load sensitivity).
+struct AxleForces {
+    double fx = 0.0;
+    double fy = 0.0;
+};
+[[nodiscard]] AxleForces axle_forces(const TireParams& tire, double mu, double fz, double transfer,
+                                     double fx_command, double alpha);
 
 // A dynamic single-track (bicycle) model with Pacejka tires, blended into the kinematic
 // single-track model at walking pace, with actuator dead time, lag and limits.
@@ -45,6 +64,12 @@ struct TireForces {
 // axle carries leaves less for cornering. Normal loads: static weight, downforce split by
 // aero_balance_front, and longitudinal load transfer h (Fxf + Fxr) / L (drag acts at the CoG
 // height, so it transfers no load). Longitudinal force per axle is limited by traction, mu Fz.
+//
+// With VehicleParams::lateral_load_transfer each axle is two wheels (axle_forces): the lateral
+// load transfer m ay h / track_width, split by roll_stiffness_front, moves load from the inner
+// to the outer wheel, and each wheel has its own load-sensitive friction (TireParams). ay comes
+// from a fixed-point pass: the forces at the steady-state guess vx r give ay, which gives the
+// forces used. Off, the axle model above is used unchanged.
 //
 // Below kKinematicSpeed slip angles are ill-defined and the equations stiff, so the velocity
 // derivatives blend linearly into those of the kinematic model, which ties vy = lr tan(d) vx / L

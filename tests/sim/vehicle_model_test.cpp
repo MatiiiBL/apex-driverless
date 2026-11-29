@@ -82,6 +82,13 @@ TEST(VehicleModel, RejectsInvalidParameters) {
                  std::invalid_argument);
     EXPECT_THROW(VehicleModel(invalid([](VehicleParams& p) { p.max_steer = 2.0; })),
                  std::invalid_argument);
+    EXPECT_THROW(
+        VehicleModel(invalid([](VehicleParams& p) { p.rear_tire.load_sensitivity = -1.5; })),
+        std::invalid_argument);
+    EXPECT_THROW(VehicleModel(invalid([](VehicleParams& p) { p.front_tire.nominal_load = 0.0; })),
+                 std::invalid_argument);
+    EXPECT_THROW(VehicleModel(invalid([](VehicleParams& p) { p.roll_stiffness_front = 1.2; })),
+                 std::invalid_argument);
     EXPECT_THROW(VehicleModel(VehicleParams{}, 0.0), std::invalid_argument);
     EXPECT_NO_THROW(VehicleModel(VehicleParams{}, 0.5));
 }
@@ -329,6 +336,92 @@ TEST(VehicleModel, MaximumLateralAccelerationFollowsFrictionAndDownforce) {
     }
 }
 
+// The per-wheel axle against its closed form. With E = 0, no longitudinal force and a load
+// sensitivity k around Fz0, each wheel gives -sin(C atan(B a)) mu (1 + k (Fz_w - Fz0) / Fz0) Fz_w,
+// and the two wheels' loads Fz / 2 -+ dFz sum to
+//   -sin(C atan(B a)) mu (Fz + k (Fz^2 / 2 + 2 dFz^2 - Fz Fz0) / Fz0):
+// a transfer always costs grip, as the square of its size.
+TEST(VehicleModel, AxleForcesMatchTheClosedForm) {
+    TireParams tire;
+    tire.load_sensitivity = -0.15;
+    tire.nominal_load = 600.0;
+    const double mu = 1.6;
+    for (const double fz : {800.0, 1200.0, 1600.0}) {
+        for (const double transfer : {0.0, 150.0, -300.0}) {
+            for (const double alpha : {0.02, -0.08, 0.15}) {
+                const double shape = -std::sin(tire.C * std::atan(tire.B * alpha));
+                const double k = tire.load_sensitivity;
+                const double z0 = tire.nominal_load;
+                const double expected =
+                    shape * mu *
+                    (fz + k * (0.5 * fz * fz + 2.0 * transfer * transfer - fz * z0) / z0);
+                const AxleForces axle = axle_forces(tire, mu, fz, transfer, 0.0, alpha);
+                EXPECT_NEAR(axle.fy, expected, 1e-9 * fz) << fz << " " << transfer << " " << alpha;
+                EXPECT_EQ(axle.fx, 0.0);
+            }
+        }
+    }
+    // Without load sensitivity the split changes nothing: the force is linear in the load.
+    const TireParams linear;
+    for (const double transfer : {0.0, 200.0, 450.0}) {
+        const AxleForces axle = axle_forces(linear, mu, 1000.0, transfer, 0.0, 0.05);
+        const double whole = -mu * 1000.0 * std::sin(linear.C * std::atan(linear.B * 0.05));
+        EXPECT_NEAR(axle.fy, whole, 1e-9);
+    }
+}
+
+// A wheel's traction is its own: once the transfer unloads the inner wheel, it cannot take its
+// half of the drive force, and when it lifts the outer wheel carries the whole axle.
+TEST(VehicleModel, AxleForcesLimitEachWheelsTraction) {
+    const TireParams tire;
+    const double mu = 1.6;
+    // 400 N inner, 1600 N outer: the inner wheel saturates at 640 N of the 1000 N asked of it.
+    const AxleForces unloaded = axle_forces(tire, mu, 2000.0, 600.0, 2000.0, 0.0);
+    EXPECT_NEAR(unloaded.fx, 640.0 + 1000.0, 1e-9);
+    // A transfer larger than half the load lifts the inner wheel: all of it is on the outer.
+    const AxleForces lifted = axle_forces(tire, mu, 1000.0, 800.0, 0.0, 0.1);
+    const double outer = -mu * 1000.0 * std::sin(tire.C * std::atan(tire.B * 0.1));
+    EXPECT_NEAR(lifted.fy, outer, 1e-9);
+    // Load sensitivity is bounded below, so a huge load never gives negative friction.
+    TireParams sensitive;
+    sensitive.load_sensitivity = -0.5;
+    EXPECT_GT(wheel_friction(sensitive, mu, 1e5), 0.0);
+    EXPECT_DOUBLE_EQ(wheel_friction(sensitive, mu, sensitive.nominal_load), mu);
+}
+
+// With lateral load transfer and load-sensitive tires the car corners at less than the
+// friction limit of a rigid single track, by about the closed form's loss at that transfer.
+// With linear tires the transfer alone changes the limit by under 2%: only the inner wheel's
+// share of the drive force that holds the speed, which uses more of its smaller ellipse.
+TEST(VehicleModel, LateralLoadTransferLowersTheCorneringLimit) {
+    auto max_lateral = [](const VehicleParams& p, double speed) {
+        VehicleModel model{p};
+        model.reset(moving(speed));
+        double best = 0.0;
+        SpeedHold hold(model, speed);
+        hold.on_step = [&](const VehicleModel& m) { best = std::max(best, m.state().ay); };
+        hold.run(8.0, [](double t) { return 0.05 * t; });
+        EXPECT_EQ(model.recoveries(), 0U);
+        return best;
+    };
+    VehicleParams rigid;
+    VehicleParams linear_wheels = rigid;
+    linear_wheels.lateral_load_transfer = true;
+    VehicleParams sensitive = linear_wheels;
+    sensitive.front_tire.load_sensitivity = -0.15;
+    sensitive.rear_tire.load_sensitivity = -0.15;
+    for (const double speed : {10.0, 20.0}) {
+        SCOPED_TRACE(testing::Message() << speed << " m/s");
+        const double base = max_lateral(rigid, speed);
+        EXPECT_NEAR(max_lateral(linear_wheels, speed) / base, 1.0, 0.02);
+        // About 1.4 g at 10 m/s moves 0.36 of the front axle's static load per wheel: the
+        // closed form loses 6-7% of the axle's grip to it, more with the downforce at 20 m/s.
+        const double ratio = max_lateral(sensitive, speed) / base;
+        EXPECT_LT(ratio, 0.96);
+        EXPECT_GT(ratio, 0.85);
+    }
+}
+
 // RK4 is fourth order: halving the step shrinks the change in a smooth 5 s manoeuvre
 // (sinusoidal steering, varying acceleration, no actuator limits reached) about 16-fold.
 TEST(VehicleModel, HalvingTheStepConvergesAtFourthOrder) {
@@ -357,9 +450,15 @@ TEST(VehicleModel, HalvingTheStepConvergesAtFourthOrder) {
 // Random commands within the actuator limits, held for random durations: hard launches, full
 // braking, full lock at speed, spins. The state stays finite and within its limits.
 TEST(VehicleModel, RandomCommandsKeepTheStateFinite) {
-    const VehicleParams p;
     for (std::uint64_t seed = 1; seed <= 8; ++seed) {
         SCOPED_TRACE(seed);
+        // Odd seeds drive the per-wheel model with load-sensitive tires.
+        VehicleParams p;
+        if (seed % 2 == 1) {
+            p.lateral_load_transfer = true;
+            p.front_tire.load_sensitivity = -0.2;
+            p.rear_tire.load_sensitivity = -0.2;
+        }
         Rng rng(seed);
         VehicleModel model{p, rng.uniform(0.5, 1.2)};
         model.reset(moving(rng.uniform(0.0, 25.0)));

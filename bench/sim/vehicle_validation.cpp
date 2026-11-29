@@ -5,6 +5,7 @@
 //   ./build/release/bench/sim/apex_sim_validation --out results/sim/vehicle_validation.json
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -189,6 +190,35 @@ json lateral_limit() {
     return rows;
 }
 
+// The same tightening turn with the per-wheel model: lateral load transfer alone (linear
+// tires), then with load-sensitive tires, as a fraction of the rigid single track's peak.
+json load_transfer_limit() {
+    json rows = json::array();
+    auto peak = [](const VehicleParams& p, double speed) {
+        VehicleModel model{p};
+        model.reset(moving(speed));
+        double best = 0.0;
+        hold(
+            model, speed, 8.0, [](double t) { return 0.05 * t; },
+            [&](const VehicleModel& m) { best = std::max(best, m.state().ay); });
+        return best;
+    };
+    for (const double speed : {10.0, 15.0, 20.0}) {
+        const VehicleParams rigid;
+        const double base = peak(rigid, speed);
+        json row = {{"speed_mps", speed}, {"rigid_mps2", base}};
+        for (const double k : {0.0, -0.09, -0.15, -0.2}) {
+            VehicleParams p = rigid;
+            p.lateral_load_transfer = true;
+            p.front_tire.load_sensitivity = k;
+            p.rear_tire.load_sensitivity = k;
+            row[std::format("per_wheel_sensitivity_{:.2f}_fraction", k)] = peak(p, speed) / base;
+        }
+        rows.push_back(row);
+    }
+    return rows;
+}
+
 json step_convergence() {
     auto run = [](double dt) {
         VehicleModel model{VehicleParams{}};
@@ -232,6 +262,7 @@ int main(int argc, char** argv) {
     results["coast_down"] = coast_down();
     results["power_limit"] = power_limit();
     results["lateral_limit"] = lateral_limit();
+    results["load_transfer_limit"] = load_transfer_limit();
     results["step_convergence"] = step_convergence();
     std::cout << results.dump(2) << "\n";
     if (!out.empty()) {

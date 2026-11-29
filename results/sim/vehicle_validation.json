@@ -158,6 +158,32 @@
     "lateral_accel_mps2": 2.0,
     "max_error_pct": 0.18750250788819312
   },
+  "load_transfer_limit": [
+    {
+      "per_wheel_sensitivity_-0.09_fraction": 0.9631496151673417,
+      "per_wheel_sensitivity_-0.15_fraction": 0.9442652867993654,
+      "per_wheel_sensitivity_-0.20_fraction": 0.9295892902517066,
+      "per_wheel_sensitivity_0.00_fraction": 0.9944133223233362,
+      "rigid_mps2": 15.364884540703262,
+      "speed_mps": 10.0
+    },
+    {
+      "per_wheel_sensitivity_-0.09_fraction": 0.9491190624447384,
+      "per_wheel_sensitivity_-0.15_fraction": 0.9240344313567385,
+      "per_wheel_sensitivity_-0.20_fraction": 0.9046444706973946,
+      "per_wheel_sensitivity_0.00_fraction": 0.990907954125739,
+      "rigid_mps2": 16.896690430126725,
+      "speed_mps": 15.0
+    },
+    {
+      "per_wheel_sensitivity_-0.09_fraction": 0.9339725597592731,
+      "per_wheel_sensitivity_-0.15_fraction": 0.902024831249911,
+      "per_wheel_sensitivity_-0.20_fraction": 0.8771733733178272,
+      "per_wheel_sensitivity_0.00_fraction": 0.9871828755209058,
+      "rigid_mps2": 18.69711991668637,
+      "speed_mps": 20.0
+    }
+  ],
   "power_limit": {
     "max_accel_error_mps2": 2.6645352591003757e-15,
     "max_power_w": 40000.0,

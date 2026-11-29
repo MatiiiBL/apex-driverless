@@ -9,10 +9,16 @@ TEST(Json, VehicleParamsRoundTripAndPartialOverride) {
     VehicleParams params;
     params.mass = 300.0;
     params.front_tire.mu = 1.2;
+    params.rear_tire.load_sensitivity = -0.15;
+    params.lateral_load_transfer = true;
+    params.roll_stiffness_front = 0.55;
     const nlohmann::json j = params;
     const VehicleParams back = j.get<VehicleParams>();
     EXPECT_DOUBLE_EQ(back.mass, 300.0);
     EXPECT_DOUBLE_EQ(back.front_tire.mu, 1.2);
+    EXPECT_DOUBLE_EQ(back.rear_tire.load_sensitivity, -0.15);
+    EXPECT_TRUE(back.lateral_load_transfer);
+    EXPECT_DOUBLE_EQ(back.roll_stiffness_front, 0.55);
 
     // Missing keys keep their defaults.
     const auto partial = nlohmann::json::parse(R"({"max_power": 50000})").get<VehicleParams>();

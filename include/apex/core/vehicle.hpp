@@ -8,11 +8,19 @@ namespace apex {
 //   Fy = -mu Fz sin(C atan(B alpha - E (B alpha - atan(B alpha))))
 // with slip angle alpha in radians. B = 12, C = 1.45 peak near 7.5 degrees of slip, typical of
 // FS slicks.
+//
+// Load sensitivity (used only by the simulator's per-wheel model, VehicleParams::
+// lateral_load_transfer): real tires grip less per newton the more they carry, so each wheel's
+// friction coefficient is mu (1 + load_sensitivity (Fz - nominal_load) / nominal_load), Fz the
+// wheel's own load, as Pacejka's peak factor D = (pDy1 + pDy2 dfz) Fz with load_sensitivity =
+// pDy2 / pDy1. 0 leaves mu independent of load.
 struct TireParams {
     double B = 12.0;  // stiffness factor
     double C = 1.45;  // shape factor
     double E = 0.0;   // curvature factor
-    double mu = 1.6;  // peak friction coefficient
+    double mu = 1.6;  // peak friction coefficient (at nominal_load, if load-sensitive)
+    double load_sensitivity = 0.0;  // relative change of mu per unit of relative load change
+    double nominal_load = 600.0;    // N per wheel at which mu applies: about the static load
 };
 
 // A representative Formula Student electric car with an autonomous system and no driver: the
@@ -33,6 +41,17 @@ struct VehicleParams {
 
     TireParams front_tire;
     TireParams rear_tire;
+
+    // Off by default: the single-track model gives each axle one force from the axle's load, so
+    // cornering moves no load between its wheels. On, the simulator splits each axle into a
+    // left and a right wheel whose loads differ by the lateral load transfer
+    // m ay h / track_width, shared between the axles by roll_stiffness_front, each wheel with
+    // its own (load-sensitive) friction and half the axle's longitudinal force. With
+    // load-sensitive tires the inner wheel's lost grip exceeds the outer wheel's gain, so an
+    // axle grips less the harder it corners (Milliken and Milliken, "Race Car Vehicle
+    // Dynamics", SAE, 1995, chapters 2 and 18).
+    bool lateral_load_transfer = false;
+    double roll_stiffness_front = 0.5;  // share of the lateral load transfer on the front axle
 
     double drag_area = 1.40;           // Cd * A (m^2)
     double downforce_area = 3.50;      // Cl * A (m^2)

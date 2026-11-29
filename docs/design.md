@@ -206,7 +206,10 @@ power (`max_power / v`), `max_drive_force` and traction; braking by `max_brake_f
 traction; drag and rolling resistance oppose motion. Steering: dead time, first-order lag, rate
 and angle limits. Blends into a kinematic model below ~3 m/s, where slip angles are ill-defined.
 The car does not reverse. RK4 at 1 ms. `VehicleState::ax, ay` are the body-frame accelerations
-an IMU would measure.
+an IMU would measure. Optionally (`VehicleParams::lateral_load_transfer`, off by default) each
+axle is split into two wheels with lateral load transfer and load-sensitive tires
+(`TireParams::load_sensitivity`); the car's software ignores these fields, so turning them on in
+the true car is a model mismatch the software must absorb.
 
 **Sensors** (`simulate_lidar`, `simulate_camera`, plus IMU, wheel and steering models):
 - LiDAR: one ray per channel (`LidarGeometry::elevations`) and azimuth step, cast against the 3D

@@ -136,15 +136,22 @@ void from_json(const json& j, Track& track) {
 }
 
 void to_json(json& j, const TireParams& p) {
-    j = {{"B", p.B}, {"C", p.C}, {"E", p.E}, {"mu", p.mu}};
+    j = {{"B", p.B},
+         {"C", p.C},
+         {"E", p.E},
+         {"mu", p.mu},
+         {"load_sensitivity", p.load_sensitivity},
+         {"nominal_load", p.nominal_load}};
 }
 
 void from_json(const json& j, TireParams& p) {
-    reject_unknown_keys(j, {"B", "C", "E", "mu"}, "tire");
+    reject_unknown_keys(j, {"B", "C", "E", "mu", "load_sensitivity", "nominal_load"}, "tire");
     read_optional(j, "B", p.B);
     read_optional(j, "C", p.C);
     read_optional(j, "E", p.E);
     read_optional(j, "mu", p.mu);
+    read_optional(j, "load_sensitivity", p.load_sensitivity);
+    read_optional(j, "nominal_load", p.nominal_load);
 }
 
 // One list of (name, member) pairs drives both directions, so they cannot drift apart.
@@ -161,6 +168,8 @@ void from_json(const json& j, TireParams& p) {
     X(body_width) \
     X(front_tire) \
     X(rear_tire) \
+    X(lateral_load_transfer) \
+    X(roll_stiffness_front) \
     X(drag_area) \
     X(downforce_area) \
     X(air_density) \

@@ -135,6 +135,17 @@ Iz r'          = lf (Fxf sin d + Fyf cos d) - lr Fyr
   `drive_split_front` (driving) or `brake_split_front` (braking), and each axle limited to
   `mu Fz` (traction).
 - **Resistance**: `F_drag = rho CdA vx^2 / 2`, `F_roll = c_rr (m g + downforce)`.
+- **Per-wheel loads** (`lateral_load_transfer`, off by default). Each axle becomes a left and a
+  right wheel (`axle_forces`): the lateral load transfer `m ay h / track_width`, shared between
+  the axles by `roll_stiffness_front` (0.5), moves load from the inner to the outer wheel
+  (Milliken and Milliken, *Race Car Vehicle Dynamics*, SAE, 1995, chapter 18), and each wheel
+  carries half the axle's longitudinal force within its own traction and friction ellipse.
+  With load-sensitive tires each wheel's friction is
+  `mu (1 + load_sensitivity (Fz - Fz0) / Fz0)` around `nominal_load` Fz0, Pacejka's
+  `D = (pDy1 + pDy2 dfz) Fz` with `load_sensitivity = pDy2 / pDy1`: the inner wheel loses more
+  grip than the outer gains, so an axle grips less the harder it corners. ay comes from one
+  fixed-point pass (the forces at the steady-state guess `vx r` give ay, which gives the
+  forces used). Off, the axle model above runs unchanged, bit for bit.
 
 The IMU reads `ax = vx' - vy r`, `ay = vy' + vx r`, stored in `VehicleState::ax, ay` after every
 step.
@@ -178,6 +189,8 @@ electric car rather than a specific team's.
 | Top speed | 30 m/s | gearing |
 | Steering | 0.40 rad, 1.5 rad/s, 30 ms lag, 30 ms dead time | |
 | Drive | 50 ms lag, 20 ms dead time | |
+| Tire load sensitivity | 0 (off); -0.09 at Fz0 = 600 N per wheel in the realism scenarios | FS Team Delft's Magic Formula 6.2 fit of their FS tire from wheel-force-transducer tests: Fz0 = 600 N, pDy1 = 1.650, pDy2 = -0.147 (Harsh and Shyrokau, *Applied Sciences* 9(24), 5328, 2019, appendix A): lateral mu 1.72 at 300 N, 1.65 at 600 N, 1.50 at 1200 N |
+| Lateral load transfer | off; front share 0.5 | track width 1.22 m, CoG 0.27 m: 1.5 g moves 0.36 of a front wheel's static load |
 
 With these values the car is almost exactly neutral: the understeer gradient
 `K = (m / L) (lr / Cf - lf / Cr)` is 2.5e-5 to 9.6e-5 rad per m/s^2 between 8 and 20 m/s.
@@ -196,6 +209,8 @@ With these values the car is almost exactly neutral: the understeer gradient
 | Full throttle at 14-26 m/s with 40 kW | `(P / v - drag - rolling) / m` | 2.7e-15 m/s^2 |
 | Peak lateral acceleration in a turn tightened at 0.05 rad/s at constant speed | `mu (g + downforce / m)` | 0.902, 0.902, 0.885 of it at 10, 15, 20 m/s; 0.947, 0.929, 0.903 at half friction; never above |
 | Halving the step twice on a 5 s weave | RK4 converges at order 4 | changes 8.0e-10 then 4.9e-11: order 4.04 |
+| Per-wheel axle force, E = 0, no Fx | closed form `-sin(C atan(B a)) mu (Fz + k (Fz^2 / 2 + 2 dFz^2 - Fz Fz0) / Fz0)` | 1e-9 relative (test) |
+| Peak lateral acceleration with lateral load transfer, same turn | the rigid single track's peak | linear tires: 0.994, 0.991, 0.987 of it at 10, 15, 20 m/s; load sensitivity -0.09: 0.963, 0.949, 0.934 (1.51 g at 10 m/s, 1.78 g at 20 m/s); -0.15: 0.944, 0.924, 0.902 |
 
 The peak lateral acceleration falls short of the friction limit by design, not error: the front
 axle saturates first (the car understeers at the limit), and the drive force that holds the speed
@@ -204,7 +219,10 @@ front axle.
 
 ### Simplifications
 
-- One track: no lateral load transfer, no roll; both wheels of an axle share one force.
+- One track: by default no lateral load transfer and no roll, both wheels of an axle sharing
+  one force. `lateral_load_transfer` splits the axles' loads and forces (above), but the
+  transfer is the steady-state one (no roll dynamics, no roll-center geometry) and the
+  kinematics stay single-track.
 - No tire relaxation length and no wheel rotational dynamics; the longitudinal slip appears only
   in the wheel speed sensors.
 - Flat ground; drag acts at the CoG height; no wind.
