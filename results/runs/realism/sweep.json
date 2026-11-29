@@ -1,0 +1,218 @@
+{
+  "base": {},
+  "name": "Realism: each of the simulator's opt-in effects, then all of them (docs/realism-review.md)",
+  "oracle_variant": "",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "threads": 3,
+  "tracks": [
+    {
+      "seed": 1
+    },
+    {
+      "seed": 2
+    },
+    {
+      "seed": 3
+    },
+    {
+      "seed": 4
+    },
+    {
+      "seed": 5
+    },
+    {
+      "seed": 6
+    },
+    {
+      "seed": 7
+    },
+    {
+      "seed": 8
+    },
+    {
+      "layout": "technical"
+    },
+    {
+      "layout": "flowing"
+    },
+    {
+      "layout": "mixed"
+    }
+  ],
+  "variants": [
+    {
+      "name": "ideal",
+      "patch": {}
+    },
+    {
+      "name": "tires",
+      "patch": {
+        "vehicle": {
+          "front_tire": {
+            "load_sensitivity": -0.09
+          },
+          "lateral_load_transfer": true,
+          "rear_tire": {
+            "load_sensitivity": -0.09
+          }
+        }
+      }
+    },
+    {
+      "name": "rolling-lidar",
+      "patch": {
+        "rig": {
+          "lidar": {
+            "rolling_scan": true
+          }
+        }
+      }
+    },
+    {
+      "name": "grip-patches",
+      "patch": {
+        "grip": {
+          "random_patches": 4,
+          "random_scale_max": 0.8,
+          "random_scale_min": 0.8
+        }
+      }
+    },
+    {
+      "name": "calibration",
+      "patch": {
+        "calibration": {
+          "camera_clock": 0.005,
+          "camera_yaw": 0.005,
+          "imu_yaw": 0.009,
+          "lidar_clock": 0.002,
+          "lidar_position": 0.01,
+          "lidar_yaw": 0.0035,
+          "steering_offset": 0.005,
+          "wheel_radius": 0.01
+        }
+      }
+    },
+    {
+      "name": "timing",
+      "patch": {
+        "latency": {
+          "camera": 0.09,
+          "camera_drop": 0.02,
+          "camera_jitter": 0.02,
+          "lidar_drop": 0.01,
+          "lidar_jitter": 0.02
+        }
+      }
+    },
+    {
+      "name": "site-cones",
+      "patch": {
+        "site": {
+          "spare_cones": true,
+          "timing_cones": true
+        }
+      }
+    },
+    {
+      "name": "realistic",
+      "patch": {
+        "calibration": {
+          "camera_clock": 0.005,
+          "camera_yaw": 0.005,
+          "imu_yaw": 0.009,
+          "lidar_clock": 0.002,
+          "lidar_position": 0.01,
+          "lidar_yaw": 0.0035,
+          "steering_offset": 0.005,
+          "wheel_radius": 0.01
+        },
+        "grip": {
+          "random_patches": 4,
+          "random_scale_max": 0.8,
+          "random_scale_min": 0.8
+        },
+        "knocked_cones": "displaced",
+        "latency": {
+          "camera": 0.09,
+          "camera_drop": 0.02,
+          "camera_jitter": 0.02,
+          "lidar_drop": 0.01,
+          "lidar_jitter": 0.02
+        },
+        "rig": {
+          "lidar": {
+            "rolling_scan": true
+          }
+        },
+        "site": {
+          "spare_cones": true,
+          "timing_cones": true
+        },
+        "stack": {
+          "planned_stop": true
+        },
+        "vehicle": {
+          "front_tire": {
+            "load_sensitivity": -0.09
+          },
+          "lateral_load_transfer": true,
+          "rear_tire": {
+            "load_sensitivity": -0.09
+          }
+        }
+      }
+    },
+    {
+      "name": "realistic-lidar-calibrated",
+      "patch": {
+        "calibration": {
+          "camera_clock": 0.005,
+          "camera_yaw": 0.005,
+          "imu_yaw": 0.009,
+          "lidar_clock": 0.002,
+          "steering_offset": 0.005,
+          "wheel_radius": 0.01
+        },
+        "grip": {
+          "random_patches": 4,
+          "random_scale_max": 0.8,
+          "random_scale_min": 0.8
+        },
+        "knocked_cones": "displaced",
+        "latency": {
+          "camera": 0.09,
+          "camera_drop": 0.02,
+          "camera_jitter": 0.02,
+          "lidar_drop": 0.01,
+          "lidar_jitter": 0.02
+        },
+        "rig": {
+          "lidar": {
+            "rolling_scan": true
+          }
+        },
+        "site": {
+          "spare_cones": true,
+          "timing_cones": true
+        },
+        "stack": {
+          "planned_stop": true
+        },
+        "vehicle": {
+          "front_tire": {
+            "load_sensitivity": -0.09
+          },
+          "lateral_load_transfer": true,
+          "rear_tire": {
+            "load_sensitivity": -0.09
+          }
+        }
+      }
+    }
+  ]
+}

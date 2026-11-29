@@ -1,10 +1,10 @@
 ## Ablation: the path-tracking controller
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| pure_pursuit | 12/12 | 37.52 | 23.06 | 14.60 | – | 1.17 | 0.00 | 2.3 |
-| stanley | 12/12 | 35.73 | 23.00 | 14.57 | – | 0.00 | 0.00 | 0.0 |
-| mpc | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| pure_pursuit | 12/12 | 37.52 | 23.06 | 14.60 | – | 1.17 | 0.00 | 2.3 | 6/12 | 46.8 |
+| stanley | 12/12 | 35.73 | 23.00 | 14.57 | – | 0.00 | 0.00 | 0.0 | 6/12 | 46.7 |
+| mpc | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -16,10 +16,10 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | pure_pursuit | stanley | mpc |
 |---|---|---|---|
-| controller | 21 / 26 | 12 / 15 | 464 / 835 |
-| estimation_predict | 0 / 0 | 0 / 0 | 0 / 1 |
-| estimation_update | 165 / 1339 | 176 / 1358 | 168 / 1418 |
-| exploration | 101 / 232 | 114 / 234 | 115 / 248 |
-| perception | 325 / 580 | 366 / 584 | 350 / 624 |
-| stack_control | 21 / 26 | 12 / 15 | 464 / 836 |
-| stack_scan | 536 / 1992 | 587 / 1996 | 554 / 2053 |
+| controller | 34 / 78 | 16 / 20 | 607 / 1115 |
+| estimation_predict | 0 / 1 | 0 / 1 | 0 / 1 |
+| estimation_update | 286 / 5704 | 248 / 1774 | 223 / 1732 |
+| exploration | 185 / 5330 | 160 / 332 | 149 / 303 |
+| perception | 608 / 6280 | 522 / 763 | 457 / 805 |
+| stack_control | 34 / 81 | 16 / 21 | 607 / 1117 |
+| stack_scan | 937 / 8644 | 808 / 2598 | 723 / 2552 |

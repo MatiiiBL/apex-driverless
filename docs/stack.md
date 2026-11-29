@@ -66,12 +66,12 @@ rest for 5 m. The profile is capped at the car's current speed, so a stop never 
 Two rules make the stop deliberately conservative:
 
 - *It brakes within half the tires' grip* (`stop_profile`, grip factor 0.5, against 0.7 for the
-  raceline), because braking at the limit into a corner is the hardest maneuver of a lap. The car crosses
-  the line at racing speed, up to 28 m/s where the start straight is long, often just before
-  the first corner. Braking there at a fixed 5 m/s² along the curving path spun the car on the
-  oval; braking at the racing envelope's limit made the MPC lose the car into the first corner
-  of the flowing layout and of generated track 6 (it went to full lock at 16 m/s and spun).
-  Within half the grip all of them stop cleanly in about 2.5 s.
+  raceline), because braking at the limit into a corner is the hardest maneuver of a lap. The car
+  crosses the line at racing speed, up to 28 m/s where the start straight is long, often just before
+  the first corner. Braking there at a fixed 5 m/s² along the curving path spun the car on the oval;
+  braking at the racing envelope's limit made the MPC lose the car into the first corner of the
+  flowing layout and of generated track 6 (it went to full lock at 16 m/s and spun). Within half the
+  grip all of them stop cleanly in about 2.5 s.
 - *It only brakes*: in `Stopping` the commanded acceleration is clamped to zero or less. A
   controller that has lost the car (after a spin it faces the wrong way and is not yet at
   rest) would otherwise drive it to recover its reference; the MPC did exactly that before the

@@ -34,6 +34,7 @@ seeds each. Every number comes from [`results/runs/`](results/runs/) and is expl
 | Racing lap, laps 2-10 (mean) | **23.83 s** | 23.79 s |
 | Gap to the oracle per racing lap | **0.04 s (0.18 %)** | |
 | Laps 3-10 against the raceline's predicted lap time | 0.14-0.41 % slower | 0.07-0.15 % slower |
+| Stopped within 30 m of the finish line, as the FS rules require | 15 / 33 (**33 / 33** with the planned stop, opt in) | 15 / 33 |
 
 | What | Result |
 |---|---|
@@ -43,9 +44,10 @@ seeds each. Every number comes from [`results/runs/`](results/runs/) and is expl
 | Path tracking (MPC) | **2.8 cm** RMS lateral error while racing, against 10.5 cm for Stanley and 11.6 cm for pure pursuit |
 | Compute, one core of an Apple M4 | Every module inside its budget at p99. MPC 358 µs (budget 2 ms), perception 302 µs (10 ms), cone update 554 µs (5 ms), exploration plan 107 µs (10 ms), raceline 14-38 ms (2 s). The whole loop runs 43.0× faster than real time |
 | Robustness | Every run finishes with no penalty from noiseless sensors to **2×** the default noise, with 4× the processing latency, with twice the actuator delay (even when the MPC is not told), and with 20 % less grip than the planner assumes. At **4×** the noise every run finishes, with 5 cones in 12 runs, all in racing laps. At 30 % less grip, 6 of 12 runs fail (see Limitations) |
+| Realism, opt in ([review](docs/realism-review.md)) | Load-sensitive tires, a rolling LiDAR (compensated), grip patches, a 90 ms camera with jitter and dropped frames, and the site's extra cones each leave every run clean. A carefully calibrated car's sensor errors take the map from 1.4 to **26 cm** (AMZ reports 16-29 cm on real tracks), and 5 of 33 runs knock cones. Nearly all of that is the LiDAR's 0.2° mount error, which the estimator does not model |
 | Raceline | **9-10 % faster** than the track's centerline, keeping 0.2 m between the car's body and the cones |
 | Own QP solvers against OSQP | Raceline QP **13× faster** (10 ms vs 129 ms at 1e-9). MPC QP, a Riccati interior-point method, **4.7-6.7× faster** at horizons 20-60 |
-| Code | 21k lines of C++ (libraries and CLI), 13k lines of tests (510 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
+| Code | 22k lines of C++ (libraries and CLI), 14k lines of tests (542 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
 
 ![Mean speed per lap: lap 1 explores at 10.4 m/s, laps 2-10 race at 16 m/s](docs/img/evaluation-laps.png)
 
@@ -57,14 +59,14 @@ downloads the four dependencies, pinned by checksum.
 
 ```sh
 git clone https://github.com/MatiiiBL/apex-driverless.git && cd apex-driverless
-make check                     # format check, dev build, all 510 tests (1.5 min from a fresh clone)
+make check                     # format check, dev build, all 542 tests (1.5 min from a fresh clone)
 make PRESET=release build      # optimized build for runs and benchmarks
 
 # A random trackdrive circuit, and one full ten-lap run on a reference layout
 build/release/apps/apex track --seed 3 --out track.json
 build/release/apps/apex run --config results/runs/configs/replay.json --out result.json --log run.csv
 
-# The whole evaluation: 330 runs, summary tables and figures (about 8 min on 8 threads)
+# The whole evaluation: 627 runs, summary tables and figures (15-30 min on 8 threads)
 THREADS=8 tools/run_evaluation.sh
 ```
 
@@ -110,7 +112,12 @@ brute-force every-ray-every-cone reference, and spatial culling makes it 42× fa
 reference. The camera is a cone detector, not pixels: its detection probability and color
 confusion depend on range, its depth error grows with range squared, and it reports false
 positives. A generator produces random circuits that satisfy the trackdrive rules: all 200
-seeds tested pass.
+seeds tested pass. Off by default, so every number above reproduces, the simulator can also make
+its world less kind ([docs/realism-review.md](docs/realism-review.md) ranks what a real FS event
+adds): per-wheel load transfer with load-sensitive tires, a rolling LiDAR scan whose motion
+distortion perception compensates, patches of lower grip, calibration errors and irregular
+timing, knocked cones that stay down or displaced, the site's extra orange cones, and tracks at
+the rules' minimum width with cones placed by hand.
 
 **Perception** ([docs/perception.md](docs/perception.md)). Ground removal by a robust plane fit,
 grid clustering, cone validation against the expected shape and number of returns at each range,
@@ -199,11 +206,11 @@ test.
 ## Testing
 
 `make check` runs clang-format, the dev build (`-O2`, assertions on, every warning an error) and
-all 510 tests. These cover each module's unit tests, the reference oracles above, and
+all 542 tests. These cover each module's unit tests, the reference oracles above, and
 closed-loop runs of the full stack that must finish two laps with no penalty. The suite runs
 in about 7 s on three cores. CI runs it on Ubuntu with GCC 14 and Clang 18 and on macOS with Apple
 Clang, in release and AddressSanitizer + UBSan builds, and runs the sweep's thread pool under
-ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 93 tests).
+ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 102 tests).
 
 ## Repository layout
 
@@ -220,9 +227,19 @@ docs/                    design.md (the contract), one document per module, eval
 
 ## Limitations
 
-- **The world is simulated, and simple.** The ground is flat, LiDAR scans are instantaneous,
-  knocked cones stay put, sensor noise is Gaussian, and the tire model has no temperature or
-  wear. The errors measured here are those of this world, not of a real track.
+- **The default world is simulated, and simple.** Unless a run turns the realism effects on, the
+  sensors are perfectly calibrated, LiDAR scans are instantaneous, grip is uniform and the tire
+  model has one friction coefficient per axle. Even with them on, the ground is flat, the only
+  objects are cones, sensor noise is Gaussian, and tires have no temperature or wear. The 1.4 cm map
+  and 1.8 cm localization are those of the default world; with a calibrated car's sensor errors they
+  are 26 and 28 cm, like a real team's ([docs/realism-review.md](docs/realism-review.md)).
+- **The estimator assumes its sensors are where the rig says.** A carefully calibrated car's
+  sensor errors cost cones in 5 of 33 runs, nearly all of it from a LiDAR turned 0.2° on its
+  mount: there is no online estimate of the sensors' mounting.
+- **The stop after the last lap breaks the 30 m rule in 18 of 33 runs** (D 8.3.3, 50 points)
+  unless the planned stop is turned on, which fixes all 33 at no lap time.
+- **Only trackdrive.** The Driverless Cup's acceleration and skidpad events need missions the
+  stack does not have; autocross is a one-lap mission it does.
 - **The grip is assumed known.** The planner races at 70 % of the tires' nominal grip and does
   not adapt to the track. On a track with 30 % less grip than nominal, 6 of 12 runs fail (three
   leave the track, three stall), and the others knock 20-35 cones.

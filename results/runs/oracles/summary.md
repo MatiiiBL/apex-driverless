@@ -1,11 +1,11 @@
 ## Ablation: perfect perception and perfect state
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| none | 12/12 | 35.93 | 23.00 | 14.56 | 0.04 | 0.00 | 0.00 | 0.0 |
-| perception | 12/12 | 35.92 | 23.02 | 14.56 | 0.05 | 0.00 | 0.00 | 0.0 |
-| state | 12/12 | 36.10 | 22.97 | 14.55 | 0.00 | 0.00 | 0.00 | 0.0 |
-| both | 12/12 | 36.08 | 22.96 | 14.55 | – | 0.00 | 0.00 | 0.0 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| none | 12/12 | 35.93 | 23.00 | 14.56 | 0.04 | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| perception | 12/12 | 35.92 | 23.02 | 14.56 | 0.05 | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| state | 12/12 | 36.10 | 22.97 | 14.55 | 0.00 | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| both | 12/12 | 36.08 | 22.96 | 14.55 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -18,10 +18,10 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | none | perception | state | both |
 |---|---|---|---|---|
-| controller | 510 / 839 | 541 / 845 | 560 / 841 | 521 / 845 |
+| controller | 648 / 967 | 645 / 925 | 658 / 4828 | 630 / 5784 |
 | estimation_predict | 0 / 1 | 0 / 1 | – | – |
-| estimation_update | 199 / 1373 | 213 / 1606 | – | – |
-| exploration | 110 / 245 | 126 / 251 | 128 / 255 | 129 / 247 |
-| perception | 390 / 627 | – | 415 / 642 | – |
-| stack_control | 510 / 840 | 540 / 848 | 560 / 842 | 521 / 845 |
-| stack_scan | 630 / 1986 | 224 / 1768 | 462 / 779 | 11 / 228 |
+| estimation_update | 229 / 1779 | 233 / 1875 | – | – |
+| exploration | 143 / 293 | 146 / 264 | 144 / 269 | 167 / 2499 |
+| perception | 481 / 744 | – | 490 / 3995 | – |
+| stack_control | 648 / 968 | 645 / 927 | 658 / 4829 | 630 / 5880 |
+| stack_scan | 746 / 2566 | 244 / 2043 | 523 / 4013 | 13 / 440 |

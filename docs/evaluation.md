@@ -2,11 +2,14 @@
 
 How well does the car race a track it has never seen? This document answers with the
 experiments of docs/design.md, section 8: the full stack on a fixed set of tracks and seeds,
-compared run for run with the same car given perfect perception and state, and ablations of the
-controller, the oracles, sensor noise, latency and grip. How a run is executed and scored, and
+compared run for run with the same car given perfect perception and state, ablations of the
+controller, the oracles, sensor noise, latency and grip, and a sweep of the simulator's opt-in
+realism effects ([realism-review.md](realism-review.md)). How a run is executed and scored, and
 the exact definition of every metric, are in [runner.md](runner.md); how the car is assembled is
 in [stack.md](stack.md). Every table here comes from `results/runs/`, every figure from
-`tools/plot_evaluation.py` or `tools/plot_replay.py`; the numbers are those of commit 8e568dc.
+`tools/plot_evaluation.py` or `tools/plot_replay.py`; the numbers are those of commit 93a7185.
+The six sweeps before the realism one reproduce those of commit 8e568dc lap for lap: only the
+stop's new metric (below) and the realism sweep are new.
 
 ![The default car on the mixed layout: the map after lap 1 and the path of all ten laps](img/evaluation-replay.png)
 
@@ -23,20 +26,31 @@ car for (Failure analysis, "Fixed since the previous evaluation"). The only runs
 six of the twelve in which the track has 70% of the grip the planner assumes; at four times the
 default sensor noise every run finishes, and 5 cones fall in 12 runs, all in racing laps.
 
+Two findings are new in this evaluation. **The stop breaks the rules in more than half the
+runs**: the FS rules want the car at rest within 30 m of the finish line, and the stack's stop
+takes 23 to 47 m, inside the zone in 15 of 33 runs (an unsafe stop costs 50 points); a planned
+stop, opt in, fixes all 33 at no lap time. **The simulator's world was too kind**: with the
+calibration errors of a carefully calibrated car (realism sweep) the map is 26 cm off at the
+median instead of 1.4 cm, which is where AMZ's real maps are (16-29 cm), and 1 run in 7 knocks
+cones; nearly all of it comes from a LiDAR turned 0.2 degrees on its mount, which the estimator
+has no state for.
+
 ## Reproducing
 
 ```
 make PRESET=release build
-tools/run_evaluation.sh                 # every sweep, the summary and the figures (8 min)
+tools/run_evaluation.sh                 # every sweep, the summary and the figures (15-30 min)
 tools/run_evaluation.sh baseline        # one of them
 ```
 
-Each sweep writes `results/runs/<sweep>/` (`runs.json` with every run's full result,
-`summary.json` and `summary.md`); `tools/summarize_evaluation.py` gathers the summaries into
+Each sweep writes `results/runs/<sweep>/` (`runs.json` with every run's full result, `summary.json`
+and `summary.md`); `tools/summarize_evaluation.py` gathers the summaries into
 [results/runs/README.md](../results/runs/README.md) and `tools/plot_evaluation.py` draws
-`docs/img/evaluation-*.png`. The 330 runs took 7 min 24 s on 8 threads of an Apple M4 with
-nothing else running, at commit f8037da (`THREADS=8 tools/run_evaluation.sh`). Runs are deterministic: the same build reproduces every
-number except the wall-clock compute times, which are measured separately (see
+`docs/img/evaluation-*.png`. The first six sweeps' 330 runs took 7 min 24 s on 8 threads of an Apple
+M4 with nothing else running, at commit f8037da (`THREADS=8 tools/run_evaluation.sh`); all seven
+sweeps' 627 runs took 27 min 38 s at commit 93a7185 with the machine shared with other work (a load
+of 15 to 25 on its 10 cores), so that time is an upper bound. Runs are deterministic: the same build
+reproduces every number except the wall-clock compute times, which are measured separately (see
 [Compute](#compute)).
 
 The figure above and the animation `docs/img/replay.gif` are one run (config
@@ -92,6 +106,7 @@ and controller unchanged.
 | noise | sensor noise ×0, ×0.5, ×1, ×2, ×4 | 60 | robustness to worse (or perfect) sensors |
 | latency | nominal; processing ×2, ×4; actuators ×2 known to the controller, ×2 unknown | 60 | processing and actuator delay |
 | friction | track grip 110 %, 100 %, 90 %, 80 %, 70 % of the tires' nominal | 60 | a planner that assumes more (or less) grip than there is |
+| realism | ideal; load-sensitive tires; rolling LiDAR; grip patches; calibration errors; irregular timing; site cones; all of them (realistic), and all but the LiDAR's mount error | 297 | what each of the simulator's opt-in effects costs the stack (realism-review.md) |
 
 The configs are in [results/runs/configs/](../results/runs/configs/); `ctest` checks that each
 one parses and expands to the runs above. The ablations compare each variant with a reference
@@ -123,6 +138,13 @@ and seed. Compute is measured apart from the sweeps, one program at a time
   (0.18%; 0.01 to 0.07 s over the 33 pairs). The racing laps localize against the frozen map at
   1.8 cm (median RMS), which the MPC cannot tell from the truth.
 - **Penalties**: none in the 66 runs.
+- **The stop misses the rules' zone in more than half the runs.** The FS rules want the front
+  of the car at rest within 30 m behind the finish line, all four wheels on the track (D 8.3.3),
+  or the stop is unsafe: 50 points off a trackdrive. Braking at half the grip from the line, the
+  stack stops 23.0 to 47.4 m past it (34.4 m at the median), inside the zone in only 15 of its
+  33 runs, and the oracle in 15 too (stack.md, "Stopping"). The planned stop (opt in) stops all
+  33 within the zone, 24.5 to 25.4 m past the line, with laps 1 to 9 bit-identical and lap 10
+  within 0.02 s (realism-review.md, item 3).
 
 | Track | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Raceline's prediction (s) | Oracle's racing lap (s) | Completed |
 |---|---|---|---|---|---|---|
@@ -251,6 +273,41 @@ with eight runs at once, are 1.8 to 2.2 times higher at p99 and are not used.
 
 ![Map and localization error against sensor noise](img/evaluation-noise.png)
 
+### Realism
+
+The simulator's world is cleaner than a real event's, and [realism-review.md](realism-review.md)
+lists how. Its opt-in effects are each run over the 33 baseline runs, then together
+(`realistic`: every effect, plus displaced knocked cones and the planned stop), and together
+without the LiDAR's mount error (`realistic-lidar-calibrated`). Map and racing localization are
+the medians of the runs' RMS errors; the sweep's summary (results/runs/README.md) gives means,
+which a few failing runs dominate.
+
+| Variant | Completed | Runs with a penalty | Cones | Off-course | Racing lap vs ideal | Map RMS | Localization, racing | Stops in the zone |
+|---|---|---|---|---|---|---|---|---|
+| ideal (the defaults) | 33/33 | 0 | 0 | 0 | | 1.4 cm | 1.8 cm | 15/33 |
+| load-sensitive tires | 33/33 | 0 | 0 | 0 | +0.11 % | 1.2 cm | 2.0 cm | 15/33 |
+| rolling LiDAR, compensated | 33/33 | 0 | 0 | 0 | -0.01 % | 1.4 cm | 1.8 cm | 15/33 |
+| grip patches at 80 % | 33/33 | 0 | 0 | 0 | +0.08 % | 1.5 cm | 2.0 cm | 15/33 |
+| calibration errors | 32/33 | 5 | 42 | 10 | +0.57 % | 25.9 cm | 27.7 cm | 15/33 |
+| irregular timing | 33/33 | 0 | 0 | 0 | 0.00 % | 1.5 cm | 1.8 cm | 15/33 |
+| site cones | 33/33 | 0 | 0 | 0 | 0.00 % | 1.4 cm | 1.8 cm | 15/33 |
+| realistic | 31/33 | 9 | 62 | 12 | +0.86 % | 28.1 cm | 28.7 cm | 30/33 |
+| realistic, LiDAR calibrated | 33/33 | 2 | 4 | 0 | +0.47 % | 2.3 cm | 3.9 cm | 32/33 |
+
+- **Most effects cost little.** Load-sensitive tires, a rolling LiDAR (compensated), grip
+  patches at 80 %, a 90 ms camera latency with jitter and dropped frames, and the site's orange
+  cones each leave every run clean, within 0.11 % of the ideal racing lap.
+- **Calibration errors are the one that matters.** At the errors of a carefully calibrated car
+  (LiDAR 0.2 degrees and 1 cm on its mount, camera 0.3 degrees, wheel radius 1 %, steering
+  0.3 degrees, IMU 0.5 degrees, clocks 2 and 5 ms) the map is 26 cm off at the median instead of
+  1.4 cm, which is where AMZ's maps of real tracks are (16 to 29 cm against cones surveyed with
+  RTK GNSS; Andresen et al., IROS 2020). Five runs knock 42 cones and one leaves the track.
+- **And among them, the LiDAR's mount.** Remove only that error from the realistic scenario and
+  the map is back to 2.3 cm, every run finishes, two runs knock four cones, and 32 of 33 stop in
+  the zone. Turned by 0.2 degrees, the LiDAR puts a cone 20 m away 7 cm to the side; the
+  estimator has no state for the rotation and bends the map and its pose to explain it.
+  Estimating it online is the stack change this sweep argues for (realism-review.md, item 5).
+
 ## Failure analysis
 
 Every run that did not finish, and every penalty, by cause. The baseline has none.
@@ -276,6 +333,19 @@ command in 100 000 (9 in the 66 baseline runs, at most 3 in one run) reaches the
 iterations, and the controller uses its fallback for that step. Outside grip-70, which has 61
 of them, no run with one has a penalty. Example:
 `{"track": {"seed": 2}, "seed": 2, "oracles": {"perception": true, "state": true}}`.
+
+**5. Unsafe stops (systematic, every sweep).** The stop after the last lap ends more than 30 m
+past the finish line in 18 of the 33 baseline runs, and in half the runs of every ablation,
+against the rules' zone (D 8.3.3): braking at half the grip from 20 to 28 m/s takes up to 47 m.
+The race officials count no penalty for it (the time-based score leaves the 50 points out), so
+it shows only in the stop columns. The planned stop removes it (Completion, above). Config:
+`{"track": {"layout": "flowing"}, "seed": 3}` stops 47.4 m past the line.
+
+**6. Calibration errors (realism sweep, observed).** The calibration and realistic variants'
+penalties come from localization off by decimeters while racing, with the raceline's 0.2 m of
+body clearance gone: gen6, seed 2 leaves the track in both, and flowing, seed 2 in the
+realistic one, where displaced knocked cones pull the pose further off. Config:
+the realism sweep's `calibration` variant with `{"track": {"seed": 6}, "seed": 2}`.
 
 **Fixed since the previous evaluation** (commit f8037da):
 
@@ -312,10 +382,12 @@ of them, no run with one has a penalty. Example:
 
 ## Limitations
 
-- **The simulator's world is simple.** Flat ground, no LiDAR motion distortion, cones that stay
-  in place when knocked, Gaussian sensor noise, a tire model with one friction coefficient
-  per axle and no temperature or wear. The perception and estimation errors here are those of
-  this world, not of a real track.
+- **The simulator's default world is simple**, and every table above but the realism sweep uses
+  it: flat ground, exact calibration, instantaneous LiDAR scans, uniform grip, a tire model with
+  one friction coefficient per axle, cones only. The realism sweep turns on what the simulator
+  can now model (realism-review.md); it still has no roll or pitch, no non-cone objects, no
+  tire temperature or wear, and Gaussian noise. The perception and estimation errors in the
+  default tables are those of a cleaner world than a real track.
 - **The car is the simulator's car.** The nominal model equals the truth unless an ablation
   says otherwise; real model mismatch is larger and less structured than the friction and
   latency ablations.

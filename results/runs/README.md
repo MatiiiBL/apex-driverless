@@ -1,13 +1,13 @@
 # Evaluation results
 
-Produced by `tools/run_evaluation.sh` at commit 8e568dc. The methodology, the definitions of every column and the analysis are in [docs/evaluation.md](../../docs/evaluation.md); each sweep's config is in [configs/](configs/) and every run's full result in `<sweep>/runs.json`.
+Produced by `tools/run_evaluation.sh` at commit 93a7185. The methodology, the definitions of every column and the analysis are in [docs/evaluation.md](../../docs/evaluation.md); each sweep's config is in [configs/](configs/) and every run's full result in `<sweep>/runs.json`.
 
 ## Baseline: the full stack against the oracles
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| stack | 33/33 | 36.75 | 23.83 | 14.56 | 0.04 | 0.00 | 0.00 | 0.0 |
-| oracle | 33/33 | 36.91 | 23.78 | 14.55 | – | 0.00 | 0.00 | 0.0 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| stack | 33/33 | 36.75 | 23.83 | 14.56 | 0.04 | 0.00 | 0.00 | 0.0 | 15/33 | 47.4 |
+| oracle | 33/33 | 36.91 | 23.78 | 14.55 | – | 0.00 | 0.00 | 0.0 | 15/33 | 47.5 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -18,21 +18,21 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | stack | oracle |
 |---|---|---|
-| controller | 368 / 748 | 408 / 748 |
-| estimation_predict | 0 / 0 | – |
-| estimation_update | 157 / 1224 | – |
-| exploration | 89 / 230 | 104 / 236 |
-| perception | 282 / 557 | – |
-| stack_control | 368 / 748 | 408 / 748 |
-| stack_scan | 463 / 1882 | 10 / 208 |
+| controller | 553 / 925 | 642 / 1247 |
+| estimation_predict | 0 / 1 | – |
+| estimation_update | 216 / 1361 | – |
+| exploration | 127 / 279 | 148 / 427 |
+| perception | 426 / 686 | – |
+| stack_control | 553 / 928 | 642 / 1262 |
+| stack_scan | 685 / 2152 | 15 / 293 |
 
 ## Ablation: the path-tracking controller
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| pure_pursuit | 12/12 | 37.52 | 23.06 | 14.60 | – | 1.17 | 0.00 | 2.3 |
-| stanley | 12/12 | 35.73 | 23.00 | 14.57 | – | 0.00 | 0.00 | 0.0 |
-| mpc | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| pure_pursuit | 12/12 | 37.52 | 23.06 | 14.60 | – | 1.17 | 0.00 | 2.3 | 6/12 | 46.8 |
+| stanley | 12/12 | 35.73 | 23.00 | 14.57 | – | 0.00 | 0.00 | 0.0 | 6/12 | 46.7 |
+| mpc | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -44,22 +44,22 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | pure_pursuit | stanley | mpc |
 |---|---|---|---|
-| controller | 21 / 26 | 12 / 15 | 464 / 835 |
-| estimation_predict | 0 / 0 | 0 / 0 | 0 / 1 |
-| estimation_update | 165 / 1339 | 176 / 1358 | 168 / 1418 |
-| exploration | 101 / 232 | 114 / 234 | 115 / 248 |
-| perception | 325 / 580 | 366 / 584 | 350 / 624 |
-| stack_control | 21 / 26 | 12 / 15 | 464 / 836 |
-| stack_scan | 536 / 1992 | 587 / 1996 | 554 / 2053 |
+| controller | 34 / 78 | 16 / 20 | 607 / 1115 |
+| estimation_predict | 0 / 1 | 0 / 1 | 0 / 1 |
+| estimation_update | 286 / 5704 | 248 / 1774 | 223 / 1732 |
+| exploration | 185 / 5330 | 160 / 332 | 149 / 303 |
+| perception | 608 / 6280 | 522 / 763 | 457 / 805 |
+| stack_control | 34 / 81 | 16 / 21 | 607 / 1117 |
+| stack_scan | 937 / 8644 | 808 / 2598 | 723 / 2552 |
 
 ## Ablation: perfect perception and perfect state
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| none | 12/12 | 35.93 | 23.00 | 14.56 | 0.04 | 0.00 | 0.00 | 0.0 |
-| perception | 12/12 | 35.92 | 23.02 | 14.56 | 0.05 | 0.00 | 0.00 | 0.0 |
-| state | 12/12 | 36.10 | 22.97 | 14.55 | 0.00 | 0.00 | 0.00 | 0.0 |
-| both | 12/12 | 36.08 | 22.96 | 14.55 | – | 0.00 | 0.00 | 0.0 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| none | 12/12 | 35.93 | 23.00 | 14.56 | 0.04 | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| perception | 12/12 | 35.92 | 23.02 | 14.56 | 0.05 | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| state | 12/12 | 36.10 | 22.97 | 14.55 | 0.00 | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| both | 12/12 | 36.08 | 22.96 | 14.55 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -72,23 +72,23 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | none | perception | state | both |
 |---|---|---|---|---|
-| controller | 510 / 839 | 541 / 845 | 560 / 841 | 521 / 845 |
+| controller | 648 / 967 | 645 / 925 | 658 / 4828 | 630 / 5784 |
 | estimation_predict | 0 / 1 | 0 / 1 | – | – |
-| estimation_update | 199 / 1373 | 213 / 1606 | – | – |
-| exploration | 110 / 245 | 126 / 251 | 128 / 255 | 129 / 247 |
-| perception | 390 / 627 | – | 415 / 642 | – |
-| stack_control | 510 / 840 | 540 / 848 | 560 / 842 | 521 / 845 |
-| stack_scan | 630 / 1986 | 224 / 1768 | 462 / 779 | 11 / 228 |
+| estimation_update | 229 / 1779 | 233 / 1875 | – | – |
+| exploration | 143 / 293 | 146 / 264 | 144 / 269 | 167 / 2499 |
+| perception | 481 / 744 | – | 490 / 3995 | – |
+| stack_control | 648 / 968 | 645 / 927 | 658 / 4829 | 630 / 5880 |
+| stack_scan | 746 / 2566 | 244 / 2043 | 523 / 4013 | 13 / 440 |
 
 ## Ablation: sensor noise
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| noise-0 | 12/12 | 35.96 | 23.01 | 14.58 | – | 0.00 | 0.00 | 0.0 |
-| noise-0.5 | 12/12 | 35.94 | 23.01 | 14.57 | – | 0.00 | 0.00 | 0.0 |
-| noise-1 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
-| noise-2 | 12/12 | 35.93 | 23.03 | 14.55 | – | 0.00 | 0.00 | 0.0 |
-| noise-4 | 12/12 | 35.89 | 23.01 | 14.60 | – | 0.42 | 0.00 | 0.8 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| noise-0 | 12/12 | 35.96 | 23.01 | 14.58 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| noise-0.5 | 12/12 | 35.94 | 23.01 | 14.57 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| noise-1 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| noise-2 | 12/12 | 35.93 | 23.03 | 14.55 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| noise-4 | 12/12 | 35.89 | 23.01 | 14.60 | – | 0.42 | 0.00 | 0.8 | 6/12 | 47.3 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -102,23 +102,23 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | noise-0 | noise-0.5 | noise-1 | noise-2 | noise-4 |
 |---|---|---|---|---|---|
-| controller | 573 / 891 | 562 / 841 | 562 / 841 | 565 / 847 | 527 / 842 |
+| controller | 641 / 951 | 645 / 926 | 649 / 976 | 651 / 966 | 631 / 1020 |
 | estimation_predict | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
-| estimation_update | 212 / 1501 | 210 / 1556 | 210 / 1519 | 199 / 1434 | 131 / 1149 |
-| exploration | 126 / 246 | 131 / 254 | 130 / 250 | 131 / 260 | 129 / 255 |
-| perception | 383 / 576 | 407 / 599 | 420 / 627 | 383 / 569 | 352 / 516 |
-| stack_control | 573 / 891 | 562 / 842 | 562 / 842 | 564 / 848 | 526 / 842 |
-| stack_scan | 646 / 2148 | 670 / 2254 | 679 / 2210 | 640 / 2094 | 525 / 1763 |
+| estimation_update | 223 / 1673 | 224 / 1691 | 230 / 1718 | 216 / 1710 | 152 / 1167 |
+| exploration | 139 / 266 | 145 / 288 | 148 / 308 | 149 / 316 | 151 / 307 |
+| perception | 432 / 641 | 468 / 655 | 483 / 730 | 449 / 654 | 420 / 648 |
+| stack_control | 641 / 953 | 645 / 933 | 649 / 977 | 651 / 967 | 631 / 1022 |
+| stack_scan | 683 / 2338 | 719 / 2467 | 747 / 2476 | 698 / 2394 | 610 / 1814 |
 
 ## Ablation: processing and actuator latency
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| nominal | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
-| processing-2x | 12/12 | 36.30 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
-| processing-4x | 12/12 | 36.32 | 23.00 | 14.57 | – | 0.00 | 0.00 | 0.0 |
-| actuators-2x | 12/12 | 34.76 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
-| actuators-2x-unmodeled | 12/12 | 35.87 | 23.01 | 14.57 | – | 0.00 | 0.00 | 0.0 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| nominal | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| processing-2x | 12/12 | 36.30 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| processing-4x | 12/12 | 36.32 | 23.00 | 14.57 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| actuators-2x | 12/12 | 34.76 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| actuators-2x-unmodeled | 12/12 | 35.87 | 23.01 | 14.57 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -132,23 +132,23 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | nominal | processing-2x | processing-4x | actuators-2x | actuators-2x-unmodeled |
 |---|---|---|---|---|---|
-| controller | 553 / 842 | 558 / 841 | 560 / 853 | 561 / 846 | 532 / 840 |
+| controller | 653 / 1014 | 660 / 1038 | 663 / 1005 | 649 / 995 | 625 / 1010 |
 | estimation_predict | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
-| estimation_update | 200 / 1579 | 206 / 1488 | 207 / 1543 | 204 / 1533 | 193 / 1535 |
-| exploration | 124 / 255 | 132 / 262 | 130 / 273 | 131 / 250 | 131 / 263 |
-| perception | 416 / 630 | 419 / 636 | 420 / 642 | 419 / 631 | 401 / 632 |
-| stack_control | 552 / 842 | 558 / 842 | 560 / 853 | 561 / 847 | 532 / 841 |
-| stack_scan | 660 / 2285 | 673 / 2224 | 673 / 2231 | 671 / 2196 | 633 / 2234 |
+| estimation_update | 240 / 1803 | 243 / 1736 | 242 / 1822 | 228 / 1767 | 227 / 1839 |
+| exploration | 147 / 305 | 157 / 319 | 160 / 336 | 149 / 307 | 158 / 318 |
+| perception | 490 / 775 | 497 / 767 | 499 / 776 | 482 / 748 | 469 / 758 |
+| stack_control | 653 / 1016 | 660 / 1039 | 663 / 1007 | 649 / 996 | 624 / 1010 |
+| stack_scan | 782 / 2609 | 798 / 2559 | 787 / 2688 | 745 / 2579 | 741 / 2759 |
 
 ## Ablation: friction mismatch (the planner keeps the nominal tires' mu)
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| grip-110 | 12/12 | 35.86 | 22.95 | 14.53 | – | 0.00 | 0.00 | 0.0 |
-| grip-100 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
-| grip-90 | 12/12 | 35.98 | 23.08 | 14.62 | – | 0.00 | 0.00 | 0.0 |
-| grip-80 | 12/12 | 36.00 | 23.20 | 14.70 | – | 0.00 | 0.00 | 0.0 |
-| grip-70 | 6/12 | 35.79 | 24.71 | 15.93 | – | 25.50 | 1.83 | 69.3 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| grip-110 | 12/12 | 35.86 | 22.95 | 14.53 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| grip-100 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| grip-90 | 12/12 | 35.98 | 23.08 | 14.62 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| grip-80 | 12/12 | 36.00 | 23.20 | 14.70 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| grip-70 | 6/12 | 35.79 | 24.71 | 15.93 | – | 25.50 | 1.83 | 69.3 | 0/12 | 41.8 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -162,15 +162,58 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | grip-110 | grip-100 | grip-90 | grip-80 | grip-70 |
 |---|---|---|---|---|---|
-| controller | 558 / 838 | 559 / 841 | 560 / 844 | 556 / 841 | 525 / 1344 |
+| controller | 646 / 982 | 651 / 984 | 653 / 983 | 648 / 982 | 623 / 1683 |
 | estimation_predict | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
-| estimation_update | 198 / 1504 | 199 / 1502 | 200 / 1505 | 199 / 1485 | 174 / 1941 |
-| exploration | 123 / 244 | 130 / 257 | 130 / 254 | 131 / 249 | 130 / 251 |
-| perception | 418 / 627 | 419 / 648 | 419 / 636 | 420 / 638 | 398 / 669 |
-| stack_control | 558 / 838 | 559 / 841 | 560 / 845 | 556 / 841 | 524 / 1346 |
-| stack_scan | 660 / 2175 | 665 / 2191 | 667 / 2175 | 665 / 2184 | 630 / 2602 |
+| estimation_update | 229 / 1759 | 233 / 1713 | 233 / 1762 | 231 / 1728 | 211 / 1979 |
+| exploration | 141 / 290 | 151 / 356 | 151 / 301 | 151 / 294 | 152 / 305 |
+| perception | 482 / 745 | 487 / 753 | 486 / 748 | 485 / 728 | 469 / 802 |
+| stack_control | 646 / 984 | 651 / 985 | 653 / 985 | 648 / 983 | 623 / 1694 |
+| stack_scan | 742 / 2551 | 760 / 2486 | 759 / 2545 | 750 / 2445 | 746 / 2744 |
 
 Runs that did not finish:
 
 - grip-70: off the track by 5.0 m (2 runs)
 - grip-70: stalled for 10 s (4 runs)
+
+## Realism: each of the simulator's opt-in effects, then all of them (docs/realism-review.md)
+
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ideal | 33/33 | 36.75 | 23.83 | 14.56 | – | 0.00 | 0.00 | 0.0 | 15/33 | 47.4 |
+| tires | 33/33 | 36.75 | 23.85 | 14.58 | – | 0.00 | 0.00 | 0.0 | 15/33 | 47.5 |
+| rolling-lidar | 33/33 | 36.74 | 23.82 | 14.56 | – | 0.00 | 0.00 | 0.0 | 15/33 | 47.6 |
+| grip-patches | 33/33 | 36.75 | 23.84 | 14.58 | – | 0.00 | 0.00 | 0.0 | 15/33 | 47.5 |
+| calibration | 32/33 | 36.92 | 23.97 | 14.45 | – | 1.27 | 0.30 | 5.6 | 15/33 | 46.1 |
+| timing | 33/33 | 36.83 | 23.83 | 14.56 | – | 0.00 | 0.00 | 0.0 | 15/33 | 47.5 |
+| site-cones | 33/33 | 36.74 | 23.83 | 14.56 | – | 0.00 | 0.00 | 0.0 | 15/33 | 47.6 |
+| realistic | 31/33 | 37.02 | 24.04 | 14.48 | – | 1.88 | 0.36 | 7.4 | 30/33 | 26.1 |
+| realistic-lidar-calibrated | 33/33 | 36.95 | 23.94 | 14.49 | – | 0.12 | 0.00 | 0.2 | 32/33 | 25.5 |
+
+| Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
+|---|---|---|---|---|---|---|---|---|---|
+| ideal | 0.019 | 1.000 | 0.038 | 0.024 | 0.02 | 1.000 | 0.993 | 0.028 | 0.78 |
+| tires | 0.019 | 1.000 | 0.043 | 0.025 | 0.02 | 1.000 | 0.993 | 0.034 | 0.77 |
+| rolling-lidar | 0.018 | 1.000 | 0.041 | 0.023 | 0.03 | 1.000 | 0.994 | 0.027 | 0.78 |
+| grip-patches | 0.020 | 1.000 | 0.041 | 0.026 | 0.02 | 1.000 | 0.993 | 0.039 | 0.78 |
+| calibration | 0.535 | 1.000 | 0.608 | 0.600 | 0.41 | 1.000 | 0.954 | 0.068 | 6.75 |
+| timing | 0.020 | 1.000 | 0.045 | 0.026 | 0.02 | 1.000 | 0.993 | 0.028 | 0.78 |
+| site-cones | 0.016 | 0.989 | 0.038 | 0.021 | 0.02 | 1.000 | 0.993 | 0.028 | 0.78 |
+| realistic | 0.532 | 0.988 | 0.596 | 0.604 | 0.46 | 0.997 | 0.940 | 0.084 | 6.76 |
+| realistic-lidar-calibrated | 0.103 | 0.988 | 0.168 | 0.122 | 0.11 | 1.000 | 0.967 | 0.056 | 1.30 |
+
+Compute time per call, p50 / worst p99 (µs):
+
+| Module | ideal | tires | rolling-lidar | grip-patches | calibration | timing | site-cones | realistic | realistic-lidar-calibrated |
+|---|---|---|---|---|---|---|---|---|---|
+| controller | 658 / 2780 | 711 / 8953 | 942 / 12960 | 933 / 12555 | 915 / 10915 | 931 / 12126 | 802 / 10315 | 927 / 11488 | 912 / 11661 |
+| estimation_predict | 0 / 1 | 0 / 1 | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 2 | 0 / 1 | 0 / 2 | 0 / 2 |
+| estimation_update | 242 / 2026 | 262 / 6506 | 370 / 10523 | 361 / 11907 | 358 / 9596 | 360 / 10482 | 324 / 8586 | 400 / 11170 | 384 / 9745 |
+| exploration | 153 / 2750 | 158 / 4511 | 219 / 10915 | 215 / 8558 | 204 / 7625 | 214 / 10978 | 184 / 6957 | 226 / 9311 | 215 / 14720 |
+| perception | 491 / 2063 | 535 / 8061 | 1449 / 16660 | 717 / 11280 | 696 / 10594 | 717 / 10820 | 607 / 9166 | 1428 / 13494 | 1390 / 16847 |
+| stack_control | 658 / 2798 | 711 / 8981 | 943 / 13130 | 933 / 12579 | 915 / 10919 | 932 / 12126 | 803 / 10380 | 929 / 11488 | 913 / 11663 |
+| stack_scan | 776 / 4842 | 841 / 9922 | 1944 / 18068 | 1152 / 15644 | 1123 / 12868 | 1151 / 14806 | 985 / 12365 | 1953 / 18347 | 1859 / 19022 |
+
+Runs that did not finish:
+
+- calibration: off the track by 5.0 m (1 run)
+- realistic: off the track by 5.0 m (2 runs)

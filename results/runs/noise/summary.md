@@ -1,12 +1,12 @@
 ## Ablation: sensor noise
 
-| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) |
-|---|---|---|---|---|---|---|---|---|
-| noise-0 | 12/12 | 35.96 | 23.01 | 14.58 | – | 0.00 | 0.00 | 0.0 |
-| noise-0.5 | 12/12 | 35.94 | 23.01 | 14.57 | – | 0.00 | 0.00 | 0.0 |
-| noise-1 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
-| noise-2 | 12/12 | 35.93 | 23.03 | 14.55 | – | 0.00 | 0.00 | 0.0 |
-| noise-4 | 12/12 | 35.89 | 23.01 | 14.60 | – | 0.42 | 0.00 | 0.8 |
+| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle (s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | Longest stop (m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| noise-0 | 12/12 | 35.96 | 23.01 | 14.58 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| noise-0.5 | 12/12 | 35.94 | 23.01 | 14.57 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.5 |
+| noise-1 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| noise-2 | 12/12 | 35.93 | 23.03 | 14.55 | – | 0.00 | 0.00 | 0.0 | 6/12 | 47.4 |
+| noise-4 | 12/12 | 35.89 | 23.01 | 14.60 | – | 0.42 | 0.00 | 0.8 | 6/12 | 47.3 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -20,10 +20,10 @@ Compute time per call, p50 / worst p99 (µs):
 
 | Module | noise-0 | noise-0.5 | noise-1 | noise-2 | noise-4 |
 |---|---|---|---|---|---|
-| controller | 573 / 891 | 562 / 841 | 562 / 841 | 565 / 847 | 527 / 842 |
+| controller | 641 / 951 | 645 / 926 | 649 / 976 | 651 / 966 | 631 / 1020 |
 | estimation_predict | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
-| estimation_update | 212 / 1501 | 210 / 1556 | 210 / 1519 | 199 / 1434 | 131 / 1149 |
-| exploration | 126 / 246 | 131 / 254 | 130 / 250 | 131 / 260 | 129 / 255 |
-| perception | 383 / 576 | 407 / 599 | 420 / 627 | 383 / 569 | 352 / 516 |
-| stack_control | 573 / 891 | 562 / 842 | 562 / 842 | 564 / 848 | 526 / 842 |
-| stack_scan | 646 / 2148 | 670 / 2254 | 679 / 2210 | 640 / 2094 | 525 / 1763 |
+| estimation_update | 223 / 1673 | 224 / 1691 | 230 / 1718 | 216 / 1710 | 152 / 1167 |
+| exploration | 139 / 266 | 145 / 288 | 148 / 308 | 149 / 316 | 151 / 307 |
+| perception | 432 / 641 | 468 / 655 | 483 / 730 | 449 / 654 | 420 / 648 |
+| stack_control | 641 / 953 | 645 / 933 | 649 / 977 | 651 / 967 | 631 / 1022 |
+| stack_scan | 683 / 2338 | 719 / 2467 | 747 / 2476 | 698 / 2394 | 610 / 1814 |
