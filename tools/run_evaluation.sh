@@ -3,7 +3,7 @@
 # named on the command line), then the combined summary and the figures.
 #
 #   make PRESET=release build
-#   tools/run_evaluation.sh                     # all six sweeps
+#   tools/run_evaluation.sh                     # all seven sweeps
 #   tools/run_evaluation.sh baseline noise      # some of them
 #
 # THREADS (default 3) runs at a time; each run is single-threaded and its result does not
@@ -16,7 +16,7 @@ apex="${APEX:-build/release/apps/apex}"
 threads="${THREADS:-3}"
 experiments=("$@")
 if [ ${#experiments[@]} -eq 0 ]; then
-    experiments=(baseline controllers oracles noise latency friction)
+    experiments=(baseline controllers oracles noise latency friction realism)
 fi
 
 for experiment in "${experiments[@]}"; do

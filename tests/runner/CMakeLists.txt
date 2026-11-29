@@ -64,7 +64,8 @@ apex_cli_test(sweep_list "stanley/oval/s2.*Short sweep: 4 runs"
 
 # Every evaluation sweep (docs/evaluation.md) must parse and validate, run for run.
 set(evaluation_configs ${PROJECT_SOURCE_DIR}/results/runs/configs)
-foreach(experiment_runs baseline:66 controllers:36 oracles:48 noise:60 latency:60 friction:60)
+foreach(experiment_runs baseline:66 controllers:36 oracles:48 noise:60 latency:60 friction:60
+                        realism:297)
     string(REPLACE ":" ";" pair ${experiment_runs})
     list(GET pair 0 experiment)
     list(GET pair 1 count)

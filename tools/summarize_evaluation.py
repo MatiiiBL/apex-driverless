@@ -10,7 +10,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-EXPERIMENTS = ["baseline", "controllers", "oracles", "noise", "latency", "friction"]
+EXPERIMENTS = ["baseline", "controllers", "oracles", "noise", "latency", "friction", "realism"]
 
 
 def commit() -> str:
