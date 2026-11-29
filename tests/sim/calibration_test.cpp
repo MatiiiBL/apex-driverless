@@ -65,8 +65,9 @@ TEST(Calibration, ZeroErrorsByDefaultAndSeededDraws) {
     EXPECT_THROW(validate_calibration(sigma), std::invalid_argument);
     sigma.wheel_radius = -0.1;
     EXPECT_THROW(validate_calibration(sigma), std::invalid_argument);
-    const CalibrationErrors back =
-        nlohmann::json(CalibrationErrors{.imu_yaw = 0.01}).get<CalibrationErrors>();
+    CalibrationErrors imu_only;
+    imu_only.imu_yaw = 0.01;
+    const CalibrationErrors back = nlohmann::json(imu_only).get<CalibrationErrors>();
     EXPECT_EQ(back.imu_yaw, 0.01);
 }
 
