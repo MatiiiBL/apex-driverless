@@ -29,6 +29,7 @@ sim::WorldConfig make_world_config(const RunConfig& config) {
     world.friction_scale = config.friction_scale;
     world.grip = config.grip;
     world.calibration = config.calibration;
+    world.knocked_cones = config.knocked_cones;
     world.seed = config.seed;
     return world;
 }

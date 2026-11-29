@@ -156,3 +156,29 @@ INSTANTIATE_TEST_SUITE_P(Shards, TrackGenSeeds, testing::Range(0, 4));
 
 }  // namespace
 }  // namespace apex::sim
+
+namespace apex::sim {
+namespace {
+
+// The site's extra cones (FS DS 1.1, 1.4): small orange ones, all off the track, around the
+// timekeeping barriers and beside the start; none by default.
+TEST(SiteCones, OrangeConesOffTheTrack) {
+    Track track = generate_track(3);
+    const std::size_t before = track.cones.size();
+    add_site_cones(track, SiteConfig{});
+    EXPECT_EQ(track.cones.size(), before);
+    add_site_cones(track, SiteConfig{.timing_cones = true, .spare_cones = true});
+    ASSERT_EQ(track.cones.size(), before + 8 + 3);
+    for (std::size_t i = before; i < track.cones.size(); ++i) {
+        const Cone& cone = track.cones[i];
+        EXPECT_EQ(cone.id, static_cast<std::int32_t>(i));
+        EXPECT_EQ(cone.color, ConeColor::Orange);
+        const Trajectory::Projection p = track.centerline.project(cone.position);
+        const TrajectoryPoint at = track.centerline.at(p.s);
+        const double outside = std::max(p.lateral - at.width_left, -p.lateral - at.width_right);
+        EXPECT_GT(outside, 0.9) << i;  // at least 0.9 m beyond a cone line
+    }
+}
+
+}  // namespace
+}  // namespace apex::sim

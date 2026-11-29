@@ -88,6 +88,17 @@ with the repair. Over seeds 1-200 a track takes 14.0 candidates on average and e
 long on average, with 1.76 hairpins, 2.02 chicanes, 2.77 sweepers and 1.93 other corners.
 Generation takes 4-5 ms per track (dev build, quiet machine).
 
+### The rest of the site
+
+An FS site has more cones than the track's. "Timekeeping equipment may be surrounded by
+additional cones outside of the track boundary" (FS Driverless Specification 2026, DS 1.1), and
+the site may hold stacked spare cones and timekeeping equipment "that could be recognized as
+cone" (DS 1.4). `add_site_cones` (`SiteConfig`, used by the runner's `site` setting) adds small
+orange cones off the track: four in a 0.8 m square around each timekeeping light barrier,
+1.5 m beyond the ends of the timekeeping line, and three side by side, their bases 2 cm apart,
+3 m outside the right cone line 10 m before the line. The barriers themselves (tripods) are not
+modelled; the ray caster knows only cones.
+
 ### Reference layouts
 
 `reference_track(name)` returns three fixed circuits for repeatable experiments. They were drawn
@@ -387,8 +398,12 @@ The tests check each error's effect on its sensor (`Calibration` tests).
   counts *net* crossings: crossing backwards cancels the last forward crossing, so a car hovering
   on the line starts and finishes each lap once.
 - **Cones** are knocked when the body footprint (a rectangle 1.60 m ahead of the CoG, 1.30 m
-  behind, 1.40 m wide) overlaps a cone's base circle; 2 s each, counted once per cone. Knocked
-  cones stay where they are for the sensors.
+  behind, 1.40 m wide) overlaps a cone's base circle; 2 s each, counted once per cone. The FS
+  rules do not reset knocked cones during an autonomous run (D 10.1.3), and
+  `WorldConfig::knocked_cones` says what one does for the rest of the run: `Stay` where it stood
+  (the default), `Displaced` (pushed ahead along the car's velocity by the distance the car
+  covers in 0.1 s, 0.3-3 m, and 0.3 m aside, still standing: the hardest case for a map), or
+  `Down` (it falls, and the sensors stop seeing it, since a cone on its side is not modelled).
 - **Off course** is all four wheel contact points outside the cone lines; 10 s per excursion,
   which ends when the CoG is back between the lines.
 - **Progress** is the distance driven along the centerline since the first crossing (negative
@@ -428,7 +443,8 @@ only the physics, the race monitor and the IMU, wheel and steering models).
 
 ## Limitations
 
-- Knocked cones are not displaced; the sensors keep seeing them where they stood.
+- Knocked cones stay where they stood unless `knocked_cones` says otherwise, and a fallen cone
+  vanishes rather than lying on its side.
 - The LiDAR scan is instantaneous at its stamp unless `rolling_scan` is on (then distorted in
   1 ms packets; the car's pose is interpolated no finer than the tick), has
   no beam divergence or intensity, and sees the cone bodies but not their square base plates.

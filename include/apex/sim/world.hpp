@@ -14,6 +14,14 @@
 
 namespace apex::sim {
 
+// What happens to a cone the car knocks. The FS rules do not reset knocked cones during an
+// autonomous run (D 10.1.3), so for the rest of it the cone lies where the car left it.
+enum class KnockedCones {
+    Stay,       // it stays standing where it was: the default, the simplest world
+    Displaced,  // it is pushed ahead of the car and to the side, and stays standing there
+    Down,       // it falls: the sensors no longer see it (a cone on its side is not a cone)
+};
+
 struct WorldConfig {
     VehicleParams vehicle;        // the true car
     SensorRig rig;                // sensor geometry and rates
@@ -23,6 +31,7 @@ struct WorldConfig {
     // The true sensors' errors against `rig` and the nominal car, drawn once per run
     // (sim/sensors.hpp); the car's software assumes none.
     CalibrationErrors calibration;
+    KnockedCones knocked_cones = KnockedCones::Stay;
     std::uint64_t seed = 1;  // every random draw in the world derives from this
 };
 

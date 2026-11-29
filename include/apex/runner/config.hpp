@@ -10,6 +10,8 @@
 #include "apex/perception/cone_model.hpp"
 #include "apex/sim/grip.hpp"
 #include "apex/sim/sensors.hpp"
+#include "apex/sim/track_gen.hpp"
+#include "apex/sim/world.hpp"
 #include "apex/stack/driver.hpp"
 #include "apex/stack/stack_config.hpp"
 
@@ -105,6 +107,10 @@ struct RunConfig {
     // The true sensors' calibration errors, drawn per run (sim::CalibrationErrors); the car's
     // software assumes none.
     sim::CalibrationErrors calibration;
+    // What a knocked cone does: "stay", "displaced" or "down" (sim::KnockedCones).
+    sim::KnockedCones knocked_cones = sim::KnockedCones::Stay;
+    // Orange cones off the track: around the timekeeping equipment, spare ones (sim::SiteConfig).
+    sim::SiteConfig site;
     Latencies latency;
     double control_period = 0.02;  // s, a whole number of ticks
     std::uint64_t seed = 1;        // every random draw of the run derives from it

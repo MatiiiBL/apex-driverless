@@ -12,6 +12,7 @@
 #include <gtest/gtest.h>
 
 #include "apex/core/angles.hpp"
+#include "apex/core/geometry.hpp"
 #include "apex/sim/track_gen.hpp"
 
 namespace apex::sim {
@@ -258,6 +259,68 @@ TEST(World, DrivesALapOfTheOval) {
     EXPECT_EQ(world.race().penalty_seconds(), 0.0);
     EXPECT_LT(max_wheel_error, 0.4);  // noise (0.05 m/s) plus slip
     EXPECT_NEAR(world.race().progress(), track.centerline.length(), 1.0);
+}
+
+}  // namespace
+}  // namespace apex::sim
+
+namespace apex::sim {
+namespace {
+
+// The car driven straight through the first cone ahead of it on the oval's start straight.
+struct Crash {
+    World world;
+    std::int32_t cone = -1;
+    Vec2 before = Vec2::Zero();
+};
+
+Crash crash_into_a_cone(KnockedCones mode) {
+    Track track = make_oval_track();
+    // A cone on the centerline 15 m ahead of the staging pose.
+    const Vec2 ahead = track.start_pose.to_parent(Vec2(15.0, 0.0));
+    const auto id = static_cast<std::int32_t>(track.cones.size());
+    track.cones.push_back({id, ahead, ConeColor::Blue});
+    WorldConfig config;
+    config.knocked_cones = mode;
+    Crash crash{World(track, config), id, ahead};
+    while (crash.world.race().cone_hits().empty() && crash.world.time() < 5.0) {
+        if (crash.world.tick() % 20 == 0) crash.world.command({crash.world.time(), 0.0, 4.0});
+        (void)crash.world.step();
+    }
+    return crash;
+}
+
+int returns_from(World& world, std::int32_t id, double seconds) {
+    int n = 0;
+    const double until = world.time() + seconds;
+    while (world.time() < until) {
+        for (const SensorMessage& m : world.step()) {
+            if (const auto* scan = std::get_if<LidarScan>(&m)) {
+                for (const LidarPoint& p : scan->points) n += p.truth_id == id ? 1 : 0;
+            }
+        }
+    }
+    return n;
+}
+
+// Knocked cones are not reset (FS D 10.1.3): pushed ahead of the car and aside, or down and
+// out of the sensors' view; by default they stay where they stood.
+TEST(World, KnockedConesMoveOrFall) {
+    Crash stay = crash_into_a_cone(KnockedCones::Stay);
+    ASSERT_EQ(stay.world.race().cone_hits().size(), 1U);
+    EXPECT_EQ(stay.world.track().cones.back().position, stay.before);
+
+    Crash pushed = crash_into_a_cone(KnockedCones::Displaced);
+    ASSERT_EQ(pushed.world.race().cone_hits().size(), 1U);
+    const Vec2 moved = pushed.world.track().cones.back().position - pushed.before;
+    const Vec2 forward = heading_vector(pushed.world.track().start_pose.yaw);
+    EXPECT_GT(moved.dot(forward), 0.3);  // ahead, by about a tenth of a second of driving
+    EXPECT_LT(moved.norm(), 3.5);
+    EXPECT_GT(returns_from(pushed.world, pushed.cone, 0.3), 0);  // still seen, standing
+
+    Crash fallen = crash_into_a_cone(KnockedCones::Down);
+    ASSERT_EQ(fallen.world.race().cone_hits().size(), 1U);
+    EXPECT_EQ(returns_from(fallen.world, fallen.cone, 0.3), 0);
 }
 
 }  // namespace

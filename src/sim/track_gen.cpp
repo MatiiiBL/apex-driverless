@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 #include "apex/core/angles.hpp"
+#include "apex/core/geometry.hpp"
 #include "apex/core/rng.hpp"
 
 #include "track_layout.hpp"
@@ -247,6 +248,37 @@ GeneratedTrack generate_track_with_stats(std::uint64_t seed, const TrackGenOptio
 
 Track generate_track(std::uint64_t seed, const TrackGenOptions& options) {
     return generate_track_with_stats(seed, options).track;
+}
+
+void add_site_cones(Track& track, const SiteConfig& site) {
+    auto add = [&track](const Vec2& position) {
+        const auto id = static_cast<std::int32_t>(track.cones.size());
+        track.cones.push_back({id, position, ConeColor::Orange});
+    };
+    const Vec2 center = 0.5 * (track.timing_line_left + track.timing_line_right);
+    if (site.timing_cones) {
+        constexpr double kBarrierOffset = 1.5;  // m beyond each end of the line
+        constexpr double kHalfSquare = 0.4;     // m
+        for (const Vec2& end : {track.timing_line_left, track.timing_line_right}) {
+            const Vec2 out = (end - center).normalized();
+            const Vec2 across = left_normal(out);
+            const Vec2 barrier = end + kBarrierOffset * out;
+            for (const double a : {-kHalfSquare, kHalfSquare}) {
+                for (const double b : {-kHalfSquare, kHalfSquare})
+                    add(barrier + a * out + b * across);
+            }
+        }
+    }
+    if (site.spare_cones) {
+        constexpr double kBefore = 10.0;  // m of centerline before the line
+        constexpr double kOutside = 3.0;  // m beyond the right cone line
+        const TrajectoryPoint p = track.centerline.at(track.centerline.length() - kBefore);
+        const Vec2 right = -left_normal(heading_vector(p.yaw));
+        const Vec2 along = heading_vector(p.yaw);
+        const double gap = 2.0 * cone_shape(ConeColor::Orange).base_radius + 0.02;
+        const Vec2 middle = p.position + (p.width_right + kOutside) * right;
+        for (const double k : {-1.0, 0.0, 1.0}) add(middle + k * gap * along);
+    }
 }
 
 }  // namespace apex::sim

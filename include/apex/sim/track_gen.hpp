@@ -45,6 +45,22 @@ struct GeneratedTrack {
 [[nodiscard]] GeneratedTrack generate_track_with_stats(std::uint64_t seed,
                                                        const TrackGenOptions& options = {});
 
+// What else stands on an FS site besides the track's cones (FS Driverless Specification 2026, DS
+// 1.1 and 1.4): "Timekeeping equipment may be surrounded by additional cones outside of the
+// track boundary", and there may be stacked spare cones. Both are small orange cones, which a
+// car's perception sees as cones like any other.
+struct SiteConfig {
+    // Four small orange cones in a 0.8 m square around each of the two timekeeping light
+    // barriers, which stand 1.5 m beyond the ends of the timekeeping line.
+    bool timing_cones = false;
+    // Three small orange cones side by side, their bases 2 cm apart, 3 m outside the right cone
+    // line, 10 m before the timekeeping line.
+    bool spare_cones = false;
+};
+
+// Appends the site's cones to `track` (ids continuing its own); nothing for the default config.
+void add_site_cones(Track& track, const SiteConfig& site);
+
 // Fixed layouts for repeatable experiments: "technical" (short and tight: hairpins and
 // chicanes), "flowing" (long and fast: sweepers and long straights) and "mixed".
 [[nodiscard]] std::vector<std::string> reference_track_names();

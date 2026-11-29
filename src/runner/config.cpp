@@ -117,6 +117,30 @@ void from_json(const json& j, PerceptionOracleConfig& c) {
     read_optional(j, "covariance", c.covariance);
 }
 
+namespace {
+
+std::string knocked_cones_name(sim::KnockedCones k) {
+    switch (k) {
+        case sim::KnockedCones::Stay:
+            return "stay";
+        case sim::KnockedCones::Displaced:
+            return "displaced";
+        case sim::KnockedCones::Down:
+            return "down";
+    }
+    return "stay";
+}
+
+sim::KnockedCones knocked_cones_from_name(const std::string& name) {
+    for (const sim::KnockedCones k :
+         {sim::KnockedCones::Stay, sim::KnockedCones::Displaced, sim::KnockedCones::Down}) {
+        if (knocked_cones_name(k) == name) return k;
+    }
+    throw std::invalid_argument("knocked_cones: expected stay, displaced or down, not " + name);
+}
+
+}  // namespace
+
 void to_json(json& j, const RunConfig& c) {
     j = {{"name", c.name},
          {"track", c.track},
@@ -128,6 +152,8 @@ void to_json(json& j, const RunConfig& c) {
          {"friction_scale", c.friction_scale},
          {"grip", c.grip},
          {"calibration", c.calibration},
+         {"knocked_cones", knocked_cones_name(c.knocked_cones)},
+         {"site", {{"timing_cones", c.site.timing_cones}, {"spare_cones", c.site.spare_cones}}},
          {"latency", c.latency},
          {"control_period", c.control_period},
          {"seed", c.seed},
@@ -139,12 +165,28 @@ void to_json(json& j, const RunConfig& c) {
 }
 
 void from_json(const json& j, RunConfig& c) {
-    reject_unknown_keys(
-        j,
-        {"name", "track", "vehicle", "nominal", "rig", "noise", "sensor_noise_scale",
-         "friction_scale", "grip", "calibration", "latency", "control_period", "seed", "oracles",
-         "perception_oracle", "stack", "dnf", "log_period"},
-        "run");
+    reject_unknown_keys(j,
+                        {"name",
+                         "track",
+                         "vehicle",
+                         "nominal",
+                         "rig",
+                         "noise",
+                         "sensor_noise_scale",
+                         "friction_scale",
+                         "grip",
+                         "calibration",
+                         "knocked_cones",
+                         "site",
+                         "latency",
+                         "control_period",
+                         "seed",
+                         "oracles",
+                         "perception_oracle",
+                         "stack",
+                         "dnf",
+                         "log_period"},
+                        "run");
     read_optional(j, "name", c.name);
     read_optional(j, "track", c.track);
     read_optional(j, "vehicle", c.vehicle);
@@ -156,6 +198,14 @@ void from_json(const json& j, RunConfig& c) {
     read_optional(j, "friction_scale", c.friction_scale);
     read_optional(j, "grip", c.grip);
     read_optional(j, "calibration", c.calibration);
+    if (const auto it = j.find("site"); it != j.end()) {
+        reject_unknown_keys(*it, {"timing_cones", "spare_cones"}, "site");
+        read_optional(*it, "timing_cones", c.site.timing_cones);
+        read_optional(*it, "spare_cones", c.site.spare_cones);
+    }
+    if (const auto it = j.find("knocked_cones"); it != j.end()) {
+        c.knocked_cones = knocked_cones_from_name(it->get<std::string>());
+    }
     read_optional(j, "latency", c.latency);
     read_optional(j, "control_period", c.control_period);
     read_optional(j, "seed", c.seed);

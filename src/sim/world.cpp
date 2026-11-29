@@ -1,11 +1,13 @@
 #include "apex/sim/world.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <deque>
 #include <format>
 #include <stdexcept>
 #include <utility>
 
+#include "apex/core/geometry.hpp"
 #include "apex/core/rng.hpp"
 #include "apex/sim/vehicle_model.hpp"
 
@@ -42,6 +44,11 @@ std::int64_t period_ticks(double rate_hz, const char* sensor) {
     }
     return static_cast<std::int64_t>(whole);
 }
+
+constexpr double kPushTime = 0.1;  // s: a knocked cone flies about as far as the car moves
+constexpr double kMinPush = 0.3;   // m
+constexpr double kMaxPush = 3.0;   // m
+constexpr double kSidePush = 0.3;  // m, away from the car's centerline
 
 // The body pose that puts a sensor modelled at `mount` (axes parallel to the body) where the true
 // sensor is: at the mount moved by (dx, dy) and turned by `yaw`. Sensor models placed at this
@@ -128,6 +135,41 @@ struct World::Impl {
                               grip_at(patches, config.grip.ramp, s - p.lr, length));
     }
 
+    // The cones the car knocked this tick, moved or taken from the sensors' view.
+    void handle_knocked_cones() {
+        const std::vector<ConeHit>& hits = race.cone_hits();
+        if (config.knocked_cones == KnockedCones::Stay || hits.size() == hits_handled) return;
+        const VehicleState& s = vehicle.state();
+        const double speed = std::hypot(s.vx, s.vy);
+        const Vec2 along = heading_vector(s.pose.yaw + std::atan2(s.vy, std::max(s.vx, 1e-3)));
+        for (; hits_handled < hits.size(); ++hits_handled) {
+            Cone& cone = track.cones[static_cast<std::size_t>(hits[hits_handled].cone_id)];
+            if (config.knocked_cones == KnockedCones::Down) {
+                down.push_back(cone.id);
+                continue;
+            }
+            // Pushed ahead about as far as the car moves in a tenth of a second (0.3 to 3 m), and
+            // 0.3 m aside, away from the car's centerline.
+            const double push = std::clamp(kPushTime * speed, kMinPush, kMaxPush);
+            const double side = s.pose.to_local(cone.position).y() >= 0.0 ? 1.0 : -1.0;
+            cone.position += push * along + kSidePush * side * left_normal(along);
+        }
+        if (config.knocked_cones == KnockedCones::Down) {
+            standing.clear();
+            for (const Cone& cone : track.cones) {
+                if (std::find(down.begin(), down.end(), cone.id) == down.end()) {
+                    standing.push_back(cone);
+                }
+            }
+        }
+    }
+
+    // The cones the sensors see.
+    [[nodiscard]] std::span<const Cone> visible_cones() const {
+        if (down.empty()) return track.cones;
+        return standing;
+    }
+
     void record_pose() {
         if (history_size == 0) return;
         poses.push_back(vehicle.state().pose);
@@ -149,12 +191,13 @@ struct World::Impl {
         if (!lidar.rolling_scan) {
             VehicleState state = vehicle.state();
             state.pose = lidar_pose(state.pose);
-            result = simulate_lidar(lidar, config.noise.lidar, state, track.cones, now, lidar_rng);
+            result =
+                simulate_lidar(lidar, config.noise.lidar, state, visible_cones(), now, lidar_rng);
         } else {
             history.clear();
             for (const Pose2& pose : poses) history.push_back(lidar_pose(pose));
             result = simulate_lidar(lidar, config.noise.lidar, PoseHistory{history, kTickSeconds},
-                                    track.cones, now, lidar_rng);
+                                    visible_cones(), now, lidar_rng);
         }
         if (errors.lidar_clock != 0.0) result.stamp += errors.lidar_clock;
         return result;
@@ -219,6 +262,9 @@ struct World::Impl {
     ImuBias imu_bias;
     // The car's pose at each of the last ticks, for a rolling LiDAR scan; empty otherwise.
     std::vector<GripPatch> patches;  // of this run, drawn once
+    std::size_t hits_handled = 0;    // race.cone_hits() moved or taken down so far
+    std::vector<std::int32_t> down;  // knocked down: out of the sensors' view
+    std::vector<Cone> standing;      // the cones not down, once one is
     SensorErrors errors;             // of this run, drawn once
     std::size_t history_size = 0;
     std::deque<Pose2> poses;
@@ -245,6 +291,7 @@ std::vector<SensorMessage> World::step() {
     const Time now = time();
     const VehicleState& truth = w.vehicle.state();
     w.race.update(truth, now);
+    w.handle_knocked_cones();
 
     std::vector<SensorMessage> messages;
     const SensorNoise& noise = w.config.noise;
