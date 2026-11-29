@@ -27,7 +27,8 @@ struct PerceptionConfig {
     CenterFitConfig center_fit;
     CovarianceModel covariance;
     CameraFusionConfig camera;
-    // Deskew rolling scans (deskew below). Off only to measure what the distortion costs.
+    // Deskew the scans of a rolling LiDAR (deskew below). Off only to measure what the
+    // distortion costs.
     bool motion_compensation = true;
 };
 
@@ -78,9 +79,9 @@ public:
     ConePerception& operator=(ConePerception&&) noexcept;
 
     void on_camera(const CameraFrame& frame);
-    // `motion` is the car's body twist over the scan's sweep: it deskews a rolling scan's
-    // points (deskew above) and its yaw rate compensates the rotation between the scan and the
-    // camera frame. A scan whose points all have time 0 is not moved.
+    // `motion` is the car's body twist over the scan's sweep: if the rig's LiDAR rolls
+    // (LidarGeometry::rolling_scan), it deskews the scan's points (deskew above), and its yaw
+    // rate compensates the rotation between the scan and the camera frame.
     [[nodiscard]] ConeObservations on_lidar(const LidarScan& scan, const BodyTwist& motion);
     // The same with only a yaw rate: for instantaneous scans, where the translation is unused.
     [[nodiscard]] ConeObservations on_lidar(const LidarScan& scan, double yaw_rate);

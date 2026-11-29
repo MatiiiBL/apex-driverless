@@ -48,7 +48,7 @@ void deskew(std::span<const LidarPoint> points, const Vec3& mount, const BodyTwi
 struct ConePerception::Impl {
     Impl(const PerceptionConfig& c, const SensorRig& rig)
         : covariance(c.covariance),
-          motion_compensation(c.motion_compensation),
+          motion_compensation(c.motion_compensation && rig.lidar.rolling_scan),
           lidar_mount_3d(rig.lidar.mount),
           lidar_mount(rig.lidar.mount.head<2>()),
           detector(c.ground, c.clustering, c.cone_check, c.center_fit, rig.lidar),
@@ -62,7 +62,7 @@ struct ConePerception::Impl {
     void count(const DetectionReport& report, std::size_t points);
 
     CovarianceModel covariance;
-    bool motion_compensation = true;
+    bool motion_compensation = true;  // configured, and the rig's LiDAR rolls
     Vec3 lidar_mount_3d;
     Vec2 lidar_mount;
     ConeDetector detector;
@@ -118,10 +118,8 @@ ConeObservations ConePerception::Impl::on_lidar(const LidarScan& scan, const Bod
     const double yaw_rate = motion.yaw_rate;
     ConeObservations result;
     result.stamp = scan.stamp;
-    const bool rolling = std::any_of(scan.points.begin(), scan.points.end(),
-                                     [](const LidarPoint& p) { return p.time != 0.0F; });
     std::span<const LidarPoint> points = scan.points;
-    if (rolling && motion_compensation) {
+    if (motion_compensation) {
         deskew(scan.points, lidar_mount_3d, motion, deskewed);
         points = deskewed;
     }
