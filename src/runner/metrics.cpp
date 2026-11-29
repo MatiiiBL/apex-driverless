@@ -75,6 +75,19 @@ double off_track_distance(const Track& track, double s, double lateral) {
     return std::max({lateral - p.width_left, -lateral - p.width_right, 0.0});
 }
 
+bool wheels_on_track(const Track& track, const VehicleState& state, const VehicleParams& vehicle,
+                     double s_hint) {
+    constexpr double kWindow = 10.0;  // m along the centerline around the CoG
+    const double half_track = 0.5 * vehicle.track_width;
+    for (const Vec2& wheel : {Vec2(vehicle.lf, half_track), Vec2(vehicle.lf, -half_track),
+                              Vec2(-vehicle.lr, half_track), Vec2(-vehicle.lr, -half_track)}) {
+        const Trajectory::Projection p =
+            track.centerline.project(state.pose.to_parent(wheel), s_hint, kWindow);
+        if (off_track_distance(track, p.s, p.lateral) > 0.0) return false;
+    }
+    return true;
+}
+
 std::optional<std::string> DnfMonitor::update(Time now, double speed, double off_track) {
     if (off_track > rules_.max_off_track) {
         return std::format("off the track by {:.1f} m", off_track);

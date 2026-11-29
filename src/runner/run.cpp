@@ -217,6 +217,14 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
         if (static_cast<int>(result.lap_times.size()) < laps)
             result.lap_times.push_back(lap.time());
     }
+    if (result.stopped) {
+        // The finish line of the last lap is laps * length along the centerline from the first
+        // crossing; the front of the car is body_front ahead of the CoG.
+        result.stop_distance =
+            race.progress() - laps * result.track_length + config.vehicle.body_front;
+        result.stop_in_zone = *result.stop_distance <= config.dnf.stop_zone &&
+                              wheels_on_track(truth_track, world.truth(), config.vehicle, race.s());
+    }
     result.cones_hit = race.cone_hits().size();
     result.off_course = race.off_course().size();
     result.penalty_seconds = race.penalty_seconds();

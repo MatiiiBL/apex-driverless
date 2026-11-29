@@ -54,6 +54,10 @@ struct DnfRules {
     // After the last lap the run ends once the car is at rest or the driver reports Finished;
     // a car still rolling this long after the line has not stopped (RunResult::stopped).
     double stop_timeout = 30.0;  // s
+    // The FS stop rule (D 8.3.3 for trackdrive, D 6.2.4 for autocross): the front of the car must
+    // come to rest within this far behind the finish line, all four wheels within the track
+    // boundaries, or the stop is unsafe (USS, D 10.1.6). Scored, not a DNF (RunResult::stop).
+    double stop_zone = 30.0;  // m
 };
 
 void to_json(nlohmann::json& j, const DnfRules& rules);

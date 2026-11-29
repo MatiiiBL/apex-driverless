@@ -65,7 +65,8 @@ std::vector<std::int32_t> mapped_truth_ids(const ConeMap& map) {
 }
 
 const StackConfig& validated(const StackConfig& c) {
-    if (!(c.hold_brake >= 0.0) || !(c.emergency_brake > 0.0) || !(c.driven_path_spacing > 0.0)) {
+    if (!(c.hold_brake >= 0.0) || !(c.emergency_brake > 0.0) || !(c.driven_path_spacing > 0.0) ||
+        !(c.stop_distance > 0.0)) {
         throw std::invalid_argument("stack: decelerations and spacings must be positive");
     }
     return c;
@@ -110,9 +111,11 @@ struct Stack::Impl {
             case MissionState::MapFinalized:
                 return exploration_path ? &*exploration_path : nullptr;
             case MissionState::Racing:
+                if (final_lap) return &*final_lap;
                 return raceline ? &raceline->path : nullptr;
             case MissionState::Stopping:
             case MissionState::Finished:
+                if (final_lap) return &*final_lap;
                 return braking ? &*braking : nullptr;
             case MissionState::Failed:
                 return nullptr;
@@ -257,9 +260,36 @@ struct Stack::Impl {
         mission.map_finalized(now);
     }
 
+    // On the last lap, with planned_stop: the raceline from the car on, with a speed profile that
+    // comes to rest with the front of the car stop_distance past the finish line it mapped.
+    // Planned once the car is in the second half of the lap, so the open path (at most half a
+    // lap plus the stop) never overlaps itself around the line, where the controller could not
+    // tell its start from its end.
+    void plan_final_lap(const StateEstimate& estimate) {
+        if (!config.planned_stop || final_lap || !raceline ||
+            mission.state() != MissionState::Racing ||
+            lap_counter.laps_completed() != config.mission.laps - 1) {
+            return;
+        }
+        const Trajectory& path = raceline->path;
+        const TimingLine& line = lap_counter.line();
+        const double s_now = path.project(estimate.pose.position()).s;
+        const double s_line = path.project(0.5 * (line.left + line.right)).s;
+        // The shorter way round: the line is ahead once the car is past the lap's halfway point.
+        const double to_line = path.delta_s(s_now, s_line);
+        if (!(to_line > 0.0)) return;
+        const double distance = to_line + config.stop_distance - nominal.body_front;
+        const double speed = std::hypot(estimate.vx, estimate.vy);
+        final_lap = stop_reference(path, s_now, speed, distance, nominal, config.raceline.speed);
+        log(LogLevel::Info, "stack: last lap, stopping {:.1f} m past the line in {:.1f} m",
+            config.stop_distance, distance);
+    }
+
     void on_enter(MissionState state, const StateEstimate& estimate) {
         if (state == MissionState::Racing) {
             controller->reset();
+        } else if (state == MissionState::Stopping && final_lap) {
+            return;  // the last lap's reference already ends at rest
         } else if (state == MissionState::Stopping) {
             const Trajectory* path =
                 raceline ? &raceline->path : (exploration_path ? &*exploration_path : nullptr);
@@ -325,6 +355,7 @@ struct Stack::Impl {
     std::optional<planning::TrackModel> track_model;
     std::optional<planning::Raceline> raceline;
     std::optional<Trajectory> braking;
+    std::optional<Trajectory> final_lap;  // with planned_stop, from the start of the last lap
     std::vector<Pose2> driven_path;
     bool recording = false;
     ControlCommand last_command;
@@ -396,6 +427,7 @@ ControlCommand Stack::control(Time now) {
     const MissionState middle = s.mission.state();  // finalize() may have moved it on
     const MissionState after = s.mission.update(inputs);
     if (after != middle) s.on_enter(after, state);
+    if (usable) s.plan_final_lap(state);
 
     const ControlCommand command = s.command(state, usable, now);
     s.control_time.add(watch.elapsed_seconds());

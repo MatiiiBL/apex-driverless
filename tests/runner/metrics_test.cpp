@@ -87,6 +87,20 @@ TEST(OffTrackDistance, ZeroOnTheTrackThenGrows) {
     EXPECT_NEAR(off_track_distance(track, 10.0, -7.75), 6.0, 1e-9);
 }
 
+// The FS stop rule asks for all four wheels between the cone lines.
+TEST(WheelsOnTrack, AllFourInsideTheLines) {
+    const Track track = make_oval_track();
+    const VehicleParams car;
+    const TrajectoryPoint p = track.centerline.at(10.0);
+    VehicleState state;
+    state.pose = {p.position.x(), p.position.y(), p.yaw};
+    EXPECT_TRUE(wheels_on_track(track, state, car, 10.0));
+    // 1.2 m to the left puts the left wheels 1.81 m from the centerline: past the 1.75 m line.
+    const Vec2 left = p.position + 1.2 * Vec2(-std::sin(p.yaw), std::cos(p.yaw));
+    state.pose = {left.x(), left.y(), p.yaw};
+    EXPECT_FALSE(wheels_on_track(track, state, car, 10.0));
+}
+
 TEST(DnfMonitor, Stalled) {
     DnfRules rules;
     rules.stall_time = 10.0;

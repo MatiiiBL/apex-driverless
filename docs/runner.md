@@ -85,6 +85,13 @@ streams, so turning an oracle on never shifts the simulator's noise.
 | time limit | 600 s of simulated time | DNF |
 | stalled | slower than 0.5 m/s for 10 s | DNF |
 
+**The stop rule.** A run that stopped also records how far past the finish line the front of
+the car came to rest (`stop.distance`, from the CoG's progress along the centerline plus
+`body_front`) and whether that stop meets the FS rule (`stop.in_zone`): within `dnf.stop_zone`
+(30 m, D 8.3.3) with all four wheels between the cone lines. An unsafe stop costs points, not
+the run (D 10.1.7), so it is reported, not a DNF. Sweep summaries count the stops in the zone
+and give the longest stop.
+
 Laps are the officials', not the driver's: the stack counts its own laps to decide when to stop,
 and a stack whose count runs ahead of the officials' ends the run early and is scored as such.
 

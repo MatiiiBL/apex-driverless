@@ -29,6 +29,12 @@ struct StackConfig {
     // for a controlled stop, and braking at the limit into a corner is the hardest maneuver of a
     // lap.
     planning::SpeedProfileConfig stop_profile{.grip_factor = 0.5};
+    // Off (the default): the car brakes with stop_profile once it has crossed the line, which
+    // from racing speed takes 23-47 m (docs/evaluation.md). On: the last lap follows the
+    // raceline with the racing envelope's speed profile ending at rest with the front of the car
+    // stop_distance past its mapped finish line, inside the 30 m the FS rules allow (D 8.3.3).
+    bool planned_stop = false;
+    double stop_distance = 25.0;   // m
     double hold_brake = 2.0;       // m/s^2 commanded while staged and once finished
     double emergency_brake = 9.0;  // m/s^2 commanded once the mission has failed
     // Spacing of the lap-1 poses recorded for the track model.

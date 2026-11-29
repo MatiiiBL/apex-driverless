@@ -64,6 +64,7 @@ void to_json(json& j, const RunResult& r) {
          {"laps_target", r.laps_target},
          {"completed", r.completed},
          {"stopped", r.stopped},
+         {"stop", {{"distance", optional_json(r.stop_distance)}, {"in_zone", r.stop_in_zone}}},
          {"dnf_reason", r.dnf_reason},
          {"error", r.error},
          {"final_state", stack::to_string(r.final_state)},

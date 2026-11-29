@@ -28,6 +28,8 @@ struct VariantSummary {
     std::size_t runs = 0;
     std::size_t completed = 0;                       // every lap timed with no DNF
     std::size_t stopped = 0;                         // ... and came to rest after the last one
+    std::size_t stopped_in_zone = 0;                 // ... within the FS stop zone (D 8.3.3)
+    std::optional<double> stop_distance_max;         // m, the longest stop past the line
     std::size_t errors = 0;                          // could not be set up
     std::map<std::string, std::size_t> dnf_reasons;  // reason -> runs
 

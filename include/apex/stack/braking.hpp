@@ -18,4 +18,14 @@ namespace apex::stack {
                                            const planning::SpeedProfileConfig& envelope,
                                            double margin = 5.0);
 
+// The reference for a stop planned to end `distance` along `path` from arc length `s_start`: the
+// path over that distance, with the envelope's fastest speed profile that starts at `speed` and
+// comes to rest exactly at its end, then held at rest for `margin`. Used on the last lap so the
+// car stops where the FS rules ask (D 8.3.3) however fast it crosses the line. Throws
+// std::invalid_argument for an empty path or a distance, speed or margin out of range.
+[[nodiscard]] Trajectory stop_reference(const Trajectory& path, double s_start, double speed,
+                                        double distance, const VehicleParams& nominal,
+                                        const planning::SpeedProfileConfig& envelope,
+                                        double margin = 5.0);
+
 }  // namespace apex::stack

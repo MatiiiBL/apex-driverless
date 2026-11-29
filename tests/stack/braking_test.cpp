@@ -46,6 +46,27 @@ double stop_distance(const Trajectory& ref) {
     return ref.length();
 }
 
+// A stop planned over a set distance: from the car's speed, at rest exactly that far on, then
+// held. Before it brakes it races: it may speed up where the envelope allows.
+TEST(StopReference, ComesToRestAtTheDistanceAsked) {
+    for (const double distance : {30.0, 80.0}) {
+        SCOPED_TRACE(distance);
+        const Trajectory ref =
+            stop_reference(straight(300.0), 10.0, 20.0, distance, kCar, kEnvelope);
+        EXPECT_FALSE(ref.closed());
+        EXPECT_NEAR(ref[0].position.x(), 10.0, 1e-9);
+        EXPECT_NEAR(stop_distance(ref), distance, 1e-9);
+        EXPECT_NEAR(ref.length() - distance, 5.0, 0.5);
+        EXPECT_NEAR(ref[0].speed, 20.0, 1e-6);
+        for (const TrajectoryPoint& p : ref.points()) EXPECT_LE(p.speed, kEnvelope.max_speed);
+    }
+    // Over a closed path the stop wraps around its end (sampled by chords, so within 1 cm).
+    const Trajectory round = stop_reference(circle(20.0), 120.0, 5.0, 20.0, kCar, kEnvelope);
+    EXPECT_NEAR(stop_distance(round), 20.0, 0.01);
+    EXPECT_THROW((void)stop_reference(straight(300.0), 0.0, 10.0, 0.5, kCar, kEnvelope),
+                 std::invalid_argument);
+}
+
 TEST(BrakingReference, FromTheCarsSpeedToRestThenHolds) {
     constexpr double kSpeed = 20.0;
     const Trajectory ref = braking_reference(straight(300.0), 10.0, kSpeed, kCar, kEnvelope, 5.0);

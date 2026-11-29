@@ -20,10 +20,12 @@ starts at rest, staged 6 m behind that line.
 - **Laps 2 to 10, racing.** It computes a minimum-curvature raceline and the fastest speed
   profile its tires, motors and aerodynamics allow, then tracks it with model predictive control
   (MPC), localizing against the frozen map.
-- **Stop.** After the tenth lap it brakes to a standstill.
+- **Stop.** After the tenth lap it brakes to a standstill. The FS rules want the front of the
+  car at rest within 30 m of the finish line with all four wheels on the track (D 8.3.3); the
+  runner reports whether it is (`RunResult::stop_in_zone`).
 
 The score is the FS one: total time plus 2 s per cone knocked and 10 s per off-course
-excursion. A run that stalls, leaves the track by more than 5 m, or exceeds the time limit is a
+excursion (an unsafe stop costs 50 points, which this time-based score leaves out). A run that stalls, leaves the track by more than 5 m, or exceeds the time limit is a
 DNF (did not finish).
 
 ## 2. Architecture

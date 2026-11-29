@@ -34,6 +34,10 @@ struct RunResult {
 
     bool completed = false;  // every lap timed with no DNF
     bool stopped = false;    // came to rest after the last lap
+    // Once stopped: how far past the finish line the front of the car came to rest (m), and
+    // whether that stop meets the FS rule (DnfRules::stop_zone, all four wheels on the track).
+    std::optional<double> stop_distance;
+    bool stop_in_zone = false;
     std::string dnf_reason;  // empty unless the run did not finish
     std::string error;       // set when the run could not be set up (bad config, ...)
     stack::MissionState final_state = stack::MissionState::Staged;

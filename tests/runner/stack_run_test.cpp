@@ -139,6 +139,18 @@ TEST(FullStack, FinishesCleanlyWithRollingScans) {
     expect_clean_mission(run_stack(config));
 }
 
+// The stop is measured against the FS rule: the front of the car past the finish line, all
+// wheels on the track. Planned into the last lap, it ends where it was planned to.
+TEST(FullStack, StopsWithinTheZoneWhenPlanned) {
+    RunConfig config = mission(generated(3), 3);
+    config.stack.planned_stop = true;
+    const RunResult r = run_stack(config);
+    expect_clean_finish(r, 3);
+    ASSERT_TRUE(r.stop_distance.has_value());
+    EXPECT_NEAR(*r.stop_distance, config.stack.stop_distance, 1.0);
+    EXPECT_TRUE(r.stop_in_zone);
+}
+
 // A one-lap mission stops straight from the exploration path, with no raceline, and only
 // brakes once the lap is done.
 TEST(FullStack, ExploresAndStopsCleanly) {

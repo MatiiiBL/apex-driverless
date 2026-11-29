@@ -40,7 +40,39 @@ std::vector<TrajectoryPoint> sample(const Trajectory& path, double start, double
     return points;
 }
 
+// The acceleration that takes each point's speed to the next one's: a = d(v^2)/ds / 2.
+void fill_accel(std::vector<TrajectoryPoint>& points) {
+    for (std::size_t k = 0; k + 1 < points.size(); ++k) {
+        const double v0 = points[k].speed;
+        const double v1 = points[k + 1].speed;
+        const double ds = (points[k + 1].position - points[k].position).norm();
+        points[k].accel = (v1 * v1 - v0 * v0) / (2.0 * ds);
+    }
+    points.back().accel = 0.0;
+}
+
 }  // namespace
+
+Trajectory stop_reference(const Trajectory& path, double s_start, double speed, double distance,
+                          const VehicleParams& nominal,
+                          const planning::SpeedProfileConfig& envelope, double margin) {
+    if (path.empty() || !(speed >= 0.0) || !(distance > 2.0 * kSpacing) || !(margin >= 0.0)) {
+        throw std::invalid_argument(
+            "stop_reference: needs a path, speed >= 0, distance > 1 m, margin >= 0");
+    }
+    const double start = path.wrap_s(s_start);
+    Trajectory stop(sample(path, start, distance), false);
+    planning::apply_speed_profile(stop, nominal, envelope, speed, 0.0);
+    std::vector<TrajectoryPoint> points = stop.points();
+    points.back().speed = 0.0;
+    std::vector<TrajectoryPoint> hold = sample(path, start + points.back().s, margin);
+    for (std::size_t k = 1; k < hold.size(); ++k) {
+        hold[k].speed = 0.0;
+        points.push_back(hold[k]);
+    }
+    fill_accel(points);
+    return Trajectory(std::move(points), false);
+}
 
 Trajectory braking_reference(const Trajectory& path, double s_start, double speed,
                              const VehicleParams& nominal,
@@ -76,14 +108,7 @@ Trajectory braking_reference(const Trajectory& path, double s_start, double spee
         hold[k].speed = 0.0;
         points.push_back(hold[k]);
     }
-    // The acceleration that takes each point's speed to the next one's: a = d(v^2)/ds / 2.
-    for (std::size_t k = 0; k + 1 < points.size(); ++k) {
-        const double v0 = points[k].speed;
-        const double v1 = points[k + 1].speed;
-        const double ds = (points[k + 1].position - points[k].position).norm();
-        points[k].accel = (v1 * v1 - v0 * v0) / (2.0 * ds);
-    }
-    points.back().accel = 0.0;
+    fill_accel(points);
     return Trajectory(std::move(points), false);
 }
 

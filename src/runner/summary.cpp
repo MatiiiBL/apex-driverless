@@ -84,6 +84,11 @@ struct Accumulator {
         }
         if (r.completed) ++s.completed;
         if (r.completed && r.stopped) ++s.stopped;
+        if (r.completed && r.stopped && r.stop_in_zone) ++s.stopped_in_zone;
+        if (r.completed && r.stop_distance) {
+            s.stop_distance_max =
+                std::max(s.stop_distance_max.value_or(*r.stop_distance), *r.stop_distance);
+        }
         if (!r.dnf_reason.empty()) ++s.dnf_reasons[r.dnf_reason];
 
         lap1.add(r.lap1_time());
@@ -156,6 +161,8 @@ void to_json(json& j, const VariantSummary& s) {
          {"runs", s.runs},
          {"completed", s.completed},
          {"stopped", s.stopped},
+         {"stopped_in_zone", s.stopped_in_zone},
+         {"stop_distance_max", optional_json(s.stop_distance_max)},
          {"errors", s.errors},
          {"dnf_reasons", s.dnf_reasons},
          {"lap1", optional_json(s.lap1)},
@@ -219,13 +226,15 @@ std::string summary_markdown(const std::vector<VariantSummary>& summaries, std::
 
     md +=
         "| Variant | Completed | Lap 1 (s) | Racing lap, mean (s) | Best lap (s) | Gap to oracle "
-        "(s) | Cones / run | Off-course / run | Penalties (s / run) |\n"
-        "|---|---|---|---|---|---|---|---|---|\n";
+        "(s) | Cones / run | Off-course / run | Penalties (s / run) | Stopped in the zone | "
+        "Longest stop (m) |\n"
+        "|---|---|---|---|---|---|---|---|---|---|---|\n";
     for (const VariantSummary& s : summaries) {
-        md += std::format("| {} | {} | {} | {} | {} | {} | {:.2f} | {:.2f} | {:.1f} |\n", s.variant,
-                          ratio(s.completed, s.runs), number(s.lap1, 2), number(s.racing_mean, 2),
-                          number(s.racing_best, 2), number(s.gap_to_oracle, 2), s.cones_hit,
-                          s.off_course, s.penalty_seconds);
+        md += std::format("| {} | {} | {} | {} | {} | {} | {:.2f} | {:.2f} | {:.1f} | {} | {} |\n",
+                          s.variant, ratio(s.completed, s.runs), number(s.lap1, 2),
+                          number(s.racing_mean, 2), number(s.racing_best, 2),
+                          number(s.gap_to_oracle, 2), s.cones_hit, s.off_course, s.penalty_seconds,
+                          ratio(s.stopped_in_zone, s.runs), number(s.stop_distance_max, 1));
     }
 
     md +=

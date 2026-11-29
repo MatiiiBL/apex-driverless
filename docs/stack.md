@@ -66,8 +66,7 @@ rest for 5 m. The profile is capped at the car's current speed, so a stop never 
 Two rules make the stop deliberately conservative:
 
 - *It brakes within half the tires' grip* (`stop_profile`, grip factor 0.5, against 0.7 for the
-  raceline). Nothing is scored after the line and the FS rules ask only for a controlled stop,
-  while braking at the limit into a corner is the hardest maneuver of a lap. The car crosses
+  raceline), because braking at the limit into a corner is the hardest maneuver of a lap. The car crosses
   the line at racing speed, up to 28 m/s where the start straight is long, often just before
   the first corner. Braking there at a fixed 5 m/s² along the curving path spun the car on the
   oval; braking at the racing envelope's limit made the MPC lose the car into the first corner
@@ -77,6 +76,23 @@ Two rules make the stop deliberately conservative:
   controller that has lost the car (after a spin it faces the wrong way and is not yet at
   rest) would otherwise drive it to recover its reference; the MPC did exactly that before the
   clamp, back along the track and off it.
+
+That stop is too long for the rules. The FS rules want the front of the car at rest within 30 m
+behind the finish line, all four wheels on the track (D 8.3.3; D 6.2.4 for autocross), or the
+stop is unsafe: 50 points off in trackdrive, a disqualification in autocross (D 10.1.6-7).
+Braking at half the grip from the speed at the line, the front of the car stops 23-47 m past
+it, 34 m at the median, and only 15 of the 33 baseline runs stop in the zone (the runner
+measures it, runner.md). **The planned stop** (`planned_stop`, off by default so earlier runs
+reproduce) moves the stop into the last lap. Once the car is past the halfway point of its last
+lap, its reference becomes the raceline from the car on, with the racing envelope's speed
+profile ending at rest with the front of the car `stop_distance` (25 m) past the finish line it
+mapped (`stop_reference`, braking.hpp), then held at rest. Planning it from the halfway point
+keeps the open path from overlapping itself around the line, where the controller cannot tell
+the path's start from its end; planned at the start of the lap, it stopped 12 of 33 cars 25 m
+into their last lap. Past the line the car keeps that reference rather than a new braking one.
+Over the 33 baseline runs every car stops in the zone, 24.5-25.4 m past the line, with laps 1-9
+bit-identical and lap 10 within 0.02 s of the unplanned stop: the braking that the racing
+envelope allows from the line fits in the 23 m left, so the stop costs no lap time.
 
 ## Counting laps
 

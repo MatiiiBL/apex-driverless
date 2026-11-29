@@ -72,21 +72,22 @@ void from_json(const json& j, Latencies& l) {
 }
 
 void to_json(json& j, const DnfRules& r) {
-    j = {{"stall_speed", r.stall_speed},
-         {"stall_time", r.stall_time},
-         {"max_off_track", r.max_off_track},
-         {"time_limit", r.time_limit},
-         {"stop_timeout", r.stop_timeout}};
+    j = {{"stall_speed", r.stall_speed},     {"stall_time", r.stall_time},
+         {"max_off_track", r.max_off_track}, {"time_limit", r.time_limit},
+         {"stop_timeout", r.stop_timeout},   {"stop_zone", r.stop_zone}};
 }
 
 void from_json(const json& j, DnfRules& r) {
     reject_unknown_keys(
-        j, {"stall_speed", "stall_time", "max_off_track", "time_limit", "stop_timeout"}, "dnf");
+        j,
+        {"stall_speed", "stall_time", "max_off_track", "time_limit", "stop_timeout", "stop_zone"},
+        "dnf");
     read_optional(j, "stall_speed", r.stall_speed);
     read_optional(j, "stall_time", r.stall_time);
     read_optional(j, "max_off_track", r.max_off_track);
     read_optional(j, "time_limit", r.time_limit);
     read_optional(j, "stop_timeout", r.stop_timeout);
+    read_optional(j, "stop_zone", r.stop_zone);
 }
 
 void to_json(json& j, const PerceptionOracleConfig& c) {
@@ -180,7 +181,7 @@ void validate(const RunConfig& c) {
         throw std::invalid_argument("friction_scale must be finite and positive");
     }
     if (!(c.dnf.stall_speed >= 0.0) || !(c.dnf.stall_time > 0.0) || !(c.dnf.max_off_track > 0.0) ||
-        !(c.dnf.time_limit > 0.0) || !(c.dnf.stop_timeout > 0.0)) {
+        !(c.dnf.time_limit > 0.0) || !(c.dnf.stop_timeout > 0.0) || !(c.dnf.stop_zone > 0.0)) {
         throw std::invalid_argument("dnf: thresholds must be positive");
     }
     if (!(c.perception_oracle.max_range > 0.0) || c.perception_oracle.min_points == 0 ||

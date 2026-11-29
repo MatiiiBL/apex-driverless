@@ -57,6 +57,12 @@ void to_json(nlohmann::json& j, const MapError& error);
 // on the track).
 [[nodiscard]] double off_track_distance(const Track& track, double s, double lateral);
 
+// True if all four wheel contact points of the car at `state` are between the cone lines:
+// what the FS stop rule asks of a car at rest (D 8.3.3). `s_hint` is the CoG's centerline
+// position, around which the wheels are projected.
+[[nodiscard]] bool wheels_on_track(const Track& track, const VehicleState& state,
+                                   const VehicleParams& vehicle, double s_hint);
+
 // The DNF rules on the true car: stalled, too far off the track, out of time.
 class DnfMonitor {
 public:
