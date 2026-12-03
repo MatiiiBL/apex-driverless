@@ -78,6 +78,28 @@ configs in parallel, one deterministic run per thread, and `apex replay` records
  "oracles": {"perception": false, "state": true}, "stack": {"mission": {"laps": 10}}}
 ```
 
+### 3D replay in the browser
+
+`viewer/` is a static three.js page (no build step; three.js comes from a CDN) that replays one
+run in 3D: the cones, the car on its true pose, the car's cone map growing on lap 1, the path it
+tracks, the raceline, a chase and an orbit camera, and a timeline with lap buttons. The run of
+the mixed layout above is checked in, so from the repository root:
+
+```sh
+python3 -m http.server 8000 --directory viewer   # then open http://localhost:8000/
+```
+
+Another run: record it, export it, and pass it as `?run=` (or drop the JSON on the page).
+`?t=120&cam=orbit` opens at a time and camera; space plays, `c` switches camera.
+
+```sh
+build/release/apps/apex replay --config run.json --out replay.json
+uv run --project tools python tools/export_viewer.py replay.json --out viewer/runs/mine.json
+# http://localhost:8000/?run=runs/mine.json
+```
+
+![The 3D replay: lap 5 on the raceline, chase camera](docs/img/viewer.png)
+
 ## How it works
 
 ```mermaid
@@ -215,6 +237,7 @@ bench/<module>/          Release benchmarks and evaluations that write results/<
 apps/                    the apex command-line tool (track, run, sweep, replay)
 results/                 measured results, one directory per module, and runs/ for the evaluation
 tools/                   plotting and the evaluation pipeline (Python, run with uv)
+viewer/                  the 3D replay page (three.js, static) and one exported run
 docs/                    design.md (the contract), one document per module, evaluation.md
 ```
 

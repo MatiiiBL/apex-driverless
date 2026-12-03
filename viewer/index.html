@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex 3D Replay</title>
+<style>
+  :root { --bg: #e9ecef; --panel: rgba(252, 252, 251, 0.92); --text: #0b0b0b; --muted: #52514e;
+          --accent: #1baf7a; --line: #d4d3cf; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+               font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line);
+           border-radius: 8px; padding: 8px 12px; }
+  #readout { top: 12px; left: 12px; font-variant-numeric: tabular-nums; min-width: 210px; }
+  #readout .big { font-size: 20px; font-weight: 600; }
+  #readout .muted, .muted { color: var(--muted); }
+  #layers { top: 12px; right: 12px; }
+  #layers label { display: block; cursor: pointer; }
+  #controls { left: 12px; right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: center;
+              flex-wrap: wrap; }
+  #controls input[type=range] { flex: 1 1 200px; accent-color: var(--accent); }
+  button, select { font: inherit; padding: 4px 10px; border: 1px solid var(--line);
+                   border-radius: 6px; background: #fff; cursor: pointer; }
+  button.on { background: var(--text); color: #fff; }
+  #laps { display: flex; gap: 4px; flex-wrap: wrap; }
+  #laps button { padding: 2px 7px; }
+  #drop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+          text-align: center; padding: 16px; }
+  #drop.show { display: flex; }
+  @media (max-width: 600px) { #layers { top: auto; bottom: 120px; } }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="readout" class="panel">
+  <div class="muted" id="runname">loading…</div>
+  <div class="big" id="lap">–</div>
+  <div id="time">t = –</div>
+  <div id="speed">–</div>
+  <div class="muted" id="state">–</div>
+  <div class="muted" id="mapsize"></div>
+</div>
+<div id="layers" class="panel">
+  <label><input type="checkbox" data-layer="trueCones" checked> track cones</label>
+  <label><input type="checkbox" data-layer="mapCones" checked> car's cone map</label>
+  <label><input type="checkbox" data-layer="raceline" checked> raceline</label>
+  <label><input type="checkbox" data-layer="reference" checked> tracked path</label>
+  <label><input type="checkbox" data-layer="trail" checked> driven trail</label>
+  <label><input type="checkbox" data-layer="estimate"> estimated pose</label>
+  <label id="lidarlabel"><input type="checkbox" data-layer="lidar" checked> LiDAR points</label>
+</div>
+<div id="controls" class="panel">
+  <button id="play" title="space">▶ Play</button>
+  <select id="rate" title="playback speed">
+    <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
+    <option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option>
+  </select>
+  <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="time">
+  <button id="cam" title="c">Chase camera</button>
+  <div id="laps"></div>
+</div>
+<div id="drop" class="panel"><div>
+  <p>No run loaded. Open the viewer with <code>?run=runs/mixed.json</code>,<br>
+     or drop a JSON from <code>tools/export_viewer.py</code> here.</p>
+  <input type="file" id="file" accept=".json">
+</div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
