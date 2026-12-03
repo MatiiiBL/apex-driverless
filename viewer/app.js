@@ -218,7 +218,7 @@ function build(data) {
 
   // LiDAR scans, if the export has them.
   const lidar = new THREE.Points(new THREE.BufferGeometry(),
-                                 new THREE.PointsMaterial({ color: 0xd81b60, size: 0.08 }));
+                                 new THREE.PointsMaterial({ color: 0xd81b60, size: 0.12 }));
   layers.lidar = lidar;
   run.lidarTimes = (data.lidar || []).map((s) => s.t);
   run.shownLidar = -2;

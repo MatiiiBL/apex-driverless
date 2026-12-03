@@ -49,6 +49,9 @@ uv run --project tools python tools/plot_replay.py replay.json \
     --out docs/img/evaluation-replay.png --gif docs/img/replay.gif --speedup 3 --fps 12
 ```
 
+The same recording opens in the 3D viewer once exported with `tools/export_viewer.py` (see the
+README's *3D replay in the browser*).
+
 ## Method
 
 **Tracks.** Eleven fixed circuits: the track generator's seeds 1 to 8 and its three reference

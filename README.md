@@ -91,6 +91,8 @@ python3 -m http.server 8000 --directory viewer   # then open http://localhost:80
 
 Another run: record it, export it, and pass it as `?run=` (or drop the JSON on the page).
 `?t=120&cam=orbit` opens at a time and camera; space plays, `c` switches camera.
+`apex replay` does not record LiDAR points, so that layer stays hidden; an export with a
+`lidar` list of `{"t": ..., "points": [[x, y, z], ...]}` scans in world meters is drawn with it.
 
 ```sh
 build/release/apps/apex replay --config run.json --out replay.json
