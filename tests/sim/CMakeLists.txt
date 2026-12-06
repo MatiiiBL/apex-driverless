@@ -4,6 +4,7 @@ apex_tests(sim
         camera_test.cpp
         config_json_test.cpp
         lidar_test.cpp
+        powertrain_truth_test.cpp
         race_test.cpp
         track_gen_test.cpp
         vehicle_model_test.cpp

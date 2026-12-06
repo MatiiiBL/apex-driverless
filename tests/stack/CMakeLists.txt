@@ -6,4 +6,5 @@ apex_tests(stack
         lap_counter_test.cpp
         mission_test.cpp
         stack_config_test.cpp
+        strategy_follower_test.cpp
     DEPS apex::stack)

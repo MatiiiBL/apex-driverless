@@ -10,6 +10,7 @@ apex_tests(runner
         run_test.cpp
         shuffled_truth_ids.cpp
         stack_run_test.cpp
+        strategy_run_test.cpp
         summary_test.cpp
         sweep_test.cpp
         world_setup_test.cpp
@@ -75,3 +76,18 @@ endforeach()
 apex_cli_test(replay_help "50 ms" replay --help)
 apex_cli_test(replay_short "short: DNF"
               replay --config ${cli_data}/short_run.json --out ${cli_out}/replay.json --quiet)
+
+# T-B1 (docs/strategy.md, section 7): the default car's replay, result included, is byte for byte
+# the one recorded before the race-strategy work (2 laps of `technical`, seed 1, at b93832d).
+# Floating point differs between libms and optimisation levels, so the recorded hash holds for
+# the Release build on macOS (arm64) only; elsewhere the portable half,
+# StrategyRun.ExplicitOffKeysChangeNothing, still runs.
+if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")
+    add_test(NAME cli.golden_default
+             COMMAND ${CMAKE_COMMAND} -DAPEX=$<TARGET_FILE:apex>
+                     -DCONFIG=${cli_data}/golden_default_technical2.json
+                     -DOUT=${cli_out}/golden_default.json
+                     -DEXPECTED=0317edc2b094e369b819c59778387d2d3390c657bf121d3005d72763dd9e2ad4
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/golden_sha256.cmake)
+    set_tests_properties(cli.golden_default PROPERTIES LABELS runner)
+endif()
