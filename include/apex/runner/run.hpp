@@ -26,6 +26,10 @@ public:
     virtual ~RunObserver() = default;
     virtual void on_start(const Track& track) = 0;
     virtual void on_control(const TickView& tick) = 0;
+    // Each LiDAR scan as the simulator produces it, with the true state it was taken from and
+    // the LiDAR's mount, before any latency. Observers that do not draw scans ignore it.
+    virtual void on_lidar(const LidarScan& /*scan*/, const VehicleState& /*truth*/,
+                          const LidarGeometry& /*geometry*/) {}
 };
 
 // The track a spec names. Throws std::invalid_argument for an unknown layout and

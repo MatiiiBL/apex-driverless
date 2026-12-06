@@ -255,6 +255,42 @@ TEST(RunClosedLoop, DeterministicAndRecorded) {
     EXPECT_GE(j["maps"].size(), 1U);
     ASSERT_GE(j["references"].size(), 1U);
     EXPECT_TRUE(j["references"][0]["closed"].get<bool>());
+
+    // LiDAR: one scan per 0.2 s, in the world frame. Cone returns lie on the cone they hit
+    // (within its base radius plus the range noise), ground returns on the ground.
+    const nlohmann::json& scans = j["lidar"];
+    EXPECT_NEAR(static_cast<double>(scans.size()), second.sim_time / 0.2, 1.5);
+    const std::vector<Cone>& cones = small_oval().cones;
+    std::size_t cone_points = 0;
+    std::size_t ground_points = 0;
+    for (const nlohmann::json& scan : scans) {
+        for (const nlohmann::json& p : scan["points"]) {
+            ASSERT_EQ(p.size(), 4U);
+            const int cone = p[3].get<int>();
+            if (cone < 0) {
+                ++ground_points;
+                EXPECT_NEAR(p[2].get<double>(), 0.0, 0.1) << p;
+                continue;
+            }
+            ++cone_points;
+            ASSERT_LT(static_cast<std::size_t>(cone), cones.size());
+            const Vec2 xy(p[0].get<double>(), p[1].get<double>());
+            EXPECT_LT((xy - cones[static_cast<std::size_t>(cone)].position).norm(), 0.35) << p;
+            EXPECT_GE(p[2].get<double>(), -0.05) << p;
+            EXPECT_LE(p[2].get<double>(), 0.6) << p;
+        }
+    }
+    EXPECT_GT(cone_points, 0U);
+    EXPECT_GT(ground_points, 0U);
+}
+
+TEST(ReplayRecorder, RejectsBadLidarOptions) {
+    ReplayOptions options;
+    options.lidar_ground_stride = 0;
+    EXPECT_THROW(ReplayRecorder{options}, std::invalid_argument);
+    options = {};
+    options.lidar_period = -1.0;
+    EXPECT_THROW(ReplayRecorder{options}, std::invalid_argument);
 }
 
 }  // namespace

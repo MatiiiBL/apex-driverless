@@ -130,6 +130,9 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
 
         for (SensorMessage& message : messages) {
             const bool lidar_scan = std::holds_alternative<LidarScan>(message);
+            if (lidar_scan && observer != nullptr) {
+                observer->on_lidar(std::get<LidarScan>(message), truth, lidar);
+            }
             if (config.oracles.perception &&
                 (lidar_scan || std::holds_alternative<CameraFrame>(message))) {
                 if (lidar_scan) {

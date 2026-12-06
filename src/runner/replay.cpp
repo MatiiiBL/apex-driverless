@@ -35,6 +35,9 @@ ReplayRecorder::ReplayRecorder(const ReplayOptions& options) : options_(options)
         !(options.reference_period > 0.0) || !(options.path_spacing > 0.0)) {
         throw std::invalid_argument("replay: periods and spacing must be positive");
     }
+    if (!(options.lidar_period >= 0.0) || options.lidar_ground_stride < 1) {
+        throw std::invalid_argument("replay: lidar_period must be >= 0 and the stride >= 1");
+    }
 }
 
 void ReplayRecorder::on_start(const Track& track) {
@@ -50,7 +53,13 @@ void ReplayRecorder::on_start(const Track& track) {
                  {"timing_line", {point(track.timing_line_left), point(track.timing_line_right)}}}},
                {"frames", json::array()},
                {"maps", json::array()},
-               {"references", json::array()}};
+               {"references", json::array()},
+               {"lidar", json::array()}};
+    cone_index_.clear();
+    for (std::size_t i = 0; i < track.cones.size(); ++i) {
+        cone_index_[track.cones[i].id] = static_cast<int>(i);
+    }
+    next_lidar_ = 0.0;
     next_frame_ = 0.0;
     have_map_ = false;
     map_frozen_ = false;
@@ -75,6 +84,29 @@ void ReplayRecorder::on_control(const TickView& tick) {
     }
     record_map(tick);
     record_reference(tick);
+}
+
+void ReplayRecorder::on_lidar(const LidarScan& scan, const VehicleState& truth,
+                              const LidarGeometry& geometry) {
+    if (options_.lidar_period <= 0.0 || scan.stamp < next_lidar_ - 1e-9) return;
+    next_lidar_ =
+        (std::floor(scan.stamp / options_.lidar_period + 1e-9) + 1.0) * options_.lidar_period;
+    const auto cm = [](double v) { return std::round(v * 100.0) / 100.0; };
+    json points = json::array();
+    int ground = 0;
+    for (const LidarPoint& p : scan.points) {
+        int cone = -1;
+        if (p.truth_id >= 0) {
+            const auto it = cone_index_.find(p.truth_id);
+            if (it != cone_index_.end()) cone = it->second;
+        }
+        if (cone < 0 && ground++ % options_.lidar_ground_stride != 0) continue;
+        // Sensor axes are parallel to the body's; the car is planar.
+        const Vec2 world = truth.pose.to_parent(geometry.mount.head<2>() + Vec2(p.x, p.y));
+        points.push_back(
+            json::array({cm(world.x()), cm(world.y()), cm(geometry.mount.z() + p.z), cone}));
+    }
+    replay_["lidar"].push_back({{"t", mm(scan.stamp)}, {"points", std::move(points)}});
 }
 
 void ReplayRecorder::record_map(const TickView& tick) {

@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <ostream>
+#include <unordered_map>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -42,6 +43,11 @@ struct ReplayOptions {
     double map_period = 1.0;        // s between map snapshots while the map is being built
     double reference_period = 0.5;  // s between snapshots of a changing reference
     double path_spacing = 1.0;      // m between the reference points kept
+    // LiDAR scans: one every lidar_period s (0 records none). Every return off a cone is kept;
+    // of the ground returns, one in lidar_ground_stride (they are most of a scan and only
+    // show the rings on the asphalt).
+    double lidar_period = 0.2;
+    int lidar_ground_stride = 25;
 };
 
 // Everything an animation of the run needs, as JSON (positions rounded to the millimeter):
@@ -49,7 +55,11 @@ struct ReplayOptions {
 //                   "timing_line": [[x, y], [x, y]]},
 //    "frames":     [{"t", "state", "x", "y", "yaw", "speed", "est": [x, y, yaw]}, ...],
 //    "maps":       [{"t", "cones": [[x, y, "blue"], ...]}, ...],
-//    "references": [{"t", "state", "closed", "points": [[x, y], ...]}, ...]}
+//    "references": [{"t", "state", "closed", "points": [[x, y], ...]}, ...],
+//    "lidar":      [{"t", "points": [[x, y, z, cone], ...]}, ...]}
+// LiDAR points are in the world frame (z up from the ground, rounded to the centimeter), placed
+// with the true pose the scan was taken from; `cone` is the index in track.cones of the cone the
+// ray hit, or -1 for the ground.
 // Maps are recorded while the mission is building them (until it races on the frozen map, of
 // which one last snapshot is kept); references whenever the one being tracked changes, at most
 // once per reference_period unless the mission state changed.
@@ -60,6 +70,8 @@ public:
 
     void on_start(const Track& track) override;
     void on_control(const TickView& tick) override;
+    void on_lidar(const LidarScan& scan, const VehicleState& truth,
+                  const LidarGeometry& geometry) override;
 
     [[nodiscard]] const nlohmann::json& replay() const { return replay_; }
 
@@ -78,6 +90,8 @@ private:
     bool have_reference_ = false;
     std::uint8_t reference_state_ = 0;
     std::vector<double> reference_key_;  // what identifies the last reference recorded
+    double next_lidar_ = 0.0;
+    std::unordered_map<std::int32_t, int> cone_index_;  // truth id -> index in track.cones
 };
 
 }  // namespace apex::runner
