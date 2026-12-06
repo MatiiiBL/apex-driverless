@@ -498,6 +498,13 @@ No new dependencies, no build step: plain DOM, CSS and one small 2D `<canvas>`.
   so scrubbing, play and chase stay consistent.
 - The panel is hidden when the data has no `strategy`.
 
+As built: the gauges are horizontal bars rather than a vertical bar and thermometers (they fit
+one bottom-right panel); the strip chart sits in that panel, not under the timeline, and also
+draws the software's front-tyre estimate dashed. Clicking a table row seeks to that lap. The panel
+collapses with its `–` button. It is shown only when the export has a `strategy` block and the
+`soc` and `t_front` columns. `viewer/runs/strategy-mixed.json` is a 4-lap S1 `plan` run on
+`mixed` (seed 1, 121.86 s, 0 penalties) exported for it: 0.48 MB JSON plus a 1.1 MB LiDAR file.
+
 ## 7. Tests
 
 Unit (GoogleTest, label `strategy`; T-A1 to T-A4 test core code and live in

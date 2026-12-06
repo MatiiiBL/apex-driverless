@@ -109,6 +109,13 @@ uv run --project tools python tools/export_viewer.py replay.json --out viewer/ru
 
 ![The 3D replay: lap 5 on the raceline, chase camera](docs/img/viewer.png)
 
+A run with the race strategy on (`docs/strategy.md`) also shows a *Race strategy* panel: SoC and
+meter energy, accumulator power against the 80 kW limit and the lap's cap, front and rear tyre
+temperature against the window with the grip multiplier, a strip chart of SoC and tyre
+temperatures over the run (click to seek), and the per-lap plan against what happened. It
+follows the timeline and is hidden for runs without strategy data. A 4-lap example:
+`?run=runs/strategy-mixed.json`.
+
 ## Tech stack
 
 - **C++20**, built with CMake (≥ 3.25, presets) and Ninja; GCC 14, Clang 18 and Apple Clang

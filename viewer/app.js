@@ -254,8 +254,181 @@ function build(data) {
   orbit.target.set(cx, 0, -cy);
   camera.position.set(cx, span * 0.8, -cy + span * 0.6);
   $("drop").classList.remove("show");
+  buildStrategy(data);
   seek(run.t0);
 }
+
+// ---------------------------------------------------------------- race strategy panel
+// docs/strategy.md, section 6.3. Shown only when the export has a `strategy` block and the
+// per-frame powertrain columns; every widget reads the frame index the car pose uses.
+const RULE_KW = 80;  // FS Rules 2026 EV 2.2.1: accumulator outlet power limit
+const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? "–" : v.toFixed(d));
+
+// The plan in force for each lap: the first solve, overwritten by later replans from their lap.
+function planByLap(S) {
+  const rows = new Map();
+  for (const r of S.plan ?? []) rows.set(r.lap, { ...r, replanned: false });
+  for (const rp of S.replans ?? [])
+    for (const r of rp.plan ?? []) if (r.lap >= rp.from_lap) rows.set(r.lap, { ...r, replanned: true });
+  return rows;
+}
+
+function buildStrategy(data) {
+  const F = data.frames, S = data.strategy;
+  const on = !!S && Array.isArray(F.soc) && Array.isArray(F.t_front);
+  $("strategy").classList.toggle("show", on);
+  run.strat = null;
+  if (!on) return;
+  const win = S.t_window ?? [40, 90];
+  const nums = (a) => a.filter((v) => v != null);
+  const tMax = Math.max(win[1] + 10, ...nums(F.t_front), ...nums(F.t_rear));
+  const tMin = Math.min(20, ...nums(F.t_front), ...nums(F.t_rear));
+  run.strat = { win, tMin, tMax, floor: S.soc_floor ?? 0, plan: planByLap(S), shownLap: -2 };
+  $("stratmode").textContent = `· ${S.mode}${S.scenario ? ` · ${S.scenario}` : ""}` +
+    (S.budget_wh != null ? ` · budget ${fmt(S.budget_wh, 0)} Wh` : "");
+
+  // Static gauge marks.
+  const pct = (v, lo, hi) => `${(100 * Math.min(1, Math.max(0, (v - lo) / (hi - lo)))).toFixed(1)}%`;
+  run.strat.pct = pct;
+  $("g-soc").querySelector(".tick").style.left = pct(run.strat.floor, 0, 1);
+  run.strat.pMax = RULE_KW * 1.1;
+  $("g-pow").querySelector(".tick:not(.cap)").style.left = pct(RULE_KW, 0, run.strat.pMax);
+  for (const id of ["g-tf", "g-tr"]) {
+    const w = $(id).querySelector(".win");
+    w.style.left = pct(win[0], tMin, tMax);
+    w.style.width = `calc(${pct(win[1], tMin, tMax)} - ${pct(win[0], tMin, tMax)})`;
+  }
+
+  // Plan vs actual table: lap 1 is exploration (no plan), then one row per planned lap.
+  const actual = new Map((S.actual ?? []).map((a) => [a.lap, a]));
+  const laps = [...new Set([...actual.keys(), ...run.strat.plan.keys()])].sort((a, b) => a - b);
+  const head = "<tr><th>lap</th><th title='grip factor'>grip</th><th title='power cap, kW'>cap</th>" +
+    "<th>regen</th><th title='lap time predicted / actual, s'>time p/a</th>" +
+    "<th title='meter energy predicted / actual, Wh'>Wh p/a</th>" +
+    "<th title='hotter tyre at the line, predicted / actual, °C'>T p/a</th></tr>";
+  const rows = laps.map((lap) => {
+    const p = run.strat.plan.get(lap), a = actual.get(lap);
+    const pT = p?.pred_t_tyre_end ? Math.max(...p.pred_t_tyre_end) : null;
+    const aT = a?.t_tyre_end ? Math.max(...a.t_tyre_end) : null;
+    const hot = aT != null && (aT > win[1]);
+    return `<tr data-lap="${lap}"><td>${lap}${p?.replanned ? "*" : ""}</td>` +
+      `<td>${p ? fmt(p.grip_factor, 2) : "expl."}</td><td>${p ? fmt(p.power_cap_kw, 0) : ""}</td>` +
+      `<td>${p ? fmt(p.regen, 2) : ""}</td>` +
+      `<td>${fmt(p?.pred_time, 2)} / ${fmt(a?.time, 2)}</td>` +
+      `<td>${fmt(p?.pred_energy_wh, 1)} / ${fmt(a?.energy_wh, 1)}</td>` +
+      `<td${hot ? " class='bad'" : ""}>${fmt(pT, 1)} / ${fmt(aT, 1)}</td></tr>`;
+  });
+  const sum = (xs, k) => xs.reduce((acc, x) => acc + (x?.[k] ?? 0), 0);
+  const act = [...actual.values()];
+  const foot = `<tr><td colspan="4" style="text-align:left">total` +
+    `${S.replans?.length ? ` · ${S.replans.length} replans (*)` : ""}</td>` +
+    `<td>${fmt(S.pred_total_time, 1)} / ${fmt(sum(act, "time"), 1)}</td>` +
+    `<td>${fmt(S.pred_energy_wh, 0)} / ${fmt(sum(act, "energy_wh"), 0)}</td><td></td></tr>`;
+  $("plantable").innerHTML = head + rows.join("") + foot;
+  for (const tr of $("plantable").querySelectorAll("tr[data-lap]")) {
+    const lap = Number(tr.dataset.lap);
+    tr.style.cursor = "pointer";
+    tr.onclick = () => { if (data.lap_starts[lap - 1] != null) seek(data.lap_starts[lap - 1] - 0.5); };
+  }
+  drawStrip();
+}
+
+// The strip chart over the whole run, drawn once to an offscreen canvas; the cursor on top.
+function drawStrip() {
+  const c = $("strip"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = c.clientWidth || 356, h = c.clientHeight || 96;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const off = document.createElement("canvas");
+  off.width = c.width; off.height = c.height;
+  const g = off.getContext("2d"), F = run.frames, st = run.strat;
+  g.scale(dpr, dpr);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+  const X = (t) => ((t - run.t0) / (run.t1 - run.t0 || 1)) * w;
+  const YT = (T) => h - 4 - ((T - st.tMin) / (st.tMax - st.tMin)) * (h - 20);
+  const YS = (s) => h - 4 - s * (h - 20);
+  // Tyre window band and lap boundaries.
+  g.fillStyle = "rgba(27,175,122,0.12)";
+  g.fillRect(0, YT(st.win[1]), w, YT(st.win[0]) - YT(st.win[1]));
+  g.strokeStyle = "#d4d3cf"; g.lineWidth = 1;
+  for (const t of run.lap_starts) { g.beginPath(); g.moveTo(X(t), 0); g.lineTo(X(t), h); g.stroke(); }
+  const series = (vals, Y, color, dash = []) => {
+    g.strokeStyle = color; g.lineWidth = 1.5; g.setLineDash(dash); g.beginPath();
+    let pen = false;
+    const step = Math.max(1, Math.floor(F.t.length / (2 * w)));
+    for (let i = 0; i < F.t.length; i += step) {
+      if (vals[i] == null) { pen = false; continue; }
+      if (pen) g.lineTo(X(F.t[i]), Y(vals[i])); else g.moveTo(X(F.t[i]), Y(vals[i]));
+      pen = true;
+    }
+    g.stroke(); g.setLineDash([]);
+  };
+  series(F.soc, YS, "#1baf7a");
+  series(F.t_front, YT, "#eb6834");
+  series(F.t_rear, YT, "#c8102e");
+  if (F.est_t_front) series(F.est_t_front, YT, "#eb6834", [3, 3]);
+  g.fillStyle = "rgba(255,255,255,0.8)"; g.fillRect(0, 0, w, 14);
+  g.fillStyle = "#52514e"; g.font = "10px system-ui";
+  g.fillText(`SoC 0–100 %  ·  tyres ${st.tMin.toFixed(0)}–${st.tMax.toFixed(0)} °C (dashed: car's estimate)`, 4, 11);
+  st.stripBg = off; st.stripW = w; st.dpr = dpr;
+}
+
+function updateStrategy(i, t) {
+  const st = run.strat;
+  if (!st || $("strategy").classList.contains("min")) return;
+  const F = run.frames, pct = st.pct;
+  const set = (id, frac, text, color) => {
+    const fill = $(id).querySelector(".fill");
+    fill.style.width = frac;
+    if (color) fill.style.background = color;
+    $(id).querySelector(".v").textContent = text;
+  };
+  const soc = F.soc[i], pkw = F.p_kw?.[i], cap = F.cap_kw?.[i];
+  set("g-soc", pct(soc ?? 0, 0, 1), `${fmt(100 * soc, 1)} % · ${fmt(F.e_wh?.[i], 0)} Wh`,
+      soc != null && soc < st.floor ? "#c8102e" : null);
+  set("g-pow", pct(Math.max(0, pkw ?? 0), 0, st.pMax),
+      `${fmt(pkw, 1)} kW${cap != null ? ` / cap ${fmt(cap, 0)}` : ""}`,
+      pkw < 0 ? "#2a78d6" : null);
+  const capTick = $("g-pow").querySelector(".tick.cap");
+  capTick.style.display = cap != null ? "" : "none";
+  if (cap != null) capTick.style.left = pct(cap, 0, st.pMax);
+  const tyreColor = (T) => (T < st.win[0] ? "#2a78d6" : T > st.win[1] ? "#c8102e" : "#1baf7a");
+  for (const [id, T, grip] of [["g-tf", F.t_front[i], F.grip_front?.[i]],
+                               ["g-tr", F.t_rear[i], F.grip_rear?.[i]]])
+    set(id, pct(T ?? st.tMin, st.tMin, st.tMax), `${fmt(T, 1)} °C · ×${fmt(grip, 3)}`,
+        T != null ? tyreColor(T) : null);
+  const lap = F.lap_plan?.[i];
+  const pv = F.plan_v?.[i];
+  $("stratline").textContent = (!lap ? "no plan (exploration)"
+      : st.plan.has(lap) ? `following lap ${lap} plan` : `lap ${lap}: past the plan`) +
+    (F.regen?.[i] != null ? ` · regen ${fmt(F.regen[i], 2)}` : "") +
+    (pv != null ? ` · planned ${fmt(pv, 1)} m/s, actual ${fmt(F.speed[i], 1)} m/s` : "");
+
+  // Current lap row (officials' lap from the timing line).
+  const k = lastAtOrBefore(run.lap_starts, t) + 1;
+  if (k !== st.shownLap) {
+    st.shownLap = k;
+    for (const tr of $("plantable").querySelectorAll("tr[data-lap]"))
+      tr.classList.toggle("now", Number(tr.dataset.lap) === k);
+  }
+  const c = $("strip"), g = c.getContext("2d");
+  if (!st.stripBg) return;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(st.stripBg, 0, 0);
+  const x = ((t - run.t0) / (run.t1 - run.t0 || 1)) * c.width;
+  g.fillStyle = "#0b0b0b"; g.fillRect(Math.round(x) - st.dpr, 0, 2 * st.dpr, c.height);
+}
+
+$("strip").onclick = (e) => {
+  if (!run?.strat) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  seek(run.t0 + ((e.clientX - r.left) / r.width) * (run.t1 - run.t0));
+};
+$("stratmin").onclick = () => {
+  const min = $("strategy").classList.toggle("min");
+  $("stratmin").textContent = min ? "+" : "–";
+  if (run) update(0);
+};
+window.addEventListener("resize", () => { if (run?.strat) { drawStrip(); update(0); } });
 
 // ---------------------------------------------------------------- per-frame update
 function pose(t) {
@@ -419,6 +592,7 @@ function update(dt) {
   showLidar(t);
   layers.raceline.visible = document.querySelector("[data-layer=raceline]").checked && t >= run.racelineTime;
   layers.trail.geometry.setDrawRange(0, p.i + 1);
+  updateStrategy(p.i, t);
 
   const lap = lapInfo(t);
   $("lap").textContent = lap.text;

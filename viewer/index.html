@@ -29,6 +29,28 @@
   #drop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
           text-align: center; padding: 16px; }
   #drop.show { display: flex; }
+  #strategy { right: 12px; bottom: 64px; width: 430px; max-height: calc(100% - 300px);
+              overflow: auto; display: none; font-variant-numeric: tabular-nums; }
+  #strategy.show { display: block; }
+  #strategy h3 { margin: 0 0 6px; font-size: 13px; display: flex; justify-content: space-between; }
+  #strategy h3 button { padding: 0 6px; font-size: 11px; }
+  #strategy.min .body { display: none; }
+  .gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .gauge .bar { position: relative; height: 10px; background: #eceae6; border-radius: 3px;
+                overflow: hidden; }
+  .gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+  .gauge .tick { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--text); }
+  .gauge .tick.cap { background: #c8102e; }
+  .gauge .win { position: absolute; top: 0; bottom: 0; background: rgba(27, 175, 122, 0.25); }
+  .gauge .val { display: flex; justify-content: space-between; gap: 6px; font-size: 12px;
+                white-space: nowrap; }
+  #plantable { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
+  #plantable th, #plantable td { padding: 1px 4px; white-space: nowrap; text-align: right; border-bottom: 1px solid var(--line); }
+  #plantable th { color: var(--muted); font-weight: 500; }
+  #plantable tr.now td { background: rgba(27, 175, 122, 0.18); font-weight: 600; }
+  #plantable .bad { color: #c8102e; }
+  #strip { width: 100%; height: 96px; margin-top: 8px; cursor: pointer; display: block; }
+  @media (max-width: 900px) { #strategy { width: auto; left: 12px; } }
   @media (max-width: 600px) { #layers { top: auto; bottom: 120px; } }
 </style>
 </head>
@@ -63,6 +85,26 @@
   <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="time">
   <button id="cam" title="c">Chase camera</button>
   <div id="laps"></div>
+</div>
+<div id="strategy" class="panel">
+  <h3><span>Race strategy <span class="muted" id="stratmode"></span></span>
+      <button id="stratmin" title="collapse">–</button></h3>
+  <div class="body">
+    <div class="gauges">
+      <div class="gauge" id="g-soc"><div class="val"><span>SoC</span><span class="v"></span></div>
+        <div class="bar"><div class="fill"></div><div class="tick" title="SoC floor"></div></div></div>
+      <div class="gauge" id="g-pow"><div class="val"><span>Power</span><span class="v"></span></div>
+        <div class="bar"><div class="fill"></div><div class="tick" title="80 kW rule limit"></div>
+          <div class="tick cap" title="this lap's power cap"></div></div></div>
+      <div class="gauge" id="g-tf"><div class="val"><span title="front tyre temperature, grip multiplier">Tyre F</span><span class="v"></span></div>
+        <div class="bar"><div class="win" title="temperature window"></div><div class="fill"></div></div></div>
+      <div class="gauge" id="g-tr"><div class="val"><span title="rear tyre temperature, grip multiplier">Tyre R</span><span class="v"></span></div>
+        <div class="bar"><div class="win" title="temperature window"></div><div class="fill"></div></div></div>
+    </div>
+    <div class="muted" id="stratline"></div>
+    <canvas id="strip" title="SoC (green) and tyre temperatures (orange front, red rear) over the run; click to seek"></canvas>
+    <table id="plantable"></table>
+  </div>
 </div>
 <div id="drop" class="panel"><div>
   <p>No run loaded. Open the viewer with <code>?run=runs/mixed.json</code>,<br>
