@@ -11,6 +11,9 @@ namespace apex::strategy {
 
 namespace {
 constexpr double kSecondsPerHour = 3600.0;
+}  // namespace
+
+namespace detail {
 
 // The magic formula's normalized lateral force sin(C atan(B a - E (B a - atan(B a)))) at slip a.
 double magic_shape(const TireParams& tire, double alpha) {
@@ -34,18 +37,32 @@ double slip_angle(const TireParams& tire, double mu, double fz, double fx, doubl
         const double x = u >= 1.0 ? peak_x : std::tan(std::asin(u) / tire.C);
         return std::min(x, peak_x) / tire.B;
     }
-    // General E: bisection on the rising branch, up to the peak's slip angle.
-    double hi = peak_x / tire.B;
-    for (int i = 0; i < 60 && magic_shape(tire, hi) < 1.0 - 1e-12; ++i) hi *= 1.5;
+    // General E: the shape's argument phi(x) = x - E (x - atan x) is increasing in x = B alpha
+    // for E < 1 (phi' = 1 - E x^2 / (1 + x^2) > 0), so the peak is where phi(x) = peak_x; with
+    // E = 1 phi saturates below pi / 2 and the peak is taken at the search bound. Below the peak
+    // the shape is increasing, so bisection on [0, peak] inverts it.
+    const auto phi = [&](double x) { return x - tire.E * (x - std::atan(x)); };
+    double x_hi = 1.0;
+    for (int i = 0; i < 200 && phi(x_hi) < peak_x && x_hi < 1e12; ++i) x_hi *= 2.0;
+    double x_lo = 0.0;
+    for (int i = 0; i < 200; ++i) {
+        const double mid = 0.5 * (x_lo + x_hi);
+        (phi(mid) < peak_x ? x_lo : x_hi) = mid;
+    }
+    const double alpha_peak = x_hi / tire.B;
+    if (u >= 1.0) return alpha_peak;
     double lo = 0.0;
-    for (int i = 0; i < 60; ++i) {
+    double hi = alpha_peak;
+    for (int i = 0; i < 100; ++i) {
         const double mid = 0.5 * (lo + hi);
         (magic_shape(tire, mid) < u ? lo : hi) = mid;
     }
     return hi;
 }
 
-}  // namespace
+}  // namespace detail
+
+using detail::slip_angle;
 
 VehicleParams lap_vehicle(const VehicleParams& nominal, const PowertrainModels& models,
                           const PowertrainState& start, const LapAction& action) {

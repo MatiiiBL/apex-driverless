@@ -80,4 +80,11 @@ struct LapOutcome {
                                                const PowertrainState& state, double speed,
                                                double force, double lateral_accel, double regen);
 
+namespace detail {
+// The simulator's normalised lateral tyre force at slip angle alpha (rad), and its inverse on the
+// rising branch for the axle described by mu, fz, fx and |fy| (exposed for tests).
+[[nodiscard]] double magic_shape(const TireParams& tire, double alpha);
+[[nodiscard]] double slip_angle(const TireParams& tire, double mu, double fz, double fx, double fy);
+}  // namespace detail
+
 }  // namespace apex::strategy

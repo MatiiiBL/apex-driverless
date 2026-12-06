@@ -213,3 +213,28 @@ TEST(LapModel, RejectsAnOpenPath) {
 
 }  // namespace
 }  // namespace apex::strategy
+
+namespace apex::strategy {
+namespace {
+
+// The slip-angle inversion for a non-zero curvature factor E: the shape at the returned slip
+// angle reproduces the requested force share, and full use returns the shape's peak.
+TEST(LapModel, SlipAngleInvertsTheShapeForNonZeroE) {
+    for (const double e : {0.3, -0.5, 0.0}) {
+        TireParams tire;
+        tire.E = e;
+        const double fz = 1500.0;
+        const double mu = 1.5;
+        for (const double u : {0.1, 0.5, 0.65, 0.9, 0.99}) {
+            const double alpha = detail::slip_angle(tire, mu, fz, 0.0, u * mu * fz);
+            EXPECT_LT(alpha, 1.0) << "E " << e << " u " << u;
+            EXPECT_NEAR(detail::magic_shape(tire, alpha), u, 1e-6) << "E " << e << " u " << u;
+        }
+        const double peak = detail::slip_angle(tire, mu, fz, 0.0, mu * fz);
+        EXPECT_NEAR(detail::magic_shape(tire, peak), 1.0, 1e-9) << "E " << e;
+        EXPECT_LT(detail::magic_shape(tire, 1.1 * peak), 1.0) << "E " << e;
+    }
+}
+
+}  // namespace
+}  // namespace apex::strategy
