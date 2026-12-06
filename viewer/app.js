@@ -306,13 +306,14 @@ function buildStrategy(data) {
     "<th>regen</th><th title='lap time predicted / actual, s'>time p/a</th>" +
     "<th title='meter energy predicted / actual, Wh'>Wh p/a</th>" +
     "<th title='hotter tyre at the line, predicted / actual, °C'>T p/a</th></tr>";
+  const noStrategy = S.mode === "off" || run.strat.plan.size === 0;
   const rows = laps.map((lap) => {
     const p = run.strat.plan.get(lap), a = actual.get(lap);
     const pT = p?.pred_t_tyre_end ? Math.max(...p.pred_t_tyre_end) : null;
     const aT = a?.t_tyre_end ? Math.max(...a.t_tyre_end) : null;
     const hot = aT != null && (aT > win[1]);
     return `<tr data-lap="${lap}"><td>${lap}${p?.replanned ? "*" : ""}</td>` +
-      `<td>${p ? fmt(p.grip_factor, 2) : "expl."}</td><td>${p ? fmt(p.power_cap_kw, 0) : ""}</td>` +
+      `<td>${p ? fmt(p.grip_factor, 2) : noStrategy ? "–" : "expl."}</td><td>${p ? fmt(p.power_cap_kw, 0) : ""}</td>` +
       `<td>${p ? fmt(p.regen, 2) : ""}</td>` +
       `<td>${fmt(p?.pred_time, 2)} / ${fmt(a?.time, 2)}</td>` +
       `<td>${fmt(p?.pred_energy_wh, 1)} / ${fmt(a?.energy_wh, 1)}</td>` +
@@ -328,7 +329,7 @@ function buildStrategy(data) {
   for (const tr of $("plantable").querySelectorAll("tr[data-lap]")) {
     const lap = Number(tr.dataset.lap);
     tr.style.cursor = "pointer";
-    tr.onclick = () => { if (data.lap_starts[lap - 1] != null) seek(data.lap_starts[lap - 1] - 0.5); };
+    tr.onclick = () => { if (data.lap_starts[lap - 1] != null) seek(data.lap_starts[lap - 1]); };
   }
   drawStrip();
 }
@@ -383,7 +384,7 @@ function updateStrategy(i, t) {
     $(id).querySelector(".v").textContent = text;
   };
   const soc = F.soc[i], pkw = F.p_kw?.[i], cap = F.cap_kw?.[i];
-  set("g-soc", pct(soc ?? 0, 0, 1), `${fmt(100 * soc, 1)} % · ${fmt(F.e_wh?.[i], 0)} Wh`,
+  set("g-soc", pct(soc ?? 0, 0, 1), `${fmt(soc == null ? null : 100 * soc, 1)} % · ${fmt(F.e_wh?.[i], 0)} Wh`,
       soc != null && soc < st.floor ? "#c8102e" : null);
   set("g-pow", pct(Math.max(0, pkw ?? 0), 0, st.pMax),
       `${fmt(pkw, 1)} kW${cap != null ? ` / cap ${fmt(cap, 0)}` : ""}`,
@@ -398,7 +399,8 @@ function updateStrategy(i, t) {
         T != null ? tyreColor(T) : null);
   const lap = F.lap_plan?.[i];
   const pv = F.plan_v?.[i];
-  $("stratline").textContent = (!lap ? "no plan (exploration)"
+  $("stratline").textContent = (st.plan.size === 0 ? "no strategy"
+      : !lap ? "no plan (exploration)"
       : st.plan.has(lap) ? `following lap ${lap} plan` : `lap ${lap}: past the plan`) +
     (F.regen?.[i] != null ? ` · regen ${fmt(F.regen[i], 2)}` : "") +
     (pv != null ? ` · planned ${fmt(pv, 1)} m/s, actual ${fmt(F.speed[i], 1)} m/s` : "");

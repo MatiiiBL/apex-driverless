@@ -154,6 +154,19 @@ TEST(StrategyRun, TheCarFollowsThePlan) {
     EXPECT_EQ(block["mode"], "plan");
     EXPECT_EQ(block["actual"].size(), 4u);
     EXPECT_EQ(block["plan"].size(), 3u);
+    // The keys viewer/app.js reads: a rename would leave the panel showing dashes.
+    for (const char* key :
+         {"t_window", "soc_floor", "budget_wh", "pred_total_time", "pred_energy_wh", "replans"})
+        EXPECT_TRUE(block.contains(key)) << key;
+    for (const json& lap : block["plan"])
+        for (const char* key : {"lap", "grip_factor", "power_cap_kw", "regen", "pred_time",
+                                "pred_energy_wh", "pred_t_tyre_end"})
+            EXPECT_TRUE(lap.contains(key)) << key;
+    for (const json& replan : block["replans"])
+        for (const char* key : {"from_lap", "plan"}) EXPECT_TRUE(replan.contains(key)) << key;
+    for (const json& lap : block["actual"])
+        for (const char* key : {"lap", "time", "energy_wh", "t_tyre_end"})
+            EXPECT_TRUE(lap.contains(key)) << key;
 }
 
 TEST(StrategyRun, BatteryDnfWhenTheChargeRunsOut) {
