@@ -1,0 +1,22 @@
+{
+  "name": "S2 mixed replan",
+  "track": {
+    "layout": "mixed"
+  },
+  "seed": 1,
+  "truth_models": {
+    "tyre_thermal": {
+      "enabled": true
+    },
+    "battery": {
+      "enabled": true
+    }
+  },
+  "stack": {
+    "strategy": {
+      "mode": "replan",
+      "scenario": "energy_limited",
+      "energy_budget_wh": 1035.0
+    }
+  }
+}

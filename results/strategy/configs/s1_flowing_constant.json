@@ -1,0 +1,20 @@
+{
+  "name": "S1 flowing constant",
+  "track": {
+    "layout": "flowing"
+  },
+  "seed": 1,
+  "truth_models": {
+    "tyre_thermal": {
+      "enabled": true
+    },
+    "battery": {
+      "enabled": true
+    }
+  },
+  "stack": {
+    "strategy": {
+      "mode": "constant"
+    }
+  }
+}

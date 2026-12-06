@@ -1,16 +1,60 @@
 # Race-strategy runs
 
-Configs for the runs of docs/strategy.md, section 8. Each is one `apex` run config:
+Short closed-loop runs for docs/strategy.md, sections 8 and 10. Every run is one ten-lap
+`apex run` with the opt-in truth models on (`truth_models.tyre_thermal`, `truth_models.battery`,
+provisional `h1` and `wear_energy`: the calibration run R0 has not been made). Binary: release
+build of commit 37a7ff1, run on 2026-12-06, `nice -n 19`, one run at a time (19 runs, about
+4 minutes of one core in all). Configs in [configs/](configs/), full results in [runs/](runs/).
 
-    nice -n 19 build/release/apps/apex replay --config results/strategy/configs/s1_mixed_plan.json --out plan.replay.json
-    python3 tools/strategy/compare.py stock.replay.json constant.replay.json plan.replay.json
+Reproduce one run and a table:
+
+    nice -n 19 build/release/apps/apex run --quiet --config results/strategy/configs/s1_mixed_plan.json --out results/strategy/runs/s1_mixed_plan.json
+    python3 tools/strategy/compare.py results/strategy/runs/s1_mixed_{stock,constant,plan,replan}.json
 
 | Config | Car |
 |---|---|
-| `s1_mixed_stock.json` | truth models on, no strategy (the stock car) |
-| `s1_mixed_constant.json` | `stack.strategy.mode = constant`: the best constant action |
-| `s1_mixed_plan.json` | `plan`: dynamic programming over laps 2-10 |
-| `s1_mixed_replan.json` | `replan`: re-solved at every crossing |
+| `s1_<track>_stock.json` | truth models on, no strategy (today's car: grip factor 0.70, 80 kW, no regen) |
+| `s1_<track>_constant.json` | `stack.strategy.mode = constant`: the best single action for laps 2-10 under the constraints |
+| `s1_<track>_plan.json` | `plan`: dynamic programming over laps 2-10 (S1, trackdrive points) |
+| `s1_<track>_replan.json` | `replan`: the DP re-solved at every crossing from the car's own estimate |
+| `s2_mixed_*.json` | the same in the assumed energy-limited scenario S2, budget 1035 Wh (0.8 x the S1 mixed stock energy); seeds 2 and 3 for constant and plan |
 
-The measured numbers and what they say are in docs/strategy.md, section 9 (B). They predate the
-calibration run R0 (provisional `h1` and `wear_energy`).
+Points: trackdrive D 9.3.3/9.3.4 against `Tmin` = the fastest run of each table (no real
+field exists); efficiency points (S2 only) are **hypothetical** (D 9.4 has no Driverless Cup
+event), `EFmin` likewise the best of the table. Seed 1 unless named.
+
+## S1, rules trackdrive (one run per cell, seed 1)
+
+| Track | Car | Total s | Penalties | Meter Wh | SoC end | Max tyre C | Trackdrive pts |
+|---|---|---|---|---|---|---|---|
+| mixed | stock | 260.98 | 0 | 1293.7 | 0.816 | 47.9 | 200.0 |
+| mixed | constant (0.55 x9) | 290.62 | 0 | 1042.0 | 0.855 | 39.8 | 169.4 |
+| mixed | plan (0.55 x2, 0.60 x3, 0.65 x4) | 277.59 | 0 | 1145.5 | 0.839 | 43.3 | 182.0 |
+| mixed | replan | 277.59 | 0 | 1145.5 | 0.839 | 43.3 | 182.0 |
+| technical | stock | 235.79 | 0 | 856.2 | 0.880 | 43.3 | 200.0 |
+| technical | constant (0.55 x9) | 261.48 | 0 | 695.8 | 0.904 | 36.9 | 170.5 |
+| technical | plan (0.55 x3, 0.60 x4, 0.65 x2) | 253.14 | 0 | 743.7 | 0.897 | 38.9 | 179.4 |
+| technical | replan | 253.14 | 0 | 743.7 | 0.897 | 38.9 | 179.4 |
+| flowing | stock | 257.47 | 0 | 1532.1 | 0.781 | 50.0 | 200.0 |
+| flowing | constant (0.55 x9) | 286.94 | 0 | 1282.3 | 0.819 | 42.0 | 169.2 |
+| flowing | plan (0.55 x2, 0.60 x2, 0.65 x5) | 272.79 | 0 | 1397.7 | 0.801 | 45.9 | 183.2 |
+| flowing | replan | 272.79 | 0 | 1397.7 | 0.801 | 45.9 | 183.2 |
+
+All S1 strategy runs chose 80 kW and no regen on every lap; only the grip factor varies.
+
+## S2, energy-limited (assumed), mixed, budget 1035 Wh
+
+| Car | Seed | Total s | Meter Wh | SoC end | Max tyre C | Trackdrive pts | Eff. pts (hyp.) |
+|---|---|---|---|---|---|---|---|
+| stock (no strategy, reference) | 1 | 260.98 | 1293.7 | 0.816 | 47.9 | 200.0 | 2.8 |
+| constant (0.55 x9, 40 kW, full regen) | 1 | 294.07 | 564.5 | 0.927 | 39.2 | 166.2 | 74.8 |
+| plan (0.55 x3, 0.60 x5, 0.65, 40 kW, full regen) | 1 | 285.87 | 596.7 | 0.922 | 41.1 | 173.9 | 75.0 |
+| replan | 1 | 285.87 | 596.7 | 0.922 | 41.1 | 173.9 | 75.0 |
+| constant | 2 | 293.58 | 566.9 | 0.926 | 39.4 | - | - |
+| constant | 3 | 293.90 | 565.5 | 0.927 | 39.3 | - | - |
+| plan | 2 | 285.41 | 599.1 | 0.922 | 41.2 | - | - |
+| plan | 3 | 285.71 | 597.7 | 0.922 | 41.1 | - | - |
+
+(Points for seeds 2 and 3 are omitted: they depend on which runs set `Tmin`; the time and energy
+columns are what the seeds show.) The stock car's 1293.7 Wh breaks the 1035 Wh budget; it is
+listed only as the reference the budget was derived from.

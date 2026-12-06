@@ -1,0 +1,22 @@
+{
+  "name": "S2 mixed constant seed 2",
+  "track": {
+    "layout": "mixed"
+  },
+  "seed": 2,
+  "truth_models": {
+    "tyre_thermal": {
+      "enabled": true
+    },
+    "battery": {
+      "enabled": true
+    }
+  },
+  "stack": {
+    "strategy": {
+      "mode": "constant",
+      "scenario": "energy_limited",
+      "energy_budget_wh": 1035.0
+    }
+  }
+}

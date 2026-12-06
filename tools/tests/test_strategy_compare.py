@@ -22,5 +22,29 @@ class Scoring(unittest.TestCase):
         self.assertEqual(compare.efficiency_points(250.0, 100.0), 0.0)
 
 
+RUNS = Path(__file__).resolve().parents[2] / "results" / "strategy" / "runs"
+
+
+class StoredResults(unittest.TestCase):
+    # The numbers quoted in README.md and docs/strategy.md, section 10, come from these files.
+    def test_s1_mixed_table(self):
+        runs = {m: compare.load(RUNS / f"s1_mixed_{m}.json") for m in ("stock", "constant", "plan")}
+        self.assertAlmostEqual(runs["constant"]["time"], 290.62, places=2)
+        self.assertAlmostEqual(runs["plan"]["time"], 277.59, places=2)
+        self.assertAlmostEqual(runs["plan"]["energy_wh"], 1145.5, places=1)
+        t_min = runs["stock"]["time"]
+        self.assertAlmostEqual(compare.trackdrive_points(runs["plan"]["time"], t_min, 10), 182.0,
+                               places=1)
+
+    def test_plan_beats_constant_everywhere(self):
+        for name in ("s1_mixed", "s1_technical", "s1_flowing", "s2_mixed", "s2_mixed_{}_seed2",
+                     "s2_mixed_{}_seed3"):
+            pattern = name if "{}" in name else name + "_{}"
+            constant = compare.load(RUNS / (pattern.format("constant") + ".json"))
+            plan = compare.load(RUNS / (pattern.format("plan") + ".json"))
+            self.assertTrue(constant["completed"] and plan["completed"], name)
+            self.assertLess(plan["time"], constant["time"], name)
+
+
 if __name__ == "__main__":
     unittest.main()
