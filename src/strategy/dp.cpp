@@ -56,8 +56,9 @@ public:
 
     // Bilinear interpolation between the nodes, the resource axis ending at its last node (no
     // value beyond it) and temperature clamped to the grid. Next to an infeasible (infinite)
-    // node the nearer node's value is taken, so that rounding is not biased one way: the
-    // forward extraction checks every constraint exactly. A single resource node means the
+    // node the resource axis takes the higher-resource node (never optimistic about finishing)
+    // and the temperature axis the nearer node; the forward extraction checks every constraint
+    // exactly. A single resource node means the
     // resource cannot bind, and the value ignores it.
     [[nodiscard]] double operator()(double e, double t) const {
         std::size_t ie = 0;
@@ -70,7 +71,7 @@ public:
             we = std::min(x, last) - static_cast<double>(ie);
         }
         if (e_nodes_ == 1) return row(0, t);
-        return blend(row(ie, t), row(ie + 1, t), we);
+        return blend_resource(row(ie, t), row(ie + 1, t), we);
     }
 
     [[nodiscard]] double e_node(std::size_t ie) const {
@@ -86,6 +87,14 @@ private:
         if (w >= 1.0 - 1e-9) return hi;
         if (std::isfinite(lo) && std::isfinite(hi)) return (1.0 - w) * lo + w * hi;
         return w < 0.5 ? lo : hi;
+    }
+
+    // On the resource axis, next to an infeasible node the higher-resource node is taken (true
+    // round-up): a state between a feasible and an infeasible node may not be able to finish.
+    static double blend_resource(double lo, double hi, double w) {
+        if (w <= 1e-9) return lo;
+        if (std::isfinite(lo) && std::isfinite(hi)) return (1.0 - w) * lo + w * hi;
+        return hi;
     }
 
     [[nodiscard]] double row(std::size_t ie, double t) const {

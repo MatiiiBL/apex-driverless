@@ -118,14 +118,17 @@ struct Plan {
 // and the mean tyre temperature. The resource is whichever constraint the planned laps could
 // exhaust sooner, meter energy against the budget or SoC against the floor, tracked exactly;
 // the other is converted into it with the largest ratio of the two over the predictions
-// (conservative). The value function lives on the grid's nodes (resource rounded up to the next
-// node, never optimistic; temperature interpolated linearly). Lap predictions on the grid come
+// (conservative). The value function lives on the grid's nodes, interpolated linearly on both
+// axes; next to an infeasible node the resource axis takes the higher-resource node (never
+// optimistic about finishing) and temperature the nearer node. Lap predictions on the grid come
 // from the lap function with both axles at the node's temperature (keeping the start's
-// front-rear offset) and the start's wear and SoC: wear moves grip by well under 1 % over ten
-// laps and SoC changes losses by about as much. The plan is then extracted forward from the true
-// start: at each lap every action is predicted exactly from the state reached, and the feasible
-// one minimising stage cost plus the value of its outcome is taken (with none feasible, the one
-// using the least energy).
+// front-rear offset) and the start's wear and SoC: for about ten laps from a SoC well above the
+// floor with the default wear_energy, wear moves grip by well under 1 % and SoC changes losses by
+// about as much. A replan near the SoC floor (the outlet power limit falls with SoC), a long
+// stint or a much smaller wear_energy breaks this; the plan is then less good but not unsafe. The
+// plan is then extracted forward from the true start: at each lap every action is predicted exactly
+// from the state reached, and the feasible one minimising stage cost plus the value of its outcome
+// is taken (with none feasible, the one using the least energy).
 [[nodiscard]] Plan solve_dp(const LapFunction& lap, const StrategyConfig& config,
                             const PlanStart& start, double lambda);
 

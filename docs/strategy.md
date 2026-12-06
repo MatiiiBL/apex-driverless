@@ -288,13 +288,20 @@ test it lost 0.6 % against the constant baseline, which is why the axis follows 
 constraint.)
 
 Grids: `R` in 50 nodes over `[0, R_cap]`, `T` in 30 nodes over `[T_amb, 110 C]`; `V_{k+1}` is
-interpolated bilinearly at `x'`, next to an infeasible node taking the nearer node's value.
-(Rounding `R` up to the next node, the first implementation, is conservative per lap but the
+interpolated bilinearly at `x'`; next to an infeasible node the `R` axis takes the higher-`R`
+node (a state between a feasible and an infeasible node may not finish, so it is never treated as
+feasible) and the `T` axis the nearer node. (Rounding `R` up between feasible nodes too, the first implementation, is conservative per
+lap but the rounding compounds over nine laps; a test caught it.) to the next node, the first implementation, is conservative per lap but the
 rounding compounds over nine laps; a test caught it.) The lap simulator is called once per
 `(T node, action)`, both axles at the node's temperature keeping the start's front-rear offset,
 because lap time and energy do not depend on `R` (SoC changes `V_oc` and so `I^2 R`, under 1 %
-over a lap) and wear is frozen at the start's value (under 1 % of grip over ten laps). The table
-is shared by every `lambda`.
+over a lap) and wear is frozen at the start's value (under 1 % of grip over ten laps). Both hold
+for a plan of about ten laps from a SoC well above the floor on tyres with the default
+`wear_energy`. They do not hold for a replan from a battery near its floor (the outlet power limit
+falls with SoC through the current limit, so later laps' SoC use is under-predicted), for a long
+stint, or for a much smaller `wear_energy`. There the table's plan is less good, not unsafe:
+the forward extraction predicts each lap exactly from the state reached. The table is shared by
+every `lambda`.
 
 **Extraction.** The policy is not read off the grid: from the true start, every action of the
 lap is predicted exactly from the state reached, and the feasible one with the least
@@ -667,9 +674,9 @@ What these say, honestly:
 | File | Change |
 |---|---|
 | `viewer/index.html` | strategy panel markup and CSS (gauges, table, strip-chart canvas), hidden by default. |
-| `viewer/app.js` | `buildStrategy(data)`, `showStrategy(t)` called from `update`/`seek`, strip chart drawing and click-to-seek. |
-| `viewer/runs/strategy-mixed.json` (+ LiDAR sidecar only if small) | one exported S2 plan run, for the README screenshot. |
-| `docs/img/viewer-strategy.png` | screenshot. |
+| `viewer/app.js` | `buildStrategy(data)`, `updateStrategy(i, t)` called from `update`, strip chart drawing and click-to-seek. |
+| `viewer/runs/strategy-mixed.json` + `strategy-mixed.lidar.bin` (1.1 MB) | one exported S1 plan run (section 8). |
+| `docs/img/viewer-strategy.png` | not done yet: no screenshot of the strategy panel. |
 
 Docs: this page (status updated, calibrated values and measured numbers filled in),
 `docs/design.md` (module list), `docs/sim.md` (truth models), `docs/stack.md` (strategy hook),
