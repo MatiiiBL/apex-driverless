@@ -109,6 +109,15 @@ uv run --project tools python tools/export_viewer.py replay.json --out viewer/ru
 
 ![The 3D replay: lap 5 on the raceline, chase camera](docs/img/viewer.png)
 
+## Tech stack
+
+- **C++20**, built with CMake (≥ 3.25, presets) and Ninja; GCC 14, Clang 18 and Apple Clang
+- **Eigen** for linear algebra, **nlohmann_json** for configs and results, **GoogleTest** for the
+  510 tests, **OSQP** only as a reference in tests and benchmarks (all fetched by CMake, pinned by checksum)
+- **Python** via [uv](https://docs.astral.sh/uv/) for plotting, the evaluation pipeline and clang-format
+- **three.js** (from a CDN) for the static 3D replay viewer
+- CI on GitHub Actions with ASan, UBSan and TSan
+
 ## How it works
 
 ```mermaid
