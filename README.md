@@ -4,6 +4,8 @@
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+**A from-scratch C++20 Formula Student Driverless stack (perception, EKF-SLAM, raceline planning, MPC) and its simulator: it maps an unseen cone track on lap 1, then races within 0.18 % of a perfect-information oracle.**
+
 An autonomous racing stack for a Formula Student Driverless car, written from scratch in C++20,
 with the simulator it races in. The car is staged on a track it has never seen, marked only by
 blue and yellow cones. On lap 1 it detects the cones with a LiDAR and a camera, builds a map
