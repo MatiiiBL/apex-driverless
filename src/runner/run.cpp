@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <format>
+#include <limits>
 #include <string>
 #include <variant>
 #include <vector>
@@ -130,8 +131,9 @@ public:
 private:
     bool started_ = false;
     PowertrainState start_;
-    double max_t_ = 0.0;
-    double max_t_run_ = 0.0;
+    // Start below any temperature, so sub-zero ambients report their true maximum.
+    double max_t_ = -std::numeric_limits<double>::infinity();
+    double max_t_run_ = -std::numeric_limits<double>::infinity();
     double min_grip_ = 1.0;
     double max_p_ = 0.0;
     std::vector<LapPowertrain> laps_;
@@ -241,7 +243,9 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
         const sim::RaceMonitor& race = world.race();
         if (truth_models) {
             powertrain_laps.update(race, world.powertrain());
-            if (config.truth_models.battery.enabled && !(world.powertrain().soc > 0.0)) {
+            // Only before the finish: a run that completed its laps is not a DNF while stopping.
+            if (config.truth_models.battery.enabled && !laps_done &&
+                !(world.powertrain().soc > 0.0)) {
                 result.dnf_reason = "battery";
                 break;
             }
