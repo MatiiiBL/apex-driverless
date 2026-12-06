@@ -9,4 +9,6 @@ apex_module(stack
         mission.cpp
         stack.cpp
         stack_config.cpp
-    PUBLIC_DEPS apex::core apex::perception apex::estimation apex::planning apex::control)
+        strategy_follower.cpp
+    PUBLIC_DEPS apex::core apex::perception apex::estimation apex::planning apex::control
+                apex::strategy)

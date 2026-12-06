@@ -54,6 +54,9 @@ public:
     [[nodiscard]] const Trajectory* reference() const override;
     [[nodiscard]] AssociationCounts association_counts() const override;
     [[nodiscard]] nlohmann::json compute_summary() const override;
+    [[nodiscard]] const PowertrainState* strategy_state() const override;
+    [[nodiscard]] int strategy_lap() const override;
+    [[nodiscard]] nlohmann::json strategy_telemetry() const override;
 
     // ---- Telemetry ----
     [[nodiscard]] int laps_completed() const;

@@ -8,6 +8,7 @@
 #include <nlohmann/json_fwd.hpp>
 
 #include "apex/core/messages.hpp"
+#include "apex/core/powertrain.hpp"
 #include "apex/core/trajectory.hpp"
 #include "apex/core/types.hpp"
 #include "apex/core/vehicle.hpp"
@@ -108,6 +109,12 @@ public:
     [[nodiscard]] virtual AssociationCounts association_counts() const = 0;
     // Wall-clock compute time per module: {"<module>": LatencyStats::summary(), ...}.
     [[nodiscard]] virtual nlohmann::json compute_summary() const = 0;
+    // The race strategy's software state (its own tyre and battery estimate) and the lap the
+    // strategy is on, or nullptr / 0 for a driver without a strategy (docs/strategy.md, 5.2).
+    [[nodiscard]] virtual const PowertrainState* strategy_state() const { return nullptr; }
+    [[nodiscard]] virtual int strategy_lap() const { return 0; }
+    // The plan and the strategy's own per-lap estimates (StrategyFollower::telemetry), or null.
+    [[nodiscard]] virtual nlohmann::json strategy_telemetry() const;
 };
 
 }  // namespace apex::stack

@@ -147,4 +147,47 @@ LapOutcome simulate_lap(const Trajectory& path, const VehicleParams& nominal,
     return out;
 }
 
+PowertrainInputs estimate_inputs(const VehicleParams& nominal, const PowertrainModels& models,
+                                 const PowertrainState& state, double speed, double force,
+                                 double lateral_accel, double regen) {
+    const VehicleParams& car = nominal;
+    const double v = std::abs(speed);
+    const double length = car.wheelbase();
+    const double yaw_share[2] = {car.lr / length, car.lf / length};
+    const double static_load[2] = {car.mass * kGravity * car.lr / length,
+                                   car.mass * kGravity * car.lf / length};
+    const double aero_share[2] = {car.aero_balance_front, 1.0 - car.aero_balance_front};
+    const TireParams* tires[2] = {&car.front_tire, &car.rear_tire};
+    const double downforce = car.downforce(v);
+
+    double regen_n = 0.0;
+    double fx[2];
+    if (force >= 0.0) {
+        fx[0] = car.drive_split_front * force;
+    } else {
+        const double brake = -force;
+        regen_n = regen_force(models.battery, std::clamp(regen, 0.0, 1.0), brake, v);
+        fx[0] = -(car.drive_split_front * regen_n + car.brake_split_front * (brake - regen_n));
+    }
+    fx[1] = force - fx[0];
+
+    const double lateral = car.mass * lateral_accel;
+    const double transfer = car.cg_height * force / length;
+    PowertrainInputs in{.speed = v, .p_out = outlet_power(models.battery, force, regen_n, v)};
+    if (!models.tyre.enabled) return in;
+    for (std::size_t a = 0; a < 2; ++a) {
+        const double fz =
+            static_load[a] + aero_share[a] * downforce + (a == 0 ? -transfer : transfer);
+        const double fy = yaw_share[a] * lateral;
+        const double mu = tires[a]->mu * state.grip[a];
+        const AxleLoad load{.fx = fx[a],
+                            .fy = fy,
+                            .fz = fz,
+                            .alpha = slip_angle(*tires[a], mu, fz, fx[a], fy),
+                            .mu = mu};
+        in.p_slip[a] = sliding_power(load, v, models.tyre.slip_peak);
+    }
+    return in;
+}
+
 }  // namespace apex::strategy

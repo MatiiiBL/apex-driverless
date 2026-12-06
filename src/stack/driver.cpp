@@ -1,5 +1,7 @@
 #include "apex/stack/driver.hpp"
 
+#include <nlohmann/json.hpp>
+
 namespace apex::stack {
 
 std::string_view to_string(MissionState state) {
@@ -28,6 +30,10 @@ double AssociationCounts::precision() const {
 
 double AssociationCounts::recall() const {
     return matchable == 0 ? 0.0 : static_cast<double>(correct) / static_cast<double>(matchable);
+}
+
+nlohmann::json Driver::strategy_telemetry() const {
+    return nullptr;
 }
 
 }  // namespace apex::stack

@@ -70,4 +70,14 @@ struct LapOutcome {
                                       const PowertrainModels& models, const PowertrainState& start,
                                       const LapAction& action, double max_speed = 30.0);
 
+// The models' inputs at one instant of driving, as the car's software estimates them from its
+// own state (docs/strategy.md, section 5.2): speed (m/s), the total longitudinal tyre force it
+// commands after its drive limit (N, positive driving), lateral acceleration (m/s^2, v r) and
+// the regen fraction. Axle forces, normal loads, slip angles and outlet power as in
+// simulate_lap, with the tyres' friction at `state`'s grip. Never reads the simulator's truth.
+[[nodiscard]] PowertrainInputs estimate_inputs(const VehicleParams& nominal,
+                                               const PowertrainModels& models,
+                                               const PowertrainState& state, double speed,
+                                               double force, double lateral_accel, double regen);
+
 }  // namespace apex::strategy

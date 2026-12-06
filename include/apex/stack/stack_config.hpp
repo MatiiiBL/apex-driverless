@@ -9,6 +9,7 @@
 #include "apex/stack/known_pose_mapper.hpp"
 #include "apex/stack/lap_counter.hpp"
 #include "apex/stack/mission.hpp"
+#include "apex/strategy/strategy.hpp"
 
 namespace apex::stack {
 
@@ -33,6 +34,9 @@ struct StackConfig {
     double emergency_brake = 9.0;  // m/s^2 commanded once the mission has failed
     // Spacing of the lap-1 poses recorded for the track model.
     double driven_path_spacing = 0.5;  // m
+    // The race strategy (docs/strategy.md, section 5.2). Mode `off` (the default) builds nothing
+    // and changes nothing; the JSON key is written only when the strategy or its models are on.
+    strategy::StrategyConfig strategy;
 };
 
 void to_json(nlohmann::json& j, const StackConfig& config);

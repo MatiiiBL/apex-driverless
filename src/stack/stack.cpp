@@ -15,6 +15,7 @@
 #include "apex/core/log.hpp"
 #include "apex/core/timing.hpp"
 #include "apex/stack/braking.hpp"
+#include "apex/stack/strategy_follower.hpp"
 
 namespace apex::stack {
 
@@ -85,7 +86,11 @@ struct Stack::Impl {
           controller(control::make_controller(c.controller, nominal_params)),
           known_pose_mapper(c.known_pose_mapper),
           mission(c.mission),
-          lap_counter(start_pose, c.lap_counter) {}
+          lap_counter(start_pose, c.lap_counter) {
+        if (c.strategy.mode != strategy::StrategyMode::off) {
+            follower.emplace(c.strategy, nominal_params);
+        }
+    }
 
     [[nodiscard]] StateEstimate current_state() const {
         if (!oracles.state) return estimator.estimate();
@@ -194,6 +199,11 @@ struct Stack::Impl {
             recording = true;
             driven_path.clear();
             record(pose);
+            first_crossing = now;
+            return;
+        }
+        if (follower && follower->started() && raceline) {
+            follower->on_lap(raceline->path, lap_counter.laps_completed() + 1, now);
             return;
         }
         // A mission whose last lap was this one stops instead; it needs no raceline.
@@ -234,6 +244,10 @@ struct Stack::Impl {
             estimator.set_mapping(false);
         }
         mission.map_finalized(now);
+        if (follower) {
+            const int next = lap_counter.laps_completed() + 1;
+            follower->start(raceline->path, next, config.mission.laps, now, now - first_crossing);
+        }
     }
 
     void on_enter(MissionState state, const StateEstimate& estimate) {
@@ -281,6 +295,7 @@ struct Stack::Impl {
                 break;
             }
         }
+        if (follower) follower->apply(command);
         last_command = command;
         return command;
     }
@@ -306,6 +321,8 @@ struct Stack::Impl {
     std::vector<Pose2> driven_path;
     bool recording = false;
     ControlCommand last_command;
+    Time first_crossing = 0.0;
+    std::optional<StrategyFollower> follower;
 
     AssociationCounts associations;
     LatencyStats scan_time;     // a LiDAR scan through perception, estimation and planning
@@ -361,6 +378,8 @@ ControlCommand Stack::control(Time now) {
     const MissionState before = s.mission.state();
     const bool driving = before != MissionState::Staged && !is_terminal(before);
     if (usable && driving) {
+        // The command in effect since the last call drove the car until now.
+        if (s.follower) s.follower->integrate(state, s.last_command, now);
         if (s.lap_counter.update(state.pose.position())) s.on_crossing(now, state.pose);
         if (s.recording) s.record(state.pose);
     }
@@ -440,7 +459,21 @@ nlohmann::json Stack::compute_summary() const {
     j["controller"]["solver_failures"] = s.controller->stats().solver_failures;
     j["stack_scan"] = s.scan_time.summary();
     j["stack_control"] = s.control_time.summary();
+    if (s.follower) j["strategy"] = {{"solve_s", s.follower->solve_seconds()}};
     return j;
+}
+
+const PowertrainState* Stack::strategy_state() const {
+    return impl_->follower ? &impl_->follower->state() : nullptr;
+}
+
+int Stack::strategy_lap() const {
+    return impl_->follower ? impl_->follower->lap() : 0;
+}
+
+nlohmann::json Stack::strategy_telemetry() const {
+    if (!impl_->follower) return nullptr;
+    return impl_->follower->telemetry();
 }
 
 int Stack::laps_completed() const {

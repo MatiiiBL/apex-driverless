@@ -21,14 +21,19 @@ void to_json(nlohmann::json& j, const StackConfig& c) {
     j["hold_brake"] = c.hold_brake;
     j["emergency_brake"] = c.emergency_brake;
     j["driven_path_spacing"] = c.driven_path_spacing;
+    if (c.strategy.mode != strategy::StrategyMode::off || c.strategy.models.tyre.enabled ||
+        c.strategy.models.battery.enabled) {
+        j["strategy"] = c.strategy;
+    }
 }
 
 void from_json(const nlohmann::json& j, StackConfig& c) {
-    reject_unknown_keys(j,
-                        {"perception", "estimation", "exploration", "track_model", "raceline",
-                         "controller", "mission", "lap_counter", "known_pose_mapper",
-                         "stop_profile", "hold_brake", "emergency_brake", "driven_path_spacing"},
-                        "stack");
+    reject_unknown_keys(
+        j,
+        {"perception", "estimation", "exploration", "track_model", "raceline", "controller",
+         "mission", "lap_counter", "known_pose_mapper", "stop_profile", "hold_brake",
+         "emergency_brake", "driven_path_spacing", "strategy"},
+        "stack");
     read_optional(j, "perception", c.perception);
     read_optional(j, "estimation", c.estimation);
     read_optional(j, "exploration", c.exploration);
@@ -42,6 +47,7 @@ void from_json(const nlohmann::json& j, StackConfig& c) {
     read_optional(j, "hold_brake", c.hold_brake);
     read_optional(j, "emergency_brake", c.emergency_brake);
     read_optional(j, "driven_path_spacing", c.driven_path_spacing);
+    read_optional(j, "strategy", c.strategy);
 }
 
 }  // namespace apex::stack
