@@ -3,6 +3,7 @@ apex_module(core
         geometry.cpp
         json.cpp
         log.cpp
+        powertrain.cpp
         rng.cpp
         spline.cpp
         timing.cpp
