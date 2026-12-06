@@ -91,8 +91,13 @@ python3 -m http.server 8000 --directory viewer   # then open http://localhost:80
 
 Another run: record it, export it, and pass it as `?run=` (or drop the JSON on the page).
 `?t=120&cam=orbit` opens at a time and camera; space plays, `c` switches camera.
-`apex replay` does not record LiDAR points, so that layer stays hidden; an export with a
-`lidar` list of `{"t": ..., "points": [[x, y, z], ...]}` scans in world meters is drawn with it.
+The *LiDAR points* layer (off by default; `?lidar=distance` or `?lidar=class` turns it on)
+draws the scan the car took at each moment, colored by distance or by the color of the cone each
+ray hit. `apex replay` records one scan every 0.2 s (all cone returns, 1 in 25 ground returns);
+the export keeps at most 300 points a scan in a 6-byte-a-point binary file beside the JSON
+(`mixed.lidar.bin`, 2.4 MB, 1.5 MB gzipped) that the page fetches only when the layer is turned
+on, so opening the replay still loads only the 0.43 MB JSON. `--lidar-period`, `--lidar-points`
+and `--no-lidar` trade detail for size. A dropped JSON has no LiDAR file, so the layer hides.
 
 ```sh
 build/release/apps/apex replay --config run.json --out replay.json

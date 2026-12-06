@@ -216,14 +216,17 @@ function build(data) {
                                new THREE.LineBasicMaterial({ color: 0x2a78d6, transparent: true, opacity: 0.7 }));
   layers.trail = trail;
 
-  // LiDAR scans, if the export has them.
+  // LiDAR scans: an index in the JSON, the points in a sidecar fetched when the layer is on.
   const lidar = new THREE.Points(new THREE.BufferGeometry(),
-                                 new THREE.PointsMaterial({ color: 0xd81b60, size: 0.12 }));
+                                 new THREE.PointsMaterial({ size: 0.12, vertexColors: true }));
   layers.lidar = lidar;
-  run.lidarTimes = (data.lidar || []).map((s) => s.t);
-  run.shownLidar = -2;
-  $("lidarlabel").style.display = run.lidarTimes.length ? "" : "none";
-  if (!run.lidarTimes.length) $("lidarlabel").title = "this run's log has no LiDAR points";
+  run.lidarState = data.lidar?.file && run.baseUrl ? "unloaded" : "none";
+  $("lidarlabel").style.display = run.lidarState === "none" ? "none" : "";
+  $("lidarcolor").style.display = $("lidarlabel").style.display;
+  if (run.lidarState !== "none") {
+    const kB = data.lidar.count.reduce((a, b) => a + b, 0) * 6 / 1e3;
+    $("lidarlabel").title = `${data.lidar.t.length} scans, ${kB.toFixed(0)} kB, loaded when turned on`;
+  }
 
   for (const [name, obj] of Object.entries(layers)) {
     scene.add(obj);
@@ -302,16 +305,96 @@ function showReference(t) {
     : lineGeometry(flatPoints(run.references[k].points), 0.05);
 }
 
+// Point colors: by distance from the LiDAR (near red to far blue), or by what the ray hit.
+const LIDAR_NEAR = new THREE.Color(0xd81b60), LIDAR_FAR = new THREE.Color(0x3949ab);
+const LIDAR_GROUND = new THREE.Color(0x6b6b66), LIDAR_MAX_RANGE = 30, WHITE = new THREE.Color(0xffffff);
+
+// Decodes the sidecar (tools/export_viewer.py, LIDAR_FORMAT): 6 bytes a point,
+// int16 x, int16 y (cm from the origin), uint8 z (cm), uint8 class (255 = ground).
+export function decodeLidar(buffer, index) {
+  const view = new DataView(buffer), n = buffer.byteLength / 6;
+  const total = index.count.reduce((a, b) => a + b, 0);
+  if (n !== total) throw new Error(`LiDAR file has ${n} points, the index ${total}`);
+  const [ox, oy] = index.origin;
+  const xyz = new Float32Array(3 * n), cls = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    xyz[3 * i] = ox + view.getInt16(6 * i, true) / 100;
+    xyz[3 * i + 1] = oy + view.getInt16(6 * i + 2, true) / 100;
+    xyz[3 * i + 2] = view.getUint8(6 * i + 4) / 100;
+    cls[i] = view.getUint8(6 * i + 5);
+  }
+  return { xyz, cls };
+}
+
+async function loadLidar() {
+  const index = run.lidar, r = run;
+  r.lidarState = "loading";
+  $("lidarlabel").title = "loading LiDAR scans…";
+  try {
+    const res = await fetch(new URL(index.file, r.baseUrl));
+    if (!res.ok) throw new Error(res.status);
+    const { xyz, cls } = decodeLidar(await res.arrayBuffer(), index);
+    if (run !== r) return;  // another run was loaded meanwhile
+    const n = cls.length, pos = new Float32Array(3 * n);
+    const byDist = new Float32Array(3 * n), byClass = new Float32Array(3 * n);
+    const c = new THREE.Color();
+    r.lidarStart = [];
+    let i = 0;
+    index.t.forEach((t, k) => {
+      r.lidarStart.push(i);
+      // The LiDAR at the scan: the true pose plus the default rig's mount, 1.2 m ahead.
+      const p = pose(t), sx = p.x + 1.2 * Math.cos(p.yaw), sy = p.y + 1.2 * Math.sin(p.yaw);
+      for (const end = i + index.count[k]; i < end; i++) {
+        const x = xyz[3 * i], y = xyz[3 * i + 1], z = xyz[3 * i + 2];
+        pos.set([x, z, -y], 3 * i);
+        c.lerpColors(LIDAR_NEAR, LIDAR_FAR, Math.min(1, Math.hypot(x - sx, y - sy) / LIDAR_MAX_RANGE));
+        c.toArray(byDist, 3 * i);
+        (cls[i] === 255 ? LIDAR_GROUND
+          // Lighter than the cone meshes, so the returns show on them.
+          : c.setHex(CONE_COLORS[run.colors[cls[i]]] ?? CONE_COLORS.unknown).lerp(WHITE, 0.45))
+          .toArray(byClass, 3 * i);
+      }
+    });
+    r.lidarStart.push(i);
+    r.lidarColors = { distance: byDist, class: byClass };
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(byDist, 3));
+    g.setDrawRange(0, 0);
+    layers.lidar.geometry.dispose();
+    layers.lidar.geometry = g;
+    r.lidarState = "loaded";
+    r.shownLidar = -2;
+    setLidarColor($("lidarcolor").value);
+    $("lidarlabel").title = `${index.t.length} scans, ${n} points (${(6 * n / 1e3).toFixed(0)} kB)`;
+    update(0);
+  } catch (err) {
+    r.lidarState = "failed";
+    $("lidarlabel").title = `could not load ${index.file} (${err.message})`;
+    $("lidarlabel").style.opacity = 0.5;
+  }
+}
+
+function setLidarColor(mode) {
+  if (run?.lidarState !== "loaded") return;
+  const attr = layers.lidar.geometry.getAttribute("color");
+  attr.array.set(run.lidarColors[mode] ?? run.lidarColors.distance);
+  attr.needsUpdate = true;
+}
+
+// The scan taken at or just before t; none if the last one is older than half a second
+// (before the first scan, or a gap in the log).
 function showLidar(t) {
-  if (!run.lidarTimes.length) return;
-  const k = lastAtOrBefore(run.lidarTimes, t);
+  if (!layers.lidar.visible || run.lidarState === "none") return;
+  if (run.lidarState === "unloaded") { loadLidar(); return; }
+  if (run.lidarState !== "loaded") return;
+  let k = lastAtOrBefore(run.lidar.t, t);
+  if (k >= 0 && t - run.lidar.t[k] > 0.5) k = -1;
   if (k === run.shownLidar) return;
   run.shownLidar = k;
-  const pts = k < 0 ? [] : run.lidar[k].points;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pts.flatMap(([x, y, z]) => [x, z, -y]), 3));
-  layers.lidar.geometry.dispose();
-  layers.lidar.geometry = g;
+  const g = layers.lidar.geometry;
+  if (k < 0) g.setDrawRange(0, 0);
+  else g.setDrawRange(run.lidarStart[k], run.lidarStart[k + 1] - run.lidarStart[k]);
 }
 
 function lapInfo(t) {
@@ -382,6 +465,7 @@ function setChase(on) {
 }
 $("play").onclick = () => { if (run && state.t >= run.t1) seek(run.t0); setPlaying(!state.playing); };
 $("cam").onclick = () => setChase(!state.chase);
+$("lidarcolor").onchange = (e) => setLidarColor(e.target.value);
 $("scrub").oninput = (e) => seek(run.t0 + e.target.value / 20);
 for (const box of document.querySelectorAll("[data-layer]")) {
   box.onchange = () => {
@@ -415,17 +499,26 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // ---------------------------------------------------------------- loading
-function load(data) {
+// baseUrl: where the run's JSON came from, to find its LiDAR file (none for a dropped file).
+function load(data, baseUrl = null) {
   if (data.format !== "apex-viewer/1") throw new Error("not an apex-viewer/1 export");
+  data.baseUrl = baseUrl;
   build(data);
   setChase(params.get("cam") !== "orbit");
   if (params.has("t")) seek(Number(params.get("t")));
+  if (params.has("lidar")) {
+    $("lidarcolor").value = params.get("lidar") === "class" ? "class" : "distance";
+    const box = document.querySelector("[data-layer=lidar]");
+    box.checked = true;
+    box.onchange();
+  }
   if (params.has("play")) setPlaying(true);
 }
 const params = new URLSearchParams(location.search);
 const file = params.get("run") ?? "runs/mixed.json";
-fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(load)
+const fileUrl = new URL(file, location.href);
+fetch(fileUrl).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => load(data, fileUrl))
   .catch((err) => {
     $("runname").textContent = `could not load ${file} (${err.message})`;
     $("drop").classList.add("show");

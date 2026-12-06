@@ -7,12 +7,17 @@ The replay already holds everything the viewer draws: the true cones, the true p
 the map every second while lap 1 builds it, and the reference the car tracks (the exploration
 path on lap 1, the closed raceline after). This script only reshapes it: frames become columns,
 cone colors become small integers, and the start time of every lap is found where the true path
-crosses the timing line. The replay does not record LiDAR points, so the export has none; the
-viewer draws a `lidar` list of {"t", "points": [[x, y, z], ...]} scans if one is ever added.
+crosses the timing line.
+
+LiDAR scans (the replay's `lidar`) are too big for a web page as recorded (about 2,700 points
+every 0.2 s), so they are thinned and written beside the JSON as a small binary file that the
+viewer fetches only when its LiDAR layer is turned on (see LIDAR_FORMAT below).
 """
 
 import argparse
 import json
+import math
+import struct
 from pathlib import Path
 
 COLORS = ["blue", "yellow", "orange", "big_orange", "unknown"]
@@ -28,6 +33,73 @@ def cones(entries):
     for x, y, color in entries:
         flat += [x, y, color_index(color)]
     return flat
+
+
+# The sidecar is a flat list of points, scan after scan, 6 bytes each, little-endian:
+#   int16 x, int16 y   centimeters from the JSON's lidar.origin (world frame)
+#   uint8 z            centimeters above the ground (clamped to 0..255)
+#   uint8 class        index into `colors` of the cone the ray hit, 255 for the ground
+# The JSON's lidar entry says where each scan starts: {"file", "origin", "t": [...], "count": [...]}.
+LIDAR_FORMAT = "apex-lidar/1"
+POINT = struct.Struct("<hhBB")
+GROUND = 255
+
+
+def thin(items, keep):
+    """At most `keep` of `items`, evenly spread."""
+    if len(items) <= keep:
+        return items
+    step = len(items) / keep
+    return [items[int(i * step)] for i in range(keep)]
+
+
+def lidar_scans(replay, period, max_points, ground_share):
+    """The replay's scans, one per `period` s, each with at most max_points points.
+
+    Cone returns are what a reader looks at, so a scan keeps up to (1 - ground_share) of its
+    points from cones and fills the rest with ground returns.
+    """
+    track_cones = replay["track"]["cones"]
+    out, next_t = [], -math.inf
+    for scan in replay.get("lidar", []):
+        if scan["t"] < next_t - 1e-6:
+            continue
+        next_t = scan["t"] + period
+        cone_pts = [p for p in scan["points"] if p[3] >= 0]
+        ground_pts = [p for p in scan["points"] if p[3] < 0]
+        n_ground = min(len(ground_pts), max(round(max_points * ground_share),
+                                            max_points - len(cone_pts)))
+        kept = thin(cone_pts, max_points - n_ground) + thin(ground_pts, n_ground)
+        out.append({"t": scan["t"], "points": [
+            (x, y, z, GROUND if c < 0 else color_index(track_cones[c][2])) for x, y, z, c in kept]})
+    return out
+
+
+def pack_lidar(scans, origin):
+    """The sidecar's bytes and its index for the JSON. Raises ValueError for a point too far
+    from `origin` for int16 centimeters (327 m)."""
+    ox, oy = origin
+    buf = bytearray()
+    for scan in scans:
+        for x, y, z, c in scan["points"]:
+            dx, dy = round((x - ox) * 100), round((y - oy) * 100)
+            if not (-32768 <= dx <= 32767 and -32768 <= dy <= 32767):
+                raise ValueError(f"LiDAR point ({x}, {y}) is more than 327 m from {origin}")
+            buf += POINT.pack(dx, dy, min(255, max(0, round(z * 100))), c)
+    index = {"format": LIDAR_FORMAT, "origin": [ox, oy],
+             "t": [s["t"] for s in scans], "count": [len(s["points"]) for s in scans]}
+    return bytes(buf), index
+
+
+def unpack_lidar(data, index):
+    """The inverse of pack_lidar, for tests: [{"t", "points": [(x, y, z, class), ...]}]."""
+    ox, oy = index["origin"]
+    pts = [(ox + dx / 100, oy + dy / 100, z / 100, c) for dx, dy, z, c in POINT.iter_unpack(data)]
+    scans, start = [], 0
+    for t, n in zip(index["t"], index["count"]):
+        scans.append({"t": t, "points": pts[start:start + n]})
+        start += n
+    return scans
 
 
 def cross(o, a, b):
@@ -99,21 +171,46 @@ def export(replay):
         "laps": result.get("laps", []),
         "result": {k: result[k] for k in ("finished", "dnf_reason", "total_time", "cones_hit")
                    if k in result},
-        "lidar": replay.get("lidar", []),
     }
     return out
+
+
+def track_origin(replay):
+    """The middle of the track's cones, rounded to the meter: where LiDAR offsets start from."""
+    xs = [c[0] for c in replay["track"]["cones"]]
+    ys = [c[1] for c in replay["track"]["cones"]]
+    return [round((min(xs) + max(xs)) / 2), round((min(ys) + max(ys)) / 2)]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("replay", type=Path, help="a replay.json from `apex replay`")
     parser.add_argument("--out", type=Path, required=True, help="the viewer JSON to write")
+    parser.add_argument("--lidar-period", type=float, default=0.2,
+                        help="s between the LiDAR scans kept (default 0.2, every recorded one)")
+    parser.add_argument("--lidar-points", type=int, default=300,
+                        help="most points kept per scan (default 300)")
+    parser.add_argument("--lidar-ground", type=float, default=0.25,
+                        help="share of a scan's points kept for the ground (default 0.25)")
+    parser.add_argument("--no-lidar", action="store_true", help="leave the LiDAR scans out")
     args = parser.parse_args()
-    data = export(json.loads(args.replay.read_text()))
+    replay = json.loads(args.replay.read_text())
+    data = export(replay)
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    sidecar = args.out.with_suffix(".lidar.bin")
+    scans = [] if args.no_lidar else lidar_scans(replay, args.lidar_period, args.lidar_points,
+                                                 args.lidar_ground)
+    if scans:
+        blob, index = pack_lidar(scans, track_origin(replay))
+        data["lidar"] = {"file": sidecar.name, **index}
+        sidecar.write_bytes(blob)
     args.out.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print(f"{args.out}: {len(data['frames']['t'])} frames, {len(data['maps'])} maps, "
-          f"{len(data['references'])} references, {len(data['lap_starts'])} timing-line crossings")
+          f"{len(data['references'])} references, {len(data['lap_starts'])} timing-line crossings, "
+          f"{args.out.stat().st_size / 1e3:.0f} kB")
+    if scans:
+        print(f"{sidecar}: {len(scans)} LiDAR scans, {sum(index['count'])} points, "
+              f"{len(blob) / 1e3:.0f} kB (loaded only when the LiDAR layer is on)")
 
 
 if __name__ == "__main__":

@@ -49,7 +49,10 @@
   <label><input type="checkbox" data-layer="reference" checked> tracked path</label>
   <label><input type="checkbox" data-layer="trail" checked> driven trail</label>
   <label><input type="checkbox" data-layer="estimate"> estimated pose</label>
-  <label id="lidarlabel"><input type="checkbox" data-layer="lidar" checked> LiDAR points</label>
+  <label id="lidarlabel"><input type="checkbox" data-layer="lidar"> LiDAR points</label>
+  <select id="lidarcolor" title="LiDAR point colors">
+    <option value="distance">by distance</option><option value="class">by cone color</option>
+  </select>
 </div>
 <div id="controls" class="panel">
   <button id="play" title="space">▶ Play</button>
