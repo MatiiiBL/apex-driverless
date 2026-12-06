@@ -332,6 +332,20 @@ noise or sensor geometry, a friction scale that is not positive, or cone ids tha
 indices. Two Worlds with the same track, config and commands produce bit-identical messages
 (tested over 4 s of driving with every sensor).
 
+**Tyre and battery truth (opt-in).** `WorldConfig::powertrain` holds the tyre thermal/wear model
+and the battery of `apex/core/powertrain.hpp` (docs/strategy.md, sections 2 and 5.1), both
+disabled by default. When enabled, each tick after the vehicle step integrates them (explicit
+Euler): each axle's sliding power from the vehicle model's `TireForces` (lateral force times slip
+angle plus longitudinal force times an assumed slip ratio, faded out below 3 m/s with the
+dynamic model), its temperature, wear and grip, which feeds back as a per-axle scale on `mu`
+(`VehicleModel::set_grip_scale`); and the accumulator: outlet power from the traction-limited
+drive force over `eta_drive`, or minus `eta_regen` times the motors' braking force, SoC and the
+D 7.9.5 energy meter. With the battery the motors' limit becomes
+`eta_drive min(power_cap, 80 kW, current limit) / v` and the command's `regen_fraction` of the
+braking force goes through `drive_split_front` instead of `brake_split_front`. Without it the
+command's `power_cap` (default +inf) caps `max_power` at the wheels. `World::powertrain()` exposes
+the state. Defaults are bit-identical (tests/runner `cli.golden_default`).
+
 ## Performance
 
 Release build, Apple M4, one core; `./build/release/bench/sim/apex_sim_bench`

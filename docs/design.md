@@ -55,7 +55,7 @@ DNF (did not finish).
 | planning | `apex::planning` | core | Exploration planner, track model, raceline, speed profiles |
 | control | `apex::control` | core | Pure pursuit, Stanley, MPC and its QP solver |
 | strategy | `apex::strategy` | core, planning | Race strategy: lap model, dynamic programming over laps, FS scoring ([strategy.md](strategy.md)) |
-| stack | `apex::stack` | core + the four above | The car's software assembled, mission logic |
+| stack | `apex::stack` | core + the five above | The car's software assembled, mission logic, following the strategy |
 | runner | `apex::runner` | core, sim, stack | Closed-loop runs, scoring, sweeps, results |
 | apps | `apex` (executable) | runner | Command-line tool |
 

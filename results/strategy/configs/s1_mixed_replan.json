@@ -1,0 +1,20 @@
+{
+  "name": "S1 mixed replan",
+  "track": {
+    "layout": "mixed"
+  },
+  "seed": 1,
+  "truth_models": {
+    "tyre_thermal": {
+      "enabled": true
+    },
+    "battery": {
+      "enabled": true
+    }
+  },
+  "stack": {
+    "strategy": {
+      "mode": "replan"
+    }
+  }
+}

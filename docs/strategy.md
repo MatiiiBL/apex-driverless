@@ -1,10 +1,12 @@
 # Race strategy (`apex::strategy`)
 
-Status: **part (A) implemented** (models, lap model, optimiser, scoring, with their tests:
-`apex/core/powertrain.hpp`, `apex/strategy/`); parts (B) and (C) are design. Every number below
-is either a value taken from the code (`include/apex/core/vehicle.hpp`), a value quoted from
-the rules, an **assumption** that is marked as one, or a **lap-model prediction** that is
-marked as one. No closed-loop run has been made yet: the results section is a protocol.
+Status: **parts (A) and (B) implemented** (models, lap model, optimiser, scoring; the sim truth,
+the stack following the plan, runner metrics, replay and viewer export, with their tests);
+part (C), the viewer UI, is design. Every number below is either a value taken from the code
+(`include/apex/core/vehicle.hpp`), a value quoted from the rules, an **assumption** that is
+marked as one, a **lap-model prediction** that is marked as one, or a **measured** closed-loop
+number from the runs of section 9 (B). The calibration run R0 has not been made: the measured
+runs use the provisional `h1` and `wear_energy`.
 
 A trackdrive run is ten laps (FS Rules 2026, D 8.3.1). The stack drives the same raceline at the
 same speed profile on every racing lap (docs/stack.md). This layer adds what a race engineer
@@ -602,6 +604,56 @@ Done. As built:
 | `tools/strategy/compare.py` | results table. |
 | `tests/sim`, `tests/stack`, `tests/runner` (+ `tests/runner/data/golden_default_*.json`) | T-B1..T-B6. |
 | `results/strategy/configs/*.json`, `results/strategy/README.md` | the runs of section 8 and their numbers. |
+
+**(B) as built.** Each row of the table above exists, with these differences:
+
+- Per-lap energy is recorded by the runner (`PowertrainLaps` in `src/runner/run.cpp`, from the
+  officials' crossings), not in `sim::LapRecord`, so the race officials are untouched.
+- `RunResult` carries no `points`: they need `Tmin` of a set of runs, so
+  `tools/strategy/compare.py` computes them over the runs it is given.
+- The truth's motor power uses the traction-limited drive force (the tyres' `fx` sum), and
+  regen the motors' share of the commanded braking force.
+- The software integrates its models every control step with `strategy::estimate_inputs`
+  (the lap model's force split and slip inversion applied to its speed, `v r` and its own
+  command), as designed; the noisy-sensor option of 5.2 is not built.
+- T-B1 is two tests: `StrategyRun.ExplicitOffKeysChangeNothing` (everywhere) and
+  `cli.golden_default`, a SHA-256 of the default 2-lap `technical` replay recorded with the
+  b93832d binary, registered only for the Release build on macOS arm64 outside CI (libm and
+  compiler differences make a cross-platform hash meaningless). Verified by hand as well: the
+  10-lap `mixed` README replay is byte-identical, and so is its viewer export
+  (`viewer/runs/mixed.json` and LiDAR sidecar).
+- T-B3's bound on the reference-speed step at the line and T-B4 (lap-model accuracy tolerances)
+  are not written as tests yet; the first measurement is below.
+
+**First measured runs (S1, `mixed`, seed 1, 10 laps, truth models on with the defaults above;
+`results/strategy/configs/s1_mixed_*.json`, release build, one run each, niced).**
+
+| Car | Total s | Penalties | Meter Wh (10 laps) | SoC end | Max tyre C | Trackdrive pts (Tmin = best of the four) |
+|---|---|---|---|---|---|---|
+| stock (no strategy) | 260.98 | 0 | 1293.7 | 0.816 | 47.9 | 200.0 |
+| constant (best constant action) | 290.62 | 0 | 1042.0 | 0.855 | 39.8 | 169.4 |
+| plan (DP) | 277.59 | 0 | 1145.5 | 0.839 | 43.3 | 182.0 |
+| replan | 277.59 | 0 | 1145.5 | 0.839 | 43.3 | 182.0 |
+
+What these say, honestly:
+
+- Under the same constraints the DP plan beats the best constant action by 13.0 s (4.5 %)
+  over the run: it starts at grip factor 0.55 on cold tyres and steps up to 0.60 and 0.65 as
+  they warm.
+- The stock car is fastest. It does not respect the planner's grip-use limit of 0.75: with the
+  tyres at 26 C after lap 1 the true grip multiplier is 0.757, so its 0.70 asks for 0.92 of
+  the grip; it hit no cones in this run. The limit is the design's (section 3) and is what
+  costs the time; whether 0.75 is the right limit on cold tyres needs the cone study under
+  these models, not one run.
+- The true tyres stay cold: 26 C after lap 1 and 48 C after ten stock laps, against the 65 C
+  optimum. The lap model's 30 C start (section 4.4) was optimistic, and the provisional `h1`
+  (heat-up) is what R0 must calibrate.
+- The software's estimate follows the truth closely: on the plan run its per-lap time is the
+  officials' to 0.02 s, its energy 2.2-2.4 % high (lap 2: 116.6 Wh estimated, 114.1 Wh true),
+  its end temperatures within 1.3 K (the estimate running warmer as the laps go on). So `replan` re-solves from nearly the predicted state and
+  picks the same actions: identical to `plan` here.
+- The lap model predicted 27.79 s for lap 2; the car drove 28.35 s (2 % slower), the
+  controller's tracking loss on top of the profile.
 
 ### (C) Viewer
 

@@ -186,6 +186,19 @@ and `ref_ahead` shows where lap 1 brakes for the end of what the planner has see
 every second while it is being built and once frozen, and the reference whenever it changes
 (at most every 0.5 s while exploring), with positions rounded to the millimeter.
 
+**Race strategy (opt-in, docs/strategy.md).** The config key `truth_models`
+(`{"tyre_thermal": {...}, "battery": {...}}`, disabled by default and written only when enabled)
+turns on the simulator's tyre and battery truth and is copied into `stack.strategy.models`
+unless that sets its own. With it the result gains `powertrain` (meter energy over the timed
+laps, SoC, maximum tyre temperature, wear, and per lap: time, energy, peak outlet power, maximum
+and end temperatures, minimum grip, SoC), a run whose SoC reaches 0 is a DNF (`battery`), and each
+replay frame a `pt` object (true SoC, meter, power, tyre temperatures, grip, wear; the strategy's
+lap, its own estimate, the command's cap and regen; `plan_v`, the reference's speed at the car's
+projection). With a strategy the result gains `strategy` (the plan, the software's per-lap
+estimates, replans) and `apex replay` adds a top-level `strategy` with `actual`, the true per-lap
+state. All these keys are absent otherwise. `tools/strategy/compare.py` tabulates runs with their
+FS points against common references.
+
 ## The `apex` tool
 
 ```

@@ -132,3 +132,17 @@ and the wall-clock compute time of each module (perception per scan, estimation 
 prediction and per cone update, exploration per plan, the raceline optimization, the
 controller per command, and the stack's own work per scan and per control step). `Stack` adds
 the lap count, the timing line, the track model, the raceline and the driven path.
+
+## Race strategy
+
+With `stack.strategy.mode` other than `off` (the default, which builds nothing) the stack owns a
+`StrategyFollower` (docs/strategy.md, section 5.2). Every control step it integrates the
+software's copy of the tyre and battery models from the estimate (speed, `v r`) and the force it
+commanded after its own drive limit (`strategy::estimate_inputs`); it never reads the simulator.
+When lap 1 closes and the raceline exists, it solves the plan for laps 2 to `mission.laps`
+(`constant`: the best constant action; `plan`/`replan`: dynamic programming). At every crossing
+it re-runs `apply_speed_profile` on the raceline for the lap's grip factor and power cap (the
+controllers read speeds from the path) and every command carries the lap's `power_cap` and
+`regen_fraction`; `replan` re-solves first, from the software's state, at the first plan's
+lambda. `strategy_state()`, `strategy_lap()` and `strategy_telemetry()` (plan, per-lap
+estimates, replans) are the views for the replay.
