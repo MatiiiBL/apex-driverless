@@ -131,6 +131,41 @@ def lap_starts(frames, timing_line):
     return starts
 
 
+# The race strategy's per-frame state (docs/strategy.md, section 6.2): replay key path -> viewer
+# column. A column is written only if some frame has its value; frames without it get null.
+PT_COLUMNS = {
+    "soc": ("soc",), "e_wh": ("e_wh",), "p_kw": ("p_kw",),
+    "t_front": ("t_tyre", 0), "t_rear": ("t_tyre", 1),
+    "grip_front": ("grip", 0), "grip_rear": ("grip", 1),
+    "lap_plan": ("lap",), "cap_kw": ("cap_kw",), "regen": ("regen",), "plan_v": ("plan_v",),
+    "est_soc": ("est", "soc"), "est_t_front": ("est", "t_tyre", 0),
+    "est_t_rear": ("est", "t_tyre", 1),
+}
+
+
+def pt_value(pt, path):
+    for key in path:
+        if pt is None:
+            return None
+        if isinstance(key, int):
+            pt = pt[key] if isinstance(pt, list) and len(pt) > key else None
+        else:
+            pt = pt.get(key) if isinstance(pt, dict) else None
+    return pt
+
+
+def strategy_columns(frames):
+    """{column: [value per frame]} for the strategy columns present; {} for an older replay."""
+    if not any("pt" in f for f in frames):
+        return {}
+    columns = {}
+    for column, path in PT_COLUMNS.items():
+        values = [pt_value(f.get("pt"), path) for f in frames]
+        if any(v is not None for v in values):
+            columns[column] = values
+    return columns
+
+
 def export(replay):
     frames = replay["frames"]
     states = []
@@ -160,6 +195,7 @@ def export(replay):
             "speed": [f["speed"] for f in frames],
             "state": state_index,
             "est": [c for f in frames for c in f["est"]],
+            **strategy_columns(frames),
         },
         "maps": [{"t": m["t"], "cones": cones(m["cones"])} for m in replay["maps"]],
         "references": [
@@ -172,6 +208,8 @@ def export(replay):
         "result": {k: result[k] for k in ("finished", "dnf_reason", "total_time", "cones_hit")
                    if k in result},
     }
+    if "strategy" in replay:
+        out["strategy"] = replay["strategy"]
     return out
 
 

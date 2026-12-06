@@ -93,5 +93,40 @@ class Export(unittest.TestCase):
                 self.assertLess(near, 0.4 ** 2, (s["t"], x, y, c))
 
 
+def tiny_replay(with_pt):
+    frame = {"t": 0.0, "state": "racing", "x": 0.0, "y": 0.0, "yaw": 0.0, "speed": 1.0,
+             "est": [0.0, 0.0, 0.0]}
+    frames = [dict(frame, t=0.05 * k) for k in range(3)]
+    if with_pt:
+        frames[1]["pt"] = {"soc": 0.9, "e_wh": 12.0, "p_kw": 40.0, "t_tyre": [50.0, 52.0],
+                           "grip": [0.98, 0.99], "wear": [0.0, 0.0], "lap": 2,
+                           "est": {"soc": 0.91, "e_wh": 11.0, "t_tyre": [49.0, 51.0]},
+                           "plan_v": 12.5}
+    replay = {"track": {"name": "t", "cones": [[0.0, 1.0, "blue"]], "centerline": [[0, 0]],
+                        "timing_line": [[0, 1], [0, -1]]},
+              "frames": frames, "maps": [], "references": []}
+    if with_pt:
+        replay["strategy"] = {"mode": "plan", "plan": [{"lap": 2}], "actual": []}
+    return replay
+
+
+class StrategyExport(unittest.TestCase):
+    def test_a_replay_without_strategy_exports_as_before(self):
+        out = ev.export(tiny_replay(False))
+        self.assertNotIn("strategy", out)
+        self.assertEqual(set(out["frames"]), {"t", "x", "y", "yaw", "speed", "state", "est"})
+
+    def test_strategy_columns_and_block_pass_through(self):
+        out = ev.export(tiny_replay(True))
+        f = out["frames"]
+        self.assertEqual(f["soc"], [None, 0.9, None])
+        self.assertEqual(f["t_rear"], [None, 52.0, None])
+        self.assertEqual(f["est_t_front"], [None, 49.0, None])
+        self.assertEqual(f["lap_plan"], [None, 2, None])
+        self.assertNotIn("cap_kw", f)  # absent from every frame: no column
+        self.assertEqual(out["strategy"]["mode"], "plan")
+        self.assertEqual(out["format"], "apex-viewer/1")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -79,10 +79,12 @@ apex_cli_test(replay_short "short: DNF"
 
 # T-B1 (docs/strategy.md, section 7): the default car's replay, result included, is byte for byte
 # the one recorded before the race-strategy work (2 laps of `technical`, seed 1, at b93832d).
-# Floating point differs between libms and optimisation levels, so the recorded hash holds for
-# the Release build on macOS (arm64) only; elsewhere the portable half,
-# StrategyRun.ExplicitOffKeysChangeNothing, still runs.
-if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")
+# Floating point differs between libms, compilers and optimisation levels, so the recorded hash
+# holds for the Release build on the Mac it was recorded on (macOS arm64, Apple clang); it is not
+# registered elsewhere, nor in CI (whose runner image may carry another compiler). The portable
+# half, StrategyRun.ExplicitOffKeysChangeNothing, runs everywhere.
+if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64"
+   AND NOT DEFINED ENV{CI})
     add_test(NAME cli.golden_default
              COMMAND ${CMAKE_COMMAND} -DAPEX=$<TARGET_FILE:apex>
                      -DCONFIG=${cli_data}/golden_default_technical2.json
