@@ -121,13 +121,14 @@ void to_json(json& j, const RunConfig& c) {
          {"stack", c.stack},
          {"dnf", c.dnf},
          {"log_period", c.log_period}};
+    if (c.truth_models.enabled()) j["truth_models"] = c.truth_models;
 }
 
 void from_json(const json& j, RunConfig& c) {
     reject_unknown_keys(j,
                         {"name", "track", "vehicle", "nominal", "noise", "sensor_noise_scale",
                          "friction_scale", "latency", "control_period", "seed", "oracles",
-                         "perception_oracle", "stack", "dnf", "log_period"},
+                         "perception_oracle", "stack", "dnf", "log_period", "truth_models"},
                         "run");
     read_optional(j, "name", c.name);
     read_optional(j, "track", c.track);
@@ -146,6 +147,11 @@ void from_json(const json& j, RunConfig& c) {
         read_optional(*it, "state", c.oracles.state);
     }
     read_optional(j, "perception_oracle", c.perception_oracle);
+    if (const auto it = j.find("truth_models"); it != j.end()) {
+        it->get_to(c.truth_models);
+        c.stack.strategy.models.tyre = c.truth_models.tyre;
+        c.stack.strategy.models.battery = c.truth_models.battery;
+    }
     read_optional(j, "stack", c.stack);
     read_optional(j, "dnf", c.dnf);
     read_optional(j, "log_period", c.log_period);
@@ -187,6 +193,7 @@ void validate(const RunConfig& c) {
             "perception_oracle: max_range and min_points must be positive and the ground "
             "threshold non-negative");
     }
+    sim::validate_powertrain_truth(c.truth_models);
     if (!(c.log_period > 0.0)) throw std::invalid_argument("log_period must be positive");
     if (c.track.source == TrackSpec::Source::Oval &&
         (!(c.track.oval_straight > 0.0) || !(c.track.oval_radius > 0.0))) {

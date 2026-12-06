@@ -151,6 +151,9 @@ int run_replay(std::span<const std::string_view> args) {
     json replay = recorder.replay();
     replay["config"] = config;
     replay["result"] = runner::deterministic_json(result);
+    if (json strategy = runner::strategy_replay(result); !strategy.is_null()) {
+        replay["strategy"] = std::move(strategy);
+    }
     write_file(out, replay.dump() + "\n");
     std::cout << (config.name.empty() ? "run" : config.name) << ": " << outcome(result) << "\n";
     return 0;

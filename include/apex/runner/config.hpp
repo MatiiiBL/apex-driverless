@@ -8,6 +8,7 @@
 #include "apex/core/vehicle.hpp"
 #include "apex/perception/cone_model.hpp"
 #include "apex/sim/sensors.hpp"
+#include "apex/sim/world.hpp"
 #include "apex/stack/driver.hpp"
 #include "apex/stack/stack_config.hpp"
 
@@ -94,6 +95,11 @@ struct RunConfig {
     stack::StackConfig stack;  // module configs, controller, mission (laps)
     DnfRules dnf;
     double log_period = 0.1;  // s between rows of the CSV time series
+    // The simulator's true tyre and battery models (docs/strategy.md, section 5.1). Disabled by
+    // default; JSON key "truth_models", written only when a model is enabled. Reading it also
+    // copies it into stack.strategy.models (the software knows the true models unless the
+    // config's stack.strategy.models says otherwise), as "nominal" starts from "vehicle".
+    sim::PowertrainTruthConfig truth_models;
 };
 
 void to_json(nlohmann::json& j, const RunConfig& config);

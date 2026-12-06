@@ -84,6 +84,59 @@ private:
     double hint_ = 0.0;
 };
 
+// The true tyre and battery state per timed lap, from the race officials' crossings.
+class PowertrainLaps {
+public:
+    void update(const sim::RaceMonitor& race, const PowertrainState& state) {
+        if (!race.started()) return;
+        if (!started_) {
+            started_ = true;
+            start_ = state;
+        }
+        max_t_ = std::max({max_t_, state.t_tyre[0], state.t_tyre[1]});
+        max_t_run_ = std::max(max_t_run_, max_t_);
+        min_grip_ = std::min({min_grip_, state.grip[0], state.grip[1]});
+        max_p_ = std::max(max_p_, state.p_out_w);
+        if (race.laps().size() <= laps_.size()) return;
+        const sim::LapRecord& record = race.laps()[laps_.size()];
+        laps_.push_back({.lap = record.lap,
+                         .time = record.time(),
+                         .energy_wh = state.e_meter_wh - start_.e_meter_wh,
+                         .max_p_out_kw = max_p_ / 1000.0,
+                         .max_t_tyre = max_t_,
+                         .min_grip = min_grip_,
+                         .t_tyre_end = state.t_tyre,
+                         .soc_end = state.soc});
+        start_ = state;
+        max_t_ = std::max(state.t_tyre[0], state.t_tyre[1]);
+        min_grip_ = std::min(state.grip[0], state.grip[1]);
+        max_p_ = 0.0;
+    }
+
+    [[nodiscard]] PowertrainSummary summary(const PowertrainState& end, int laps) const {
+        PowertrainSummary s;
+        s.energy_total_wh = end.e_meter_wh;
+        s.soc_end = end.soc;
+        s.wear_end = end.wear;
+        s.t_tyre_max = std::max({max_t_run_, end.t_tyre[0], end.t_tyre[1]});
+        for (const LapPowertrain& lap : laps_) {
+            if (lap.lap > laps) break;
+            s.energy_wh += lap.energy_wh;
+            s.laps.push_back(lap);
+        }
+        return s;
+    }
+
+private:
+    bool started_ = false;
+    PowertrainState start_;
+    double max_t_ = 0.0;
+    double max_t_run_ = 0.0;
+    double min_grip_ = 1.0;
+    double max_p_ = 0.0;
+    std::vector<LapPowertrain> laps_;
+};
+
 }  // namespace
 
 RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Driver& driver,
@@ -117,6 +170,9 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
     Time laps_done_time = 0.0;
     double sim_seconds = 0.0;
     std::int64_t ticks = 0;
+
+    const bool truth_models = config.truth_models.enabled();
+    PowertrainLaps powertrain_laps;
 
     if (observer != nullptr) observer->on_start(truth_track);
     while (true) {
@@ -166,7 +222,8 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
             world.command(command);
             phases.add(driver.mission_state(), driver.estimate(), truth, driver.reference());
             if (observer != nullptr) {
-                observer->on_control({now, truth, world.race(), driver, command});
+                observer->on_control({now, truth, world.race(), driver, command,
+                                      truth_models ? &world.powertrain() : nullptr});
             }
         }
 
@@ -182,6 +239,13 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
         }
 
         const sim::RaceMonitor& race = world.race();
+        if (truth_models) {
+            powertrain_laps.update(race, world.powertrain());
+            if (config.truth_models.battery.enabled && !(world.powertrain().soc > 0.0)) {
+                result.dnf_reason = "battery";
+                break;
+            }
+        }
         const double speed = std::hypot(truth.vx, truth.vy);
         if (!laps_done && race.laps_completed() >= laps) {
             laps_done = true;
@@ -237,6 +301,8 @@ RunResult run_closed_loop(const RunConfig& config, const Track& track, stack::Dr
     result.compute["sim_tick"] = {
         {"count", ticks},
         {"mean_us", ticks > 0 ? 1e6 * sim_seconds / static_cast<double>(ticks) : 0.0}};
+    if (truth_models) result.powertrain = powertrain_laps.summary(world.powertrain(), laps);
+    result.strategy = driver.strategy_telemetry();
     result.compute["realtime_factor"] =
         result.wall_time > 0.0 ? result.sim_time / result.wall_time : 0.0;
     return result;

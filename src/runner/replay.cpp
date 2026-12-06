@@ -1,3 +1,4 @@
+#include <array>
 #include <cmath>
 #include <stdexcept>
 
@@ -26,6 +27,45 @@ json cone_entry(const Vec2& p, ConeColor color) {
 bool builds_map(stack::MissionState state) {
     return state == stack::MissionState::Staged || state == stack::MissionState::Exploring ||
            state == stack::MissionState::MapFinalized;
+}
+
+json pair(const std::array<double, 2>& v) {
+    return json::array({mm(v[0]), mm(v[1])});
+}
+
+// The race strategy's per-frame state (docs/strategy.md, section 6.1), or null when the run has
+// neither a truth model nor a strategy: the truth's charge, meter, outlet power, tyre
+// temperatures, grip and wear; the strategy's lap and its software estimate; and plan_v, the
+// speed the tracked reference asks for at the car's projection on it.
+json powertrain_frame(const TickView& tick) {
+    const PowertrainState* software = tick.driver.strategy_state();
+    if (tick.powertrain == nullptr && software == nullptr) return nullptr;
+    json pt = json::object();
+    if (const PowertrainState* p = tick.powertrain) {
+        pt["soc"] = std::round(p->soc * 1e4) / 1e4;
+        pt["e_wh"] = mm(p->e_meter_wh);
+        pt["p_kw"] = mm(p->p_out_w / 1000.0);
+        pt["t_tyre"] = pair(p->t_tyre);
+        pt["grip"] = pair(p->grip);
+        pt["wear"] =
+            json::array({std::round(p->wear[0] * 1e6) / 1e6, std::round(p->wear[1] * 1e6) / 1e6});
+    }
+    if (software != nullptr) {
+        pt["lap"] = tick.driver.strategy_lap();
+        pt["est"] = {{"soc", std::round(software->soc * 1e4) / 1e4},
+                     {"e_wh", mm(software->e_meter_wh)},
+                     {"t_tyre", pair(software->t_tyre)}};
+        pt["cap_kw"] = std::isfinite(tick.command.power_cap)
+                           ? json(mm(tick.command.power_cap / 1000.0))
+                           : json(nullptr);
+        pt["regen"] = mm(tick.command.regen_fraction);
+    }
+    const Trajectory* reference = tick.driver.reference();
+    if (reference != nullptr && reference->closed() && !reference->empty()) {
+        const auto projection = reference->project(tick.truth.pose.position());
+        pt["plan_v"] = mm(reference->at(projection.s).speed);
+    }
+    return pt;
 }
 
 }  // namespace
@@ -73,14 +113,16 @@ void ReplayRecorder::on_control(const TickView& tick) {
             (std::floor(tick.time / options_.frame_period + 1e-9) + 1.0) * options_.frame_period;
         const StateEstimate estimate = tick.driver.estimate();
         const VehicleState& truth = tick.truth;
-        replay_["frames"].push_back({{"t", mm(tick.time)},
-                                     {"state", stack::to_string(tick.driver.mission_state())},
-                                     {"x", mm(truth.pose.x)},
-                                     {"y", mm(truth.pose.y)},
-                                     {"yaw", mm(truth.pose.yaw)},
-                                     {"speed", mm(std::hypot(truth.vx, truth.vy))},
-                                     {"est", json::array({mm(estimate.pose.x), mm(estimate.pose.y),
-                                                          mm(estimate.pose.yaw)})}});
+        json frame = {{"t", mm(tick.time)},
+                      {"state", stack::to_string(tick.driver.mission_state())},
+                      {"x", mm(truth.pose.x)},
+                      {"y", mm(truth.pose.y)},
+                      {"yaw", mm(truth.pose.yaw)},
+                      {"speed", mm(std::hypot(truth.vx, truth.vy))},
+                      {"est", json::array({mm(estimate.pose.x), mm(estimate.pose.y),
+                                           mm(estimate.pose.yaw)})}};
+        if (const json pt = powertrain_frame(tick); !pt.is_null()) frame["pt"] = pt;
+        replay_["frames"].push_back(std::move(frame));
     }
     record_map(tick);
     record_reference(tick);
@@ -159,6 +201,25 @@ void ReplayRecorder::record_reference(const TickView& tick) {
     reference_state_ = state;
     reference_key_ = key;
     last_reference_ = tick.time;
+}
+
+json strategy_replay(const RunResult& result) {
+    if (result.strategy.is_null() && !result.powertrain) return nullptr;
+    json block = result.strategy.is_null() ? json{{"mode", "off"}} : result.strategy;
+    json actual = json::array();
+    if (result.powertrain) {
+        for (const LapPowertrain& lap : result.powertrain->laps) {
+            actual.push_back({{"lap", lap.lap},
+                              {"time", lap.time},
+                              {"energy_wh", lap.energy_wh},
+                              {"max_p_out_kw", lap.max_p_out_kw},
+                              {"max_t_tyre", lap.max_t_tyre},
+                              {"t_tyre_end", lap.t_tyre_end},
+                              {"soc_end", lap.soc_end}});
+        }
+    }
+    block["actual"] = std::move(actual);
+    return block;
 }
 
 }  // namespace apex::runner

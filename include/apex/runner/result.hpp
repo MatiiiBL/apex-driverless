@@ -22,6 +22,28 @@ struct PhaseMetrics {
     ErrorStats lateral;
 };
 
+// The true tyre and battery state over one timed lap (docs/strategy.md, section 5.3).
+struct LapPowertrain {
+    int lap = 0;
+    double time = 0.0;                           // s, from the race officials
+    double energy_wh = 0.0;                      // energy meter over the lap (D 7.9.5), Wh
+    double max_p_out_kw = 0.0;                   // highest accumulator outlet power, kW
+    double max_t_tyre = 0.0;                     // C, either axle
+    double min_grip = 1.0;                       // lowest grip multiplier of either axle
+    std::array<double, 2> t_tyre_end{0.0, 0.0};  // C, front and rear at the line
+    double soc_end = 1.0;
+};
+
+// Present only when the run had a truth model enabled.
+struct PowertrainSummary {
+    double energy_wh = 0.0;        // meter over the timed laps
+    double energy_total_wh = 0.0;  // meter over the whole run (staging and stop included)
+    double soc_end = 1.0;
+    double t_tyre_max = 0.0;
+    std::array<double, 2> wear_end{0.0, 0.0};
+    std::vector<LapPowertrain> laps;
+};
+
 // The outcome of one closed-loop run (docs/design.md, sections 5.6 and 8). Lap times and
 // penalties come from the race officials (RaceMonitor), the error metrics from the truth.
 struct RunResult {
@@ -52,6 +74,11 @@ struct RunResult {
     stack::AssociationCounts association;
     double max_lateral_true = 0.0;  // largest true distance from the centerline (m)
     nlohmann::json compute = nlohmann::json::object();  // per-module compute time
+    // Race strategy (docs/strategy.md, 5.3): the true tyre and battery state, when a truth model
+    // is enabled, and the driver's strategy telemetry (Driver::strategy_telemetry), when it has
+    // one. Both absent from the JSON otherwise, so existing results are unchanged.
+    std::optional<PowertrainSummary> powertrain;
+    nlohmann::json strategy;
 
     [[nodiscard]] double total_time() const;  // sum of lap times
     [[nodiscard]] double score() const;       // total time plus penalties

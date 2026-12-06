@@ -91,6 +91,24 @@ void to_json(json& j, const RunResult& r) {
            {"recall", r.association.recall()}}},
          {"max_lateral_true", r.max_lateral_true},
          {"compute", r.compute}};
+    if (r.powertrain) {
+        const PowertrainSummary& p = *r.powertrain;
+        json laps = json::array();
+        for (const LapPowertrain& lap : p.laps) {
+            laps.push_back({{"lap", lap.lap},
+                            {"time", lap.time},
+                            {"energy_wh", lap.energy_wh},
+                            {"max_p_out_kw", lap.max_p_out_kw},
+                            {"max_t_tyre", lap.max_t_tyre},
+                            {"min_grip", lap.min_grip},
+                            {"t_tyre_end", lap.t_tyre_end},
+                            {"soc_end", lap.soc_end}});
+        }
+        j["powertrain"] = {{"energy_wh", p.energy_wh}, {"energy_total_wh", p.energy_total_wh},
+                           {"soc_end", p.soc_end},     {"t_tyre_max", p.t_tyre_max},
+                           {"wear_end", p.wear_end},   {"laps", std::move(laps)}};
+    }
+    if (!r.strategy.is_null()) j["strategy"] = r.strategy;
 }
 
 json deterministic_json(const RunResult& result) {

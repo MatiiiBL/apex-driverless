@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "apex/runner/result.hpp"
 #include "apex/runner/run.hpp"
 
 // Observers that record a run for later inspection: a CSV time series for analysis and a
@@ -93,5 +94,10 @@ private:
     double next_lidar_ = 0.0;
     std::unordered_map<std::int32_t, int> cone_index_;  // truth id -> index in track.cones
 };
+
+// The replay's top-level "strategy" block (docs/strategy.md, section 6.1): the driver's strategy
+// telemetry (plan, its own per-lap estimates, replans) with "actual", the true per-lap tyre and
+// battery state of the timed laps. Null when the run had neither a strategy nor a truth model.
+[[nodiscard]] nlohmann::json strategy_replay(const RunResult& result);
 
 }  // namespace apex::runner

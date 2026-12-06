@@ -17,6 +17,8 @@ struct TickView {
     const sim::RaceMonitor& race;
     const stack::Driver& driver;
     const ControlCommand& command;
+    // The simulator's true tyre and battery state, or nullptr when no truth model is enabled.
+    const PowertrainState* powertrain = nullptr;
 };
 
 // Watches a run after every control step, for time-series logs and replays. Observers only
