@@ -1,12 +1,12 @@
 # Race strategy (`apex::strategy`)
 
-Status: **parts (A) and (B) implemented** (models, lap model, optimiser, scoring; the sim truth,
-the stack following the plan, runner metrics, replay and viewer export, with their tests);
-part (C), the viewer UI, is design. Every number below is either a value taken from the code
-(`include/apex/core/vehicle.hpp`), a value quoted from the rules, an **assumption** that is
-marked as one, a **lap-model prediction** that is marked as one, or a **measured** closed-loop
-number from the runs of section 9 (B). The calibration run R0 has not been made: the measured
-runs use the provisional `h1` and `wear_energy`.
+Status: **parts (A), (B) and (C) implemented** (models, lap model, optimiser, scoring; the sim
+truth, the stack following the plan, runner metrics, replay and viewer export, the viewer panel,
+with their tests); short-run results in section 10. Every number below is either a value taken
+from the code (`include/apex/core/vehicle.hpp`), a value quoted from the rules, an
+**assumption** that is marked as one, a **lap-model prediction** that is marked as one, or a
+**measured** closed-loop number from the runs of sections 9 (B) and 10. The calibration run R0
+has not been made: the measured runs use the provisional `h1` and `wear_energy`.
 
 A trackdrive run is ten laps (FS Rules 2026, D 8.3.1). The stack drives the same raceline at the
 same speed profile on every racing lap (docs/stack.md). This layer adds what a race engineer
@@ -290,9 +290,9 @@ constraint.)
 Grids: `R` in 50 nodes over `[0, R_cap]`, `T` in 30 nodes over `[T_amb, 110 C]`; `V_{k+1}` is
 interpolated bilinearly at `x'`; next to an infeasible node the `R` axis takes the higher-`R`
 node (a state between a feasible and an infeasible node may not finish, so it is never treated as
-feasible) and the `T` axis the nearer node. (Rounding `R` up between feasible nodes too, the first implementation, is conservative per
-lap but the rounding compounds over nine laps; a test caught it.) to the next node, the first implementation, is conservative per lap but the
-rounding compounds over nine laps; a test caught it.) The lap simulator is called once per
+feasible) and the `T` axis the nearer node. (Rounding `R` up between feasible nodes too, the
+first implementation, is conservative per lap but the rounding compounds over nine laps; a test
+caught it.) The lap simulator is called once per
 `(T node, action)`, both axles at the node's temperature keeping the start's front-rear offset,
 because lap time and energy do not depend on `R` (SoC changes `V_oc` and so `I^2 R`, under 1 %
 over a lap) and wear is frozen at the start's value (under 1 % of grip over ten laps). Both hold
@@ -683,7 +683,61 @@ Docs: this page (status updated, calibrated values and measured numbers filled i
 `docs/runner.md` (new config and result keys), `README.md` (a "Race strategy" section with the
 R1/R3 tables and the screenshot).
 
-## 10. Open decisions for Matías
+## 10. Results (R1-R4)
+
+19 ten-lap runs, release build of 37a7ff1, `nice -n 19`, one at a time, about 4 minutes of one
+core in all. Configs, full result files and per-run tables: `results/strategy/` (its README).
+Truth models on with the provisional `h1` and `wear_energy`: **R0 (calibration) has not been
+made**, so these numbers measure the method under assumed parameters, not a real car. One run
+per cell except where seeds are named; the simulator is deterministic per seed. Points use
+`Tmin` = the fastest run of each table (section 1).
+
+**R1 + R2, S1 (rules trackdrive), seed 1.** DP plan against the best constant action:
+
+| Track | Constant s | Plan s | Gain | Constant Wh | Plan Wh | Max tyre C (c / p) | Trackdrive pts (c / p / stock) |
+|---|---|---|---|---|---|---|---|
+| mixed | 290.62 | 277.59 | -13.03 s (-4.5 %) | 1042.0 | 1145.5 | 39.8 / 43.3 | 169.4 / 182.0 / 200.0 |
+| technical | 261.48 | 253.14 | -8.34 s (-3.2 %) | 695.8 | 743.7 | 36.9 / 38.9 | 170.5 / 179.4 / 200.0 |
+| flowing | 286.94 | 272.79 | -14.15 s (-4.9 %) | 1282.3 | 1397.7 | 42.0 / 45.9 | 169.2 / 183.2 / 200.0 |
+
+Stock (no strategy): 260.98 s / 1293.7 Wh (mixed), 235.79 s / 856.2 Wh (technical),
+257.47 s / 1532.1 Wh (flowing). No run hit a cone or went off course; every run finished.
+
+**R3 + R4, S2 (assumed energy-limited), mixed, budget 1035 Wh = 0.8 x stock.**
+
+| Car | Seeds 1 / 2 / 3, total s | Seeds 1 / 2 / 3, meter Wh | Hyp. efficiency pts, seed 1 |
+|---|---|---|---|
+| constant (0.55, 40 kW, full regen) | 294.07 / 293.58 / 293.90 | 564.5 / 566.9 / 565.5 | 74.8 |
+| plan (0.55 -> 0.65, 40 kW, full regen) | 285.87 / 285.41 / 285.71 | 596.7 / 599.1 / 597.7 | 75.0 |
+
+Seed 1 trackdrive points against stock's 260.98 s: constant 166.2, plan 173.9. `replan` was
+identical to `plan` in all four scenarios where it ran (mixed, technical, flowing S1; mixed S2).
+
+What they say:
+
+- **Same constraints, lap-to-lap variation pays.** The DP beats the constant baseline by
+  3.2-4.9 % in S1 on all three tracks and by 8.2 s (2.8 %) in S2 on all three seeds (spread of
+  the gain 8.17-8.20 s). The mechanism is the same everywhere: cold tyres on the first racing
+  laps cap the grip factor at 0.55 under the 0.75 grip-use limit, and as they warm the plan
+  steps up to 0.60 and 0.65; the constant action must respect the coldest lap all the way.
+- **Faster costs energy:** +7 to +10 % meter energy for the plan in S1, +32 Wh (+5.7 %) in S2.
+  In S1 energy is unscored, so this is free; the SoC never approached its floor (lowest end SoC
+  0.781).
+- **S2's budget did not bind.** With full regen and the 40 kW cap both S2 cars used 565-600 Wh
+  of a 1035 Wh budget, as the lap model predicted (section 4.4): in this model regen alone
+  halves meter energy, so the energy trade-off S2 was designed to show does not appear at this
+  budget. A tighter budget (around 550 Wh) is the next run to make it bind; not run yet.
+- **The hypothetical efficiency score cannot separate them** (75.0 vs 74.8): `EF = T^2 E`, and
+  the plan's 2.8 % shorter time offsets its 5.7 % more energy almost exactly.
+- **The stock car is fastest on every track** (the plan is 6.0-7.4 % slower) because it ignores the
+  0.75 grip-use limit that the strategy respects, and hit no cones in these single runs. Whether
+  the limit is too conservative on cold tyres is a cone-rate question that one run per track
+  cannot answer (rare events need many seeds, docs/evaluation.md); it is the main open
+  question these results raise.
+- **Limits:** assumed tyre and battery parameters, no R0 calibration, one seed in S1, three in
+  S2, three reference tracks, no competitor field (points are relative to the best run shown).
+
+## 11. Open decisions for Matías
 
 1. The DC scores no energy. Is S2 (an assumed energy-limited trackdrive with a hypothetical
    efficiency score) the right way to show the energy trade-off, or should the scenario instead
@@ -692,6 +746,11 @@ R1/R3 tables and the screenshot).
    numbers are available (with permission), they would replace them.
 3. Whether the strategy uses truth-free software estimates only (current design) or simulated
    energy-meter and tyre-temperature sensors (section 5.2 option).
+4. The 0.75 grip-use limit makes every strategy car 6.0-7.4 % slower than the stock car, which hit
+   no cones in one run per track. Keep it, lower it to the stock car's effective use, or settle
+   it with a multi-seed cone study (a longer batch, to schedule when the Mac is free)?
+5. Whether to run R0 (one observe-only calibration run) and a tighter S2 budget (about 550 Wh)
+   so the energy constraint binds, before the numbers go in the portfolio.
 
 ## Sources
 

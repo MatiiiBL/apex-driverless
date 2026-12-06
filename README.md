@@ -116,6 +116,32 @@ temperatures over the run (click to seek), and the per-lap plan against what hap
 follows the timeline and is hidden for runs without strategy data. A 4-lap example:
 `?run=runs/strategy-mixed.json`.
 
+## Race strategy
+
+An opt-in layer ([docs/strategy.md](docs/strategy.md)) adds tyre temperature and wear, battery
+SoC and the 80 kW accumulator limit (FS Rules 2026, EV 2.2) as truth models in the simulator,
+gives the car its own copy, and picks per-lap targets (grip factor, power cap, regen) by dynamic
+programming over the ten trackdrive laps, against a constant-pace baseline with the same models
+and constraints. Defaults are unchanged: with the models off every result reproduces bit for bit.
+
+Measured, ten-lap runs, seed 1, one run per cell
+([results/strategy/](results/strategy/README.md)); trackdrive points (D 9.3) against the
+fastest run shown, since a simulation has no competitor field:
+
+| Track | Constant pace | DP plan | Energy (Wh), constant / plan | Trackdrive pts, constant / plan |
+|---|---|---|---|---|
+| mixed | 290.62 s | 277.59 s (-4.5 %) | 1042.0 / 1145.5 | 169.4 / 182.0 |
+| technical | 261.48 s | 253.14 s (-3.2 %) | 695.8 / 743.7 | 170.5 / 179.4 |
+| flowing | 286.94 s | 272.79 s (-4.9 %) | 1282.3 / 1397.7 | 169.2 / 183.2 |
+
+The plan wins by raising the grip factor as the tyres warm (0.55 to 0.65), which a constant
+pace limited by the coldest lap cannot do. In an assumed energy-limited variant (1035 Wh budget,
+seeds 1-3) the plan is 8.2 s faster for 32 Wh more, and the budget does not bind. Limits, said
+plainly: the tyre and battery parameters are class-typical assumptions not yet calibrated, the
+Driverless Cup scores no energy (efficiency points are hypothetical), and the car without a
+strategy is still 6.0-7.4 % faster because it ignores the plan's grip-use limit (no cones in these
+single runs; whether that limit is too cautious needs a multi-seed study).
+
 ## Tech stack
 
 - **C++20**, built with CMake (≥ 3.25, presets) and Ninja; GCC 14, Clang 18 and Apple Clang
