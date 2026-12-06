@@ -162,6 +162,11 @@ TEST(Battery, CurrentBelowTheRulesLimitAt80kW) {
     for (double soc = 0.0; soc <= 1.0; soc += 0.05) {
         EXPECT_LT(battery_current(b, soc, 80e3), b.max_current) << soc;  // EV 2.2.2
     }
+    // Section 2.3's figures at half charge: 515 V open-circuit, 169 A, 7.2 kW lost in the cells.
+    const double i = battery_current(b, 0.5, 80e3);
+    EXPECT_NEAR(open_circuit_voltage(b, 0.5), 514.8, 1e-9);
+    EXPECT_NEAR(i, 169.3, 0.1);
+    EXPECT_NEAR(b.resistance * i * i, 7.17e3, 10.0);
 }
 
 TEST(Battery, OutletPowerIsCapped) {
@@ -224,7 +229,7 @@ TEST(Battery, EnergyConservation) {
     const double q_wh = battery_charge(b) / 3600.0;
     const double mean_v = 0.5 * (open_circuit_voltage(b, 1.0) + open_circuit_voltage(b, s.soc));
     EXPECT_NEAR(s.e_cell_wh, q_wh * (1.0 - s.soc) * mean_v, 1e-4 * s.e_cell_wh);
-    // Section 2.3: about 5 kW lost at 80 kW, so a few percent at 60 kW.
+    // Section 2.3: 7.2 kW lost at 80 kW and half charge, so a few percent at 60 kW.
     EXPECT_GT(losses_wh, 0.0);
     EXPECT_LT(losses_wh, 0.1 * s.e_cell_wh);
 }

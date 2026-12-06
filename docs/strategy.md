@@ -1,9 +1,10 @@
 # Race strategy (`apex::strategy`)
 
-Status: **design**. Nothing on this page has been implemented or measured yet. Every number
-below is either a value taken from the code (`include/apex/core/vehicle.hpp`), a value quoted
-from the rules, or an **assumption** that is marked as one. The results section is a protocol;
-it holds no numbers until the runs have been made.
+Status: **part (A) implemented** (models, lap model, optimiser, scoring, with their tests:
+`apex/core/powertrain.hpp`, `apex/strategy/`); parts (B) and (C) are design. Every number below
+is either a value taken from the code (`include/apex/core/vehicle.hpp`), a value quoted from
+the rules, an **assumption** that is marked as one, or a **lap-model prediction** that is
+marked as one. No closed-loop run has been made yet: the results section is a protocol.
 
 A trackdrive run is ten laps (FS Rules 2026, D 8.3.1). The stack drives the same raceline at the
 same speed profile on every racing lap (docs/stack.md). This layer adds what a race engineer
@@ -97,11 +98,11 @@ longitudinal sliding power uses a slip ratio linear in the force utilisation, re
 
 | Parameter | Value | Source |
 |---|---|---|
-| `C` | 15 kJ/K per axle | two 10" slicks of about 4 kg (assumption, typical FS slick) x rubber `c_p` about 1.9 kJ/(kg K) |
+| `C` | 5 kJ/K per axle | the tread and belt of two 10" slicks, about 1.3 kg of rubber each (assumption) x rubber `c_p` about 1.9 kJ/(kg K); see the time-constant check below |
 | `eta_h` | 0.5 | share of sliding power that heats the tread, the rest goes to the road (assumption) |
 | `s_peak` | 0.10 | slip ratio at peak longitudinal force, typical of slicks (assumption) |
 | `n A` | 0.5 m^2 per axle | two tyres, tread and sidewall (assumption) |
-| `h0, h1` | 5 W/(m^2 K), calibrated | see calibration |
+| `h0, h1` | 5 W/(m^2 K); 2.8 W/(m^2 K) per (m/s)^0.8, provisional | see calibration |
 | `T_amb` | 25 C | config |
 | `T0` | `T_amb` (cold start) or a blanket temperature | config |
 
@@ -113,6 +114,18 @@ lap-averaged `P_slip` and speed; `h1` follows from the steady state,
 this section when measured. The time constant `C / hA` must come out at several minutes (tyres
 take laps, not corners, to warm up); a value outside 2-10 min means an assumption above is
 wrong, and the implementation commit must say so.
+
+**Provisional values (part A), from the lap model.** Until R0 is run, `h1` comes from the same
+steady-state rule applied to the lap model (section 3) on the `mixed` reference raceline at the
+stock action, observe-only: mean sliding power 1.28 kW per axle at a mean speed of 16.7 m/s
+(technical 1.01 kW at 14.1 m/s, flowing 1.49 kW at 19.6 m/s), so `hA = 0.5 x 1280 / 40 = 16 W/K`
+and `h1 = 2.8`. With the whole tyre's heat capacity (15 kJ/K, the first draft of this table) the
+time constant would have been `15000 / 16 = 16 min`, outside the 2-10 min check, and the tyres
+would hardly have warmed in a trackdrive; that assumption was the wrong one. A single node
+stands for the tread and belt, which the sliding heats within laps (the bulk and inner-liner
+nodes of Farroni's TRT are slower), so `C` is 5 kJ/K and the time constant 5.2 min. Test
+`LapModel.ProvisionalCalibrationOnMixed` pins this: a tyre at 65 C stays within 1.5 K of it over
+a lap on `mixed`, and the time constant is within 2-10 min.
 
 ### 2.2 Grip as a function of temperature and wear
 
@@ -137,12 +150,19 @@ proportional to frictional work) is Archard's law applied to tyres (Archard, *J.
 | `k_T` | 0.10 | 10 % grip lost at the window's edges (assumption) |
 | `g_min` | 0.75 | floor: a cold tyre still grips (assumption) |
 | `k_w` | 0.08 | 8 % grip lost at end of life (assumption) |
-| `E_wear` | set so a tyre's life is 100 km at stock pace | assumption: ten trackdrive laps use a few percent, so wear barely matters in S1 and S2; it is modelled so the same code covers 22 km endurance |
+| `E_wear` | 7.5 MJ per axle: a tyre's life is 100 km at stock pace (1.28 kW at 16.7 m/s, lap model on `mixed`, provisional) | assumption: ten trackdrive laps use about 4 %, so wear barely matters in S1 and S2; it is modelled so the same code covers 22 km endurance |
 
 At 25 C a cold tyre has `g_T = max(0.75, 1 - 0.1 (40/25)^2) = 0.75`. The stock car plans with
 `grip_factor` 0.70 of the nominal mu, so on cold tyres it would use 0.70 / 0.75 = 93 % of the
 true grip instead of 70 %: almost no margin for tracking error. That is the S1 effect the
 optimiser must handle: lap 1 is exploration at 12 m/s, which warms the tyres only partly.
+
+The optimiser handles it as a constraint, **grip utilisation** `u = g / min(g_T g_w)` (the
+lowest true grip multiplier of either axle over the lap) at most `grip_utilisation_max = 0.75`.
+The value comes from the raceline's closed-loop study (`RacelineConfig::speed`,
+docs/planning.md): on warm nominal tyres a grip factor of 0.70 knocked no cones, 0.75 one run in
+nine, 0.85 0.8 cones a run. So `g = 0.75` is allowed only on tyres in the window, and on cold
+tyres (`g_T` 0.75 to 0.80) the grip factor must drop to 0.55-0.60.
 
 **Coupling into the simulator.** The truth model multiplies each axle's `TireParams::mu`
 (through `friction_scale`, which already exists and today multiplies both axles) by
@@ -172,14 +192,14 @@ E_meter' = max(P_out, 0) + 0.9 min(P_out, 0)                (D 7.9.5)
 | `eta_r` | 0.85 | regeneration, a bit below `eta_d` (assumption) |
 | `max_regen_force` | `max_drive_force` = 3000 N | vehicle.hpp: the motors' torque limit applies both ways |
 | `P_regen_max` | 60 kW | motor/inverter limit; EV 2.2.3 sets no rule limit (assumption) |
-| Pack | 144s, 3.0-4.15 V/cell, `V_oc` linear in SoC, 550 V nominal | assumption, typical FS EV |
+| Pack | 144s, 3.0-4.15 V/cell, `V_oc` linear in SoC: 432-598 V, 515 V at half charge; the charge `Q` that holds the capacity is `capacity / 515 V` (12.6 Ah for 6.5 kWh) | assumption, typical FS EV |
 | `Q`, capacity | 6.5 kWh usable at nominal voltage (S1); S2 sets an energy budget instead | assumption |
 | `R` | 0.25 ohm | 144 cells x about 1.7 mOhm (assumption) |
 | SoC floor | 10 % | protects the cells; a hard constraint for the optimiser |
 
-At 80 kW out and 550 V, `I` is about 145 A, well below the 500 A of EV 2.2.2, and the pack loses
-`R I^2` about 5 kW inside the cells: that loss counts against SoC but not against the meter,
-which measures at the outlet.
+At 80 kW out and half charge (515 V open-circuit), `I` is 169 A, well below the 500 A of
+EV 2.2.2, and the pack loses `R I^2` = 7.2 kW inside the cells: that loss counts against SoC but
+not against the meter, which measures at the outlet.
 
 **Regeneration and dynamics.** With regen enabled, the braking force is split in two: the
 motors take `F_regen` through `drive_split_front` (0.40 front) and the hydraulics the rest
@@ -201,15 +221,23 @@ expensive (and CPU must stay light), so the software uses a quasi-steady lap sim
 own raceline:
 
 1. Take the raceline path (`planning::Raceline::path`, closed).
-2. Apply the speed profile (`planning::apply_speed_profile`) with the nominal car whose `mu` is
-   scaled by `g_T(T) g_w(w)` at the lap's starting state (frozen over the lap), whose
-   `max_power` is `eta_d min(P_cap, 80 kW)`, whose effective brake split follows `rho`, and with
-   `SpeedProfileConfig{grip_factor = g, max_speed = v_cap}`.
+2. Apply the speed profile (`planning::apply_speed_profile`) exactly as the car's software
+   will: the nominal car (nominal `mu`: the planner does not know the tyres' temperature, the
+   grip factor is how the strategy allows for it), whose `max_power` is
+   `eta_d min(P_cap, 80 kW)`, whose effective brake split follows `rho`, and with
+   `SpeedProfileConfig{grip_factor = g, max_speed = 30}`. (The first draft scaled `mu` by
+   `g_T g_w` here; that would have the planner slow down for cold tyres on its own, which the
+   stack of section 5.2 does not do.)
 3. Integrate along `s` with `dt = ds / v`: longitudinal force from `ax` plus drag and rolling
    resistance (the `planning::Ggv` resistance), lateral force `m v^2 kappa` split between axles
-   by the static yaw shares, slip angles from the linear range of the magic formula
-   (`alpha = Fy / (B C mu Fz)`), and from them `P_slip`, the thermal ODE, wear, battery power,
-   SoC and meter energy.
+   by the static yaw shares, normal loads with downforce and load transfer, slip angles from
+   the inverse of the simulator's tyre model (magic formula times the friction ellipse) at the
+   tyres' **true** friction `mu g_T g_w`, and from them `P_slip`, the thermal ODE, wear, grip,
+   battery power, SoC and meter energy. The lap reports its time, meter energy, regenerated
+   energy, peak outlet power, peak tyre temperature, sliding work and grip utilisation.
+
+So the tyres' state changes a lap's time only through the utilisation constraint, and changes
+its heating (colder tyres slide more for the same forces).
 
 This is the "point-mass with g-g-v" lap simulation of the planner (docs/planning.md) plus the
 models of section 2. Its accuracy against the closed loop is measured, not assumed (test T-B4,
@@ -236,24 +264,49 @@ Stages: racing laps `k = 2 .. N` (`N = mission.laps`, 10). Lap 1 is exploration 
 tyres and the battery is the DP's initial state.
 
 ```
-state     x_k = (E_k, T_k)          E: meter energy used so far, T: mean of front/rear tread temperature
+state     x_k = (R_k, T_k)          R: resource used so far (below), T: mean of front/rear tread temperature
                                     (wear is integrated as a deterministic function of the path and not a state:
                                      it changes grip by under 1 % over ten laps; recorded, not optimised)
 action    u_k = (g, P_cap, rho)
 dynamics  (t_k, dE_k, T_{k+1}) = LapSim(x_k, u_k)
-stage     c_k = t_k + lambda dE_k + penalty(T)
+stage     c_k = t_k + lambda dE_k
 terminal  infeasible (cost +inf) if SoC_N < SoC_floor or E_N > E_budget (S2)
           any lap with max T over the lap above T_max (100 C) is infeasible
+          any lap with grip utilisation above 0.75 is infeasible (section 2.2)
 value     V_k(x) = min_u [c_k(x, u) + V_{k+1}(x')], V_{N+1} = terminal
 ```
 
-Grids: `E` in 50 bins over `[0, E_budget]`, `T` in 30 bins over `[T_amb, 110 C]`; `V_{k+1}` is
-interpolated bilinearly at `x'`. The lap simulator is called once per `(T bin, action)` because
-lap time and energy do not depend on `E` (SoC changes `V_oc` and so `I^2 R`, which is under 1 %
-over a lap; the SoC constraint uses the exact integrated value along the chosen policy). That is
-30 x 75 = 2250 lap simulations of a few thousand points each, a fraction of a second, done once
-when the raceline is ready (inside the existing `mission.raceline_delay` of 1 s of simulated
-time; wall time does not enter the sim).
+**The resource axis.** Two constraints are used up lap by lap: the meter budget (Wh, S2) and the
+SoC above its floor. The axis `R` tracks whichever the planned laps could exhaust sooner
+(the smaller of `room / (laps x largest use per lap)`), exactly; the other is converted into it
+with the largest ratio of the two over the lap table (conservative; it matters only when both
+nearly bind). When neither can bind, the axis collapses to one node and the value ignores it.
+(The first draft used meter energy alone with a conservative SoC conversion; on a SoC-limited
+test it lost 0.6 % against the constant baseline, which is why the axis follows the binding
+constraint.)
+
+Grids: `R` in 50 nodes over `[0, R_cap]`, `T` in 30 nodes over `[T_amb, 110 C]`; `V_{k+1}` is
+interpolated bilinearly at `x'`, next to an infeasible node taking the nearer node's value.
+(Rounding `R` up to the next node, the first implementation, is conservative per lap but the
+rounding compounds over nine laps; a test caught it.) The lap simulator is called once per
+`(T node, action)`, both axles at the node's temperature keeping the start's front-rear offset,
+because lap time and energy do not depend on `R` (SoC changes `V_oc` and so `I^2 R`, under 1 %
+over a lap) and wear is frozen at the start's value (under 1 % of grip over ten laps). The table
+is shared by every `lambda`.
+
+**Extraction.** The policy is not read off the grid: from the true start, every action of the
+lap is predicted exactly from the state reached, and the feasible one with the least
+`c_k + V_{k+1}(x')` is taken (with no finite value, the feasible one using the least resource;
+with none feasible, the least energy, and the plan says it is infeasible). So every constraint is
+checked exactly along the plan, and the grid's approximation can cost optimality but never
+feasibility.
+
+Measured cost (release build, Matías's Mac, niced, default grid of 75 actions, one of the
+reference racelines of 316-472 m): 1.3-1.8 s for one solve (2250 lap simulations for the table
+plus 9 x 75 for the extraction), 5.0-7.5 s for the S2 sweep of 12 lambdas. That is wall time
+spent once when the raceline is ready (inside the existing `mission.raceline_delay` of 1 s of
+simulated time; wall time does not enter the sim). Replanning every lap with the sweep would
+cost that again per lap; `replan` should re-solve at the first plan's lambda (section 5.2).
 
 **Scalarising the objective.** Trackdrive points are monotone in total time, so S1 uses
 `lambda = 0` and the DP minimises total time subject to the constraints. The hypothetical
@@ -261,7 +314,10 @@ efficiency score depends on `T^2 E`, which is not additive over laps; S2 solves 
 grid of `lambda` (0 to 2 s/Wh, 12 values, a parametric or Lagrangian sweep, Bertsekas,
 *Dynamic Programming and Optimal Control*, vol. 1, 4th ed., 2017, chapter 1; the energy budget
 is enforced exactly as a state constraint in every solve) and keeps the policy whose predicted
-points (trackdrive + hypothetical efficiency) are highest.
+points (trackdrive + hypothetical efficiency) are highest. Inside one call the candidates are
+scored against each other (the best time and the best `EF` among them, unless the config sets
+references), so the points of two separate calls (DP and constant) are not comparable; the
+comparison tool of section 5.3 scores every run against the same references.
 
 **Replanning (receding horizon over laps).** Mode `replan` re-solves the remaining laps at each
 lap crossing from the software's own estimate of `(E, T)` (section 5.2): the DP is cheap enough
@@ -280,6 +336,26 @@ to rerun every lap. This is a model-predictive controller whose stage is a lap.
 The comparison that matters is DP vs constant pace; stock vs DP mixes in the effect of
 knowing the models at all.
 
+### 4.4 First lap-model predictions (not closed-loop results)
+
+What the optimiser predicts with its own model, racing laps 2-10, tyres at 30 C after lap 1
+(assumed; R0 will measure it), default grid and models, `mixed` reference raceline:
+
+| | Plan | Time (s) | Energy (Wh) |
+|---|---|---|---|
+| S1 stock (0.70, 80 kW, no regen) | infeasible: utilisation 0.87 on lap 2 | 223.48 | 1296.9 |
+| S1 constant | 0.60, 80 kW, no regen | 242.42 | 1129.9 |
+| S1 DP | 0.60 x3, 0.65 x5, 0.70 | 234.75 | 1196.1 |
+| S2 constant (budget 1037.5 Wh) | 0.60, 40 kW, full regen | 246.34 | 518.0 |
+| S2 DP (lambda 0.1) | 0.60 x5, 0.65 x4, 40 kW, full regen | 242.09 | 530.7 |
+
+S1 on `technical`: constant 218.70 s, DP 214.81 s; on `flowing`: 235.00 s, 226.39 s. The DP's
+gain is the warm-up: as the tyres heat, the utilisation limit allows a higher grip factor.
+In S2 full regen and the lowest cap win on every lap: in this model regen costs 0.28 s a lap on
+`mixed` (the rearward brake balance) and halves the meter energy, and the budget is far from
+binding once regen is on. These numbers say what the model believes; whether the car achieves
+them is what R0-R4 measure.
+
 ## 5. Integration
 
 ### 5.1 Truth side (simulator), opt-in
@@ -290,17 +366,18 @@ New `sim::PowertrainTruthConfig` in `sim::WorldConfig`, exposed in `RunConfig` J
 ```json
 "truth_models": {
   "tyre_thermal": {"enabled": false, "affects_grip": true, "t_ambient": 25.0, "t_initial": 25.0,
-                   "heat_capacity": 15000.0, "heat_share": 0.5, "slip_peak": 0.10,
-                   "area": 0.5, "h0": 5.0, "h1": null, "t_opt": 65.0, "window_half": 25.0,
-                   "k_temp": 0.10, "grip_floor": 0.75, "k_wear": 0.08, "wear_energy": null},
+                   "heat_capacity": 5000.0, "heat_share": 0.5, "slip_peak": 0.10,
+                   "area": 0.5, "h0": 5.0, "h1": 2.8, "t_opt": 65.0, "window_half": 25.0,
+                   "k_temp": 0.10, "grip_floor": 0.75, "k_wear": 0.08, "wear_energy": 7.5e6},
   "battery": {"enabled": false, "eta_drive": 0.90, "eta_regen": 0.85, "max_power_out": 80000.0,
-              "max_regen_power": 60000.0, "cells_series": 144, "v_cell_min": 3.0,
-              "v_cell_max": 4.15, "capacity_wh": 6500.0, "resistance": 0.25, "soc_initial": 1.0}
+              "max_current": 500.0, "max_regen_power": 60000.0, "max_regen_force": 3000.0,
+              "cells_series": 144, "v_cell_min": 3.0, "v_cell_max": 4.15,
+              "capacity_wh": 6500.0, "resistance": 0.25, "soc_initial": 1.0}
 }
 ```
 
-(`null` means "the calibrated default"; the implementation replaces it with the measured
-value.) `affects_grip: false` is the observe-only mode used for calibration.
+(`h1` and `wear_energy` hold the provisional values of section 2.1 until R0 replaces them.)
+`affects_grip: false` is the observe-only mode used for calibration.
 
 - `VehicleModel` gains a per-axle grip scale `(gf, gr)` multiplying `mu` (default `(1, 1)`,
   bit-identical) and, when the battery is enabled, an electrical drive limit and a regen split
@@ -323,11 +400,16 @@ New `StackConfig::strategy` (`strategy::StrategyConfig`):
 "strategy": {"mode": "off",               // off | constant | plan | replan
              "scenario": "trackdrive",     // trackdrive (S1) | energy_limited (S2)
              "energy_budget_wh": null, "soc_floor": 0.10, "t_max": 100.0,
+             "grip_utilisation_max": 0.75,
              "lambda": null,               // fixed lambda, or null for the S2 sweep
              "grid": {"grip_factor": [0.55,0.6,0.65,0.7,0.75], "power_cap_kw": [40,50,60,70,80],
-                      "regen": [0,0.5,1], "energy_bins": 50, "temp_bins": 30},
+                      "regen": [0,0.5,1], "energy_bins": 50, "temp_bins": 30,
+                      "temp_grid_max": 110},
+             "lambda_sweep": [0, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 1.5, 2],
              "models": { ... the same keys as truth_models ... },
-             "scoring": {"reference_time": null, "reference_ef": null}}
+             "scoring": {"reference_time": null, "reference_ef": null,
+                         "trackdrive_points": 200, "efficiency_points": 75},
+             "max_speed": 30.0}
 ```
 
 `models` is the software's copy; `RunConfig` copies `truth_models` into it unless the config
@@ -416,7 +498,8 @@ No new dependencies, no build step: plain DOM, CSS and one small 2D `<canvas>`.
 
 ## 7. Tests
 
-Unit (GoogleTest, `tests/strategy/`, label `strategy`):
+Unit (GoogleTest, label `strategy`; T-A1 to T-A4 test core code and live in
+`tests/core/powertrain_test.cpp`, label `core`):
 
 - T-A1 thermal: steady state equals `eta_h P / hA + T_amb`; step response time constant `C/hA`
   within 1 %; no heating with no slip.
@@ -425,13 +508,18 @@ Unit (GoogleTest, `tests/strategy/`, label `strategy`):
 - T-A4 battery: `P_out` capped at 80 kW (and at a lower cap); current formula inverts the
   power (round trip within 1e-9); meter applies the 0.9 regen factor of D 7.9.5; current below
   500 A at 80 kW over the SoC range.
-- T-A5 lap model on the oval (`core` oval track, analytic): lap time equals `profile_time` of
-  the same profile; energy equals the integral of drag, rolling and kinetic changes over
-  `eta_d` within 1 %.
-- T-A6 DP: on a two-lap toy problem the DP equals brute-force enumeration; with no constraints
-  binding and `lambda = 0` it chooses the fastest action every lap; with a budget it never
-  violates it (exact integration along the policy); constant-pace baseline is the best
-  constant feasible action.
+- T-A5 lap model (`core` oval track and a circle, analytic): lap time equals `profile_time` of
+  the same profile; on a steady circle the meter reads the resistance work over `eta_d` (to
+  1e-6); with lossless regen a lap's net cell energy equals the resistive work (to 1e-9; the
+  kinetic energy telescopes); monotone in power cap, grip factor and regen; cold tyres raise the
+  utilisation and slide more; the provisional calibration on `mixed`.
+- T-A6 DP: on a toy problem whose transitions land on grid nodes the DP equals brute-force
+  enumeration to 1e-9 (four laps, four actions, six cases of binding constraints); on the lap
+  model it is within 0.5 % of enumeration and never below it; with no constraints binding and
+  `lambda = 0` it chooses the fastest action every lap; budget, SoC floor, tyre limit and
+  utilisation hold along the plan; an impossible budget is reported; the constant-pace baseline
+  is the best constant feasible action and never beats the DP; the S2 sweep keeps the best
+  points.
 - T-A7 scoring: trackdrive and efficiency formulas against hand-computed examples of D 9.3.3,
   D 9.3.4 and D 9.4.
 
@@ -486,12 +574,16 @@ and its tests (`nice -n 19 cmake --build --preset release -j 3`, `nice -n 19 cte
 
 | File | Content |
 |---|---|
-| `include/apex/core/powertrain.hpp`, `src/core/powertrain.cpp` | `TyreThermalParams`, `BatteryParams`, `PowertrainState`; pure functions `tyre_heat_rate`, `grip_scale(T, w)`, `wear_rate`, `battery_current`, `ocv`, `step_powertrain(state, inputs, dt)`; JSON to/from. In core because both the sim (truth) and the stack (model copy) use them, like `VehicleParams`. |
-| `include/apex/strategy/lap_model.hpp`, `src/strategy/lap_model.cpp` | `LapAction`, `LapOutcome`, `simulate_lap(path, nominal, params, start, action)` (section 3). |
-| `include/apex/strategy/dp.hpp`, `src/strategy/dp.cpp` | `StrategyConfig`, `Plan`, `solve_dp`, `constant_baseline`, `lambda_sweep` (section 4). |
-| `include/apex/strategy/scoring.hpp`, `src/strategy/scoring.cpp` | D 9.3.3/9.3.4 trackdrive, D 9.4 efficiency, energy meter rule D 7.9.5. |
-| `src/strategy/config_json.cpp`, `src/strategy/CMakeLists.txt` | `apex_module(strategy ... PUBLIC_DEPS apex::core apex::planning)`; add to `src/CMakeLists.txt`. |
-| `tests/strategy/*_test.cpp`, `tests/strategy/CMakeLists.txt`, `tests/CMakeLists.txt` | T-A1..T-A7. |
+Done. As built:
+
+| File | Content |
+|---|---|
+| `include/apex/core/powertrain.hpp`, `src/core/powertrain.cpp` | `TyreThermalParams`, `BatteryParams`, `PowertrainState`, `PowertrainInputs`, `AxleLoad`; `sliding_power`, `tyre_convection`, `tyre_temperature_rate`, `grip_temperature`, `grip_wear`, `grip_scale`, `open_circuit_voltage`, `battery_charge`, `battery_current`, `max_outlet_power`, `drive_force_limit`, `regen_force`, `outlet_power`, `meter_power` (D 7.9.5), `initial_powertrain_state`, `step_powertrain`; JSON. In core because both the sim (truth) and the stack (model copy) use them, like `VehicleParams`. |
+| `include/apex/strategy/lap_model.hpp`, `src/strategy/lap_model.cpp` | `LapAction`, `PowertrainModels`, `LapOutcome`, `lap_vehicle`, `simulate_lap` (section 3). |
+| `include/apex/strategy/strategy.hpp`, `src/strategy/dp.cpp` | `StrategyMode`, `Scenario`, `ActionGrid`, `ScoringConfig`, `StrategyConfig`, `LapFunction`, `make_lap_function`, `PlanStart`, `Plan`, `rollout`, `solve_dp`, `constant_baseline`, `plan_strategy` (S1 or the S2 sweep) (section 4). |
+| `include/apex/strategy/scoring.hpp`, `src/strategy/scoring.cpp` | D 9.3.3/9.3.4 trackdrive and its slope, D 9.4 efficiency factor and points. |
+| `src/strategy/config_json.cpp`, `src/strategy/CMakeLists.txt` | JSON of the configs, the action and the plan; `apex_module(strategy ... PUBLIC_DEPS apex::core apex::planning)`, added to the top-level `CMakeLists.txt`. |
+| `tests/core/powertrain_test.cpp`, `tests/strategy/*_test.cpp` | T-A1..T-A7 and the JSON round trips; `tests/strategy` links `apex::sim` for the reference tracks only. |
 
 ### (B) Sim, stack and runner integration, export, tests
 

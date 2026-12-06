@@ -48,20 +48,22 @@ DNF (did not finish).
 
 | Module | Library | Depends on | Purpose |
 |---|---|---|---|
-| core | `apex::core` | Eigen, nlohmann_json | Records, geometry, splines, trajectories, tracks, RNG, timing |
+| core | `apex::core` | Eigen, nlohmann_json | Records, geometry, splines, trajectories, tracks, RNG, timing, tyre and battery models |
 | sim | `apex::sim` | core | Track generator, vehicle dynamics, sensor models, World, RaceMonitor |
 | perception | `apex::perception` | core | Cone detection in LiDAR, camera color fusion |
 | estimation | `apex::estimation` | core | Velocity filter, EKF-SLAM, data association |
 | planning | `apex::planning` | core | Exploration planner, track model, raceline, speed profiles |
 | control | `apex::control` | core | Pure pursuit, Stanley, MPC and its QP solver |
+| strategy | `apex::strategy` | core, planning | Race strategy: lap model, dynamic programming over laps, FS scoring ([strategy.md](strategy.md)) |
 | stack | `apex::stack` | core + the four above | The car's software assembled, mission logic |
 | runner | `apex::runner` | core, sim, stack | Closed-loop runs, scoring, sweeps, results |
 | apps | `apex` (executable) | runner | Command-line tool |
 
 **The car's software never depends on the simulator.** perception, estimation, planning,
-control and stack link only `apex::core` (CMake enforces it). Their *tests* may link
-`apex::sim` to produce realistic data. Ground truth reaches the car's software only through the
-`truth_id` evaluation fields (section 4.3) and the runner's explicit oracle modes (section 5.6).
+control and stack link only `apex::core` (CMake enforces it), and strategy only `apex::core`
+and `apex::planning`. Their *tests* may link `apex::sim` to produce realistic data. Ground truth
+reaches the car's software only through the `truth_id` evaluation fields (section 4.3) and the
+runner's explicit oracle modes (section 5.6).
 
 Each module's public headers are in `include/apex/<module>/`, sources in `src/<module>/`, tests
 in `tests/<module>/`, benchmarks in `bench/<module>/`, and its design notes in
