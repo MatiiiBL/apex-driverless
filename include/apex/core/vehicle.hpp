@@ -1,5 +1,7 @@
 #pragma once
 
+#include <limits>
+
 #include "apex/core/types.hpp"
 
 namespace apex {
@@ -80,6 +82,13 @@ struct ControlCommand {
     // negative brakes. The vehicle does not compensate drag or rolling resistance; the
     // controller must. Power, traction and actuator limits apply.
     double accel = 0.0;
+    // Per-lap limits a race strategy sets in the inverter, as a real car's VCU does
+    // (docs/strategy.md, section 5.1). power_cap: W at the accumulator outlet with the
+    // simulator's battery model, at the wheels without it; +inf leaves VehicleParams::max_power
+    // alone. regen_fraction: share of the braking force asked of the motors, [0, 1]; it acts only
+    // with the battery model. The defaults change nothing.
+    double power_cap = std::numeric_limits<double>::infinity();
+    double regen_fraction = 0.0;
 };
 
 }  // namespace apex

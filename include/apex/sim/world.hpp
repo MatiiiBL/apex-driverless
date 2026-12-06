@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "apex/core/messages.hpp"
+#include "apex/core/powertrain.hpp"
 #include "apex/core/sensor_rig.hpp"
 #include "apex/core/track.hpp"
 #include "apex/core/vehicle.hpp"
@@ -13,12 +14,29 @@
 
 namespace apex::sim {
 
+// The true tyres and accumulator of the race-strategy work (docs/strategy.md, section 5.1). Both
+// disabled by default, and then nothing in the world changes. With the tyre model the World
+// integrates each axle's temperature and wear from the vehicle model's tyre forces every tick and
+// scales the axle's mu by the resulting grip (unless tyre.affects_grip is false: observe only);
+// with the battery model it integrates state of charge and the energy meter (FS Rules 2026,
+// D 7.9.5) from the force the motors deliver, and the vehicle model takes its electrical drive
+// limit and regen from it.
+struct PowertrainTruthConfig {
+    TyreThermalParams tyre;
+    BatteryParams battery;
+    [[nodiscard]] bool enabled() const { return tyre.enabled || battery.enabled; }
+};
+
+// Throws std::invalid_argument naming the first enabled model's parameter that is out of range.
+void validate_powertrain_truth(const PowertrainTruthConfig& config);
+
 struct WorldConfig {
-    VehicleParams vehicle;        // the true car
-    SensorRig rig;                // sensor geometry and rates
-    SensorNoise noise;            // sensor noise models (sim/sensors.hpp)
-    double friction_scale = 1.0;  // multiplies both axles' mu: a dusty or damp track
-    std::uint64_t seed = 1;       // every random draw in the world derives from this
+    VehicleParams vehicle;             // the true car
+    SensorRig rig;                     // sensor geometry and rates
+    SensorNoise noise;                 // sensor noise models (sim/sensors.hpp)
+    double friction_scale = 1.0;       // multiplies both axles' mu: a dusty or damp track
+    std::uint64_t seed = 1;            // every random draw in the world derives from this
+    PowertrainTruthConfig powertrain;  // opt-in tyre and battery truth
 };
 
 // The simulated world: one car on one track, its sensors, and the race officials.
@@ -51,6 +69,11 @@ public:
     [[nodiscard]] const Track& track() const;
     [[nodiscard]] const RaceMonitor& race() const;
     [[nodiscard]] const WorldConfig& config() const;
+    // The true tyre and battery state (initial values while both models are disabled).
+    [[nodiscard]] const PowertrainState& powertrain() const;
+    // The limits the car's last command set in the inverter (ControlCommand).
+    [[nodiscard]] double power_cap() const;
+    [[nodiscard]] double regen_fraction() const;
 
 private:
     struct Impl;

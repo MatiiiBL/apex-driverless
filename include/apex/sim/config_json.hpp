@@ -5,6 +5,7 @@
 #include "apex/sim/sensors.hpp"
 #include "apex/sim/track_gen.hpp"
 #include "apex/sim/track_rules.hpp"
+#include "apex/sim/world.hpp"
 
 // JSON forms of the sim module's configs (docs/design.md, section 5): objects keyed by field
 // name; on reading, missing keys keep their defaults and unknown keys throw
@@ -28,5 +29,8 @@ void to_json(nlohmann::json& j, const TrackRules& rules);
 void from_json(const nlohmann::json& j, TrackRules& rules);
 void to_json(nlohmann::json& j, const TrackGenOptions& options);
 void from_json(const nlohmann::json& j, TrackGenOptions& options);
+// {"tyre_thermal": {...}, "battery": {...}} (apex/core/powertrain.hpp).
+void to_json(nlohmann::json& j, const PowertrainTruthConfig& config);
+void from_json(const nlohmann::json& j, PowertrainTruthConfig& config);
 
 }  // namespace apex::sim

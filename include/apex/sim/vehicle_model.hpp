@@ -2,9 +2,11 @@
 
 #include <cstddef>
 #include <deque>
+#include <limits>
 
 #include <Eigen/Core>
 
+#include "apex/core/powertrain.hpp"
 #include "apex/core/types.hpp"
 #include "apex/core/vehicle.hpp"
 
@@ -59,6 +61,14 @@ struct TireForces {
 // max_power / vx, and their force tapers to zero over the last meter per second below
 // max_speed. Drive force is split by drive_split_front, brake force by brake_split_front.
 //
+// Race-strategy extensions (docs/strategy.md, sections 2.3 and 5.1), all inactive by default:
+// a per-axle grip scale multiplying mu (the tyres' temperature and wear, set by the World every
+// tick); the command's power_cap (W, at the wheels: the motors deliver at most
+// min(max_power, power_cap) / vx); and, with a battery model, the electrical drive limit
+// eta_drive min(power_cap, max_power_out, current limit) / vx in place of max_power / vx, and
+// the command's regen_fraction of the braking force carried by the motors through
+// drive_split_front instead of brake_split_front (up to the motors' regen limits).
+//
 // The car does not reverse: vx is clamped at zero, and at rest brakes and rolling resistance
 // hold it there. Integration is classic fourth-order Runge-Kutta with the actuator targets held
 // over the step.
@@ -82,6 +92,14 @@ public:
     // that actuator's previous target.
     void command(const ControlCommand& command);
 
+    // The tyres' grip multipliers (front, rear), from the tyre model. Throws
+    // std::invalid_argument unless both are positive and finite.
+    void set_grip_scale(double front, double rear);
+    // Enables the electrical drive limit and regen (when `battery.enabled`) at state of charge
+    // `soc`; the World updates the charge every tick.
+    void set_battery(const BatteryParams& battery, double soc);
+    void set_soc(double soc) { soc_ = soc; }
+
     // Advances by dt (s). Commands whose dead time has elapsed take effect at the start of the
     // step. dt must be positive and at most a few milliseconds; other values are ignored.
     void step(double dt = kStep);
@@ -92,6 +110,12 @@ public:
     [[nodiscard]] const TireForces& tire_forces() const { return forces_; }
     [[nodiscard]] const VehicleParams& params() const { return params_; }
     [[nodiscard]] double friction_scale() const { return friction_scale_; }
+    // At the current state: the total longitudinal force the tyres are asked for after the drive
+    // limit (N, positive driving) and the motors' share of it when braking (N, >= 0).
+    [[nodiscard]] double applied_force() const { return applied_force_; }
+    [[nodiscard]] double regen_force() const { return regen_force_; }
+    [[nodiscard]] double power_cap() const { return power_cap_; }
+    [[nodiscard]] double regen_fraction() const { return regen_fraction_; }
     // Steps whose result was not finite: the car was stopped where it stood. Always zero unless
     // something is badly wrong; tests check it.
     [[nodiscard]] std::size_t recoveries() const { return recoveries_; }
@@ -104,6 +128,8 @@ private:
         TireForces forces;
         double ax = 0.0;
         double ay = 0.0;
+        double applied = 0.0;
+        double regen = 0.0;
     };
     struct Pending {
         Time apply_at = 0.0;
@@ -126,6 +152,14 @@ private:
     std::deque<Pending> steer_queue_;
     std::deque<Pending> force_queue_;
     std::size_t recoveries_ = 0;
+    double grip_front_ = 1.0;
+    double grip_rear_ = 1.0;
+    BatteryParams battery_;  // disabled by default
+    double soc_ = 1.0;
+    double power_cap_ = std::numeric_limits<double>::infinity();
+    double regen_fraction_ = 0.0;
+    double applied_force_ = 0.0;
+    double regen_force_ = 0.0;
 };
 
 }  // namespace apex::sim

@@ -193,4 +193,14 @@ void from_json(const json& j, TrackGenOptions& options) {
     read_optional(j, "max_attempts", options.max_attempts);
 }
 
+void to_json(nlohmann::json& j, const PowertrainTruthConfig& c) {
+    j = {{"tyre_thermal", c.tyre}, {"battery", c.battery}};
+}
+
+void from_json(const nlohmann::json& j, PowertrainTruthConfig& c) {
+    reject_unknown_keys(j, {"tyre_thermal", "battery"}, "truth_models");
+    read_optional(j, "tyre_thermal", c.tyre);
+    read_optional(j, "battery", c.battery);
+}
+
 }  // namespace apex::sim

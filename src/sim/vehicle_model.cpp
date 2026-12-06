@@ -112,6 +112,8 @@ void VehicleModel::reset(const VehicleState& state, Time time) {
     forces_ = now.forces;
     state_.ax = now.ax;
     state_.ay = now.ay;
+    applied_force_ = now.applied;
+    regen_force_ = now.regen;
 }
 
 void VehicleModel::command(const ControlCommand& command) {
@@ -124,6 +126,24 @@ void VehicleModel::command(const ControlCommand& command) {
                                 std::clamp(command.accel * params_.mass, -params_.max_brake_force,
                                            params_.max_drive_force)});
     }
+    // Limits, not set points: they take effect at once. NaN keeps the previous value.
+    if (command.power_cap > 0.0) power_cap_ = command.power_cap;
+    if (std::isfinite(command.regen_fraction)) {
+        regen_fraction_ = std::clamp(command.regen_fraction, 0.0, 1.0);
+    }
+}
+
+void VehicleModel::set_grip_scale(double front, double rear) {
+    if (!finite_positive(front) || !finite_positive(rear)) {
+        throw std::invalid_argument("VehicleModel: grip scales must be positive");
+    }
+    grip_front_ = front;
+    grip_rear_ = rear;
+}
+
+void VehicleModel::set_battery(const BatteryParams& battery, double soc) {
+    battery_ = battery;
+    soc_ = soc;
 }
 
 void VehicleModel::apply_due_commands() {
@@ -138,7 +158,9 @@ void VehicleModel::apply_due_commands() {
 }
 
 double VehicleModel::drive_limit(double vx) const {
-    const double power_limit = params_.max_power / std::max(vx, kMinPowerSpeed);
+    const double v = std::max(vx, kMinPowerSpeed);
+    const double power_limit = battery_.enabled ? drive_force_limit(battery_, soc_, power_cap_, v)
+                                                : std::min(params_.max_power, power_cap_) / v;
     const double taper = std::clamp((params_.max_speed - vx) / kTopSpeedTaper, 0.0, 1.0);
     return std::min(params_.max_drive_force, power_limit) * taper;
 }
@@ -161,7 +183,15 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
     dx[kForce] = (force_target_ - x[kForce]) / p.drive_time_constant;
     double applied = x[kForce];
     if (applied > 0.0) applied = std::min(applied, drive_limit(vx));
-    const double split = applied >= 0.0 ? p.drive_split_front : p.brake_split_front;
+    double split = applied >= 0.0 ? p.drive_split_front : p.brake_split_front;
+    out.applied = applied;
+    if (applied < 0.0 && battery_.enabled && regen_fraction_ > 0.0) {
+        // The motors brake through the drive split, the hydraulics through the brake split.
+        const double brake = -applied;
+        out.regen = apex::regen_force(battery_, regen_fraction_, brake, std::max(vx, 0.0));
+        split =
+            (p.drive_split_front * out.regen + p.brake_split_front * (brake - out.regen)) / brake;
+    }
 
     // Normal loads, and the longitudinal force each axle can carry. The load transfer depends on
     // the traction-limited forces, which depend on the loads: one fixed-point pass settles it to
@@ -172,8 +202,8 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
         p.mass * kGravity * p.lr / length + p.aero_balance_front * downforce;
     const double static_rear =
         p.mass * kGravity * p.lf / length + (1.0 - p.aero_balance_front) * downforce;
-    const double mu_front = p.front_tire.mu * friction_scale_;
-    const double mu_rear = p.rear_tire.mu * friction_scale_;
+    const double mu_front = p.front_tire.mu * friction_scale_ * grip_front_;
+    const double mu_rear = p.rear_tire.mu * friction_scale_ * grip_rear_;
     double fx_front = split * applied;
     double fx_rear = (1.0 - split) * applied;
     for (int pass = 0; pass < 2; ++pass) {
@@ -282,6 +312,8 @@ void VehicleModel::step(double dt) {
     forces_ = now.forces;
     state_.ax = now.ax;
     state_.ay = now.ay;
+    applied_force_ = now.applied;
+    regen_force_ = now.regen;
 }
 
 }  // namespace apex::sim
