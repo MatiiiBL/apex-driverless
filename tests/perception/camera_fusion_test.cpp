@@ -198,6 +198,13 @@ TEST(CameraFusion, RejectsBadConfig) {
     config = CameraFusionConfig{};
     config.buffer_frames = 0;
     EXPECT_THROW(CameraFusion(config, CameraGeometry{}), std::invalid_argument);
+    // The geometry decides which cones the camera could have seen: it must be a real one.
+    CameraGeometry geometry;
+    geometry.horizontal_fov = 0.0;
+    EXPECT_THROW(CameraFusion(CameraFusionConfig{}, geometry), std::invalid_argument);
+    geometry = CameraGeometry{};
+    geometry.max_range = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_THROW(CameraFusion(CameraFusionConfig{}, geometry), std::invalid_argument);
 }
 
 }  // namespace
