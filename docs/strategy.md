@@ -310,7 +310,7 @@ with none feasible, the least energy, and the plan says it is infeasible). So ev
 checked exactly along the plan, and the grid's approximation can cost optimality but never
 feasibility.
 
-Measured cost (release build, Matías's Mac, niced, default grid of 75 actions, one of the
+Measured cost (release build, Apple M4 laptop, niced, default grid of 75 actions, one of the
 reference racelines of 316-472 m): 1.3-1.8 s for one solve (2250 lap simulations for the table
 plus 9 x 75 for the extraction), 5.0-7.5 s for the S2 sweep of 12 lambdas. That is wall time
 spent once when the raceline is ready (inside the existing `mission.raceline_delay` of 1 s of
@@ -564,7 +564,7 @@ up, asan and release, Linux and macOS); no new job. `make format-check` covers t
 
 ## 8. Results protocol
 
-All runs on Matías's Mac in the day: `nice -n 19`, sequential, one at a time, `load < 12`
+All runs on an Apple M4 laptop in the day: `nice -n 19`, sequential, one at a time, `load < 12`
 checked with `uptime` before each batch, release build. No sweeps, no
 `tools/run_evaluation.sh`.
 
@@ -737,20 +737,15 @@ What they say:
 - **Limits:** assumed tyre and battery parameters, no R0 calibration, one seed in S1, three in
   S2, three reference tracks, no competitor field (points are relative to the best run shown).
 
-## 11. Open decisions for Matías
+## 11. Open questions
 
-1. The DC scores no energy. Is S2 (an assumed energy-limited trackdrive with a hypothetical
-   efficiency score) the right way to show the energy trade-off, or should the scenario instead
-   be the EV-class Endurance distance (22 km, D 7.1.3) driven autonomously?
-2. Pack size, efficiencies and tyre parameters are class-typical assumptions. If a real team's
-   numbers are available (with permission), they would replace them.
-3. Whether the strategy uses truth-free software estimates only (current design) or simulated
-   energy-meter and tyre-temperature sensors (section 5.2 option).
-4. The 0.75 grip-use limit makes every strategy car 6.0-7.4 % slower than the stock car, which hit
-   no cones in one run per track. Keep it, lower it to the stock car's effective use, or settle
-   it with a multi-seed cone study (a longer batch, to schedule when the Mac is free)?
-5. Whether to run R0 (one observe-only calibration run) and a tighter S2 budget (about 550 Wh)
-   so the energy constraint binds, before the numbers go in the portfolio.
+- Whether an energy-limited trackdrive with a hypothetical efficiency score (S2) or the EV-class
+  Endurance distance (22 km, D 7.1.3) is the better scenario for showing the energy trade-off.
+- Whether the 0.75 grip-use limit is too conservative on cold tyres; this needs a multi-seed cone
+  study, not one run per track.
+- Calibration: R0 (one observe-only calibration run) and a tighter S2 budget (about 550 Wh) so the
+  energy constraint binds have not been run. Tyre and battery parameters are class-typical
+  assumptions, not measured values.
 
 ## Sources
 
