@@ -144,7 +144,10 @@ private:
             stage_begin_[k] = inequalities_.size();
             for (std::size_t j = 0; j < stage.constraints.size(); ++j) {
                 const LinearConstraint<Nx, Nu>& c = stage.constraints[j];
-                if (std::isnan(c.lower) || std::isnan(c.upper)) return QpStatus::InvalidProblem;
+                if (!c.c.allFinite() || !c.d.allFinite() || std::isnan(c.lower) ||
+                    std::isnan(c.upper)) {
+                    return QpStatus::InvalidProblem;
+                }
                 crossed_bounds = crossed_bounds || c.lower > c.upper;
                 if (c.upper < kInfinity) inequalities_.push_back({k, j, 1.0, c.upper});
                 if (c.lower > -kInfinity) inequalities_.push_back({k, j, -1.0, -c.lower});

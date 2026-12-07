@@ -203,6 +203,31 @@ TEST(InteriorPoint, RejectsInvalidProblems) {
     EXPECT_TRUE(solution.x.empty());
 }
 
+// Non-finite data is InvalidProblem (ocp_qp.hpp, docs/control.md), constraint rows included: a
+// NaN or infinite coefficient used to give NumericalError and leave the initial iterate behind.
+TEST(InteriorPoint, RejectsNonFiniteConstraintRows) {
+    InteriorPointSolver<2, 1> solver;
+    OcpSolution<2, 1> solution;
+    OcpQp<2, 1> problem;
+    problem.stages.resize(3);
+    qp::LinearConstraint<2, 1> row;
+    row.upper = 1.0;
+    row.c(0) = std::numeric_limits<double>::quiet_NaN();
+    problem.stages[1].constraints.push_back(row);
+    EXPECT_EQ(solver.solve(problem, solution), QpStatus::InvalidProblem);
+    EXPECT_TRUE(solution.x.empty());
+
+    problem.stages[1].constraints[0].c(0) = std::numeric_limits<double>::infinity();
+    EXPECT_EQ(solver.solve(problem, solution), QpStatus::InvalidProblem);
+
+    problem.stages[1].constraints[0].c(0) = 1.0;
+    problem.stages[1].constraints[0].d(0) = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_EQ(solver.solve(problem, solution), QpStatus::InvalidProblem);
+
+    problem.stages[1].constraints[0].d(0) = 0.0;
+    EXPECT_TRUE(usable(solver.solve(problem, solution)));
+}
+
 TEST(InteriorPoint, ReportsNonConvexInputCost) {
     OcpQp<2, 1> problem;
     problem.stages.resize(3);
