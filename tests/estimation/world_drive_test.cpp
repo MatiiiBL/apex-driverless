@@ -1,6 +1,7 @@
 #include "apex/estimation/eval/world_drive.hpp"
 
 #include <cmath>
+#include <stdexcept>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -208,6 +209,24 @@ TEST(StateEstimator, TracksTheSimulatedCarWithThePerceptionInTheLoop) {
     EXPECT_LT(e.lap1_position_rms, 0.08);
     EXPECT_LT(e.racing_position_rms, 0.08);
     EXPECT_EQ(e.final_landmarks, e.map.landmarks);
+}
+
+TEST(WorldRun, RejectsAProfileThatCannotBeDriven) {
+    const Track track = make_oval_track();
+    const sim::WorldConfig config;
+    const SyntheticSensors sensors;
+    DriveProfile profile;
+    profile.laps = 0;
+    EXPECT_THROW((void)make_world_run(track, config, profile, sensors), std::invalid_argument);
+    profile = {};
+    profile.max_brake = 0.0;
+    EXPECT_THROW((void)make_world_run(track, config, profile, sensors), std::invalid_argument);
+    profile = {};
+    profile.hold_at_start = -1.0;
+    EXPECT_THROW((void)make_world_run(track, config, profile, sensors), std::invalid_argument);
+    SyntheticSensors early;
+    early.latency = -0.01;  // observations delivered before their scan
+    EXPECT_THROW((void)make_world_run(track, config, DriveProfile{}, early), std::invalid_argument);
 }
 
 }  // namespace
