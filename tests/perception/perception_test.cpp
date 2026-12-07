@@ -427,7 +427,11 @@ TEST(ConePerception, DropsAndCountsConesWhoseCovarianceOverflows) {
 
 // Cones at exactly the same range come out in one order, by y then x, whatever the order of
 // the returns (and so of the clusters). Four mirror images of one cone's returns about a
-// 360-degree LiDAR mounted at the body origin are at bit-identical ranges.
+// 360-degree LiDAR mounted at the body origin are at bit-identical ranges if the ground plane
+// is exactly level. A fitted plane is not: its slopes are rounding noise (~1e-18), enough to
+// round a return's height (a float) up at +x and down at -x when it falls on a tie, which puts
+// the images 1e-9 m apart (it did on x86-64, where no multiply-add is fused). So the scan holds
+// only the cones' returns: too few seeds for a fit, and the fallback plane's slopes are zero.
 TEST(ConePerception, OrdersConesAtEqualRangesTheSameWhateverTheReturnOrder) {
     Scene scene;
     scene.rig.lidar.mount.x() = 0.0;
@@ -435,8 +439,6 @@ TEST(ConePerception, OrdersConesAtEqualRangesTheSameWhateverTheReturnOrder) {
     scene.rig.lidar.azimuth_max = kPi;
     scene.cones = {{0, {8.0, 1.5}, ConeColor::Blue}};
     const LidarScan one = scan_of(scene, 15, 0.0, {.range_sigma = 0.0, .dropout = 0.0});
-    LidarScan ground = one;
-    std::erase_if(ground.points, [](const LidarPoint& p) { return p.truth_id >= 0; });
     // Cone id k is the image with x and y signs (k & 1 ? -1 : 1, k & 2 ? -1 : 1).
     auto image = [&](std::int32_t k) {
         std::vector<LidarPoint> points;
@@ -447,13 +449,15 @@ TEST(ConePerception, OrdersConesAtEqualRangesTheSameWhateverTheReturnOrder) {
         return points;
     };
     auto observe = [&](const std::vector<std::int32_t>& order) {
-        LidarScan scan = ground;
+        LidarScan scan;
         for (const std::int32_t k : order) {
             const std::vector<LidarPoint> points = image(k);
             scan.points.insert(scan.points.end(), points.begin(), points.end());
         }
         ConePerception perception(PerceptionConfig{}, scene.rig);
-        return perception.on_lidar(scan, 0.0);
+        ConeObservations observations = perception.on_lidar(scan, 0.0);
+        EXPECT_EQ(perception.stats().ground_fallbacks, 1U) << "the plane must be the level one";
+        return observations;
     };
     for (const std::vector<std::int32_t>& order :
          {std::vector<std::int32_t>{0, 1, 2, 3}, std::vector<std::int32_t>{3, 2, 1, 0},
