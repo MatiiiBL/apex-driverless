@@ -214,6 +214,33 @@ TEST(InteriorPoint, ReportsNonConvexInputCost) {
     EXPECT_EQ(solver.solve(problem, solution), QpStatus::NumericalError);
 }
 
+// Finite data can still overflow: here the first iterate's residuals are infinite. The solver
+// reports a numerical error (not usable) after no completed iteration, and a later problem
+// solves as if on a fresh solver.
+TEST(InteriorPoint, ReportsOverflowingResidualsAsANumericalError) {
+    OcpQp<2, 1> problem;
+    problem.stages.resize(3);
+    problem.x0 << 1e200, 0.0;
+    for (auto& stage : problem.stages) stage.Q = 1e200 * Eigen::Matrix2d::Identity();
+    InteriorPointSolver<2, 1> solver;
+    OcpSolution<2, 1> solution;
+    const QpStatus status = solver.solve(problem, solution);
+    EXPECT_EQ(status, QpStatus::NumericalError);
+    EXPECT_EQ(solution.status, status);
+    EXPECT_FALSE(qp::usable(status));
+    EXPECT_EQ(solution.iterations, 0);
+
+    Rng rng(5);
+    const OcpQp<2, 1> sane = testing::random_ocp_qp<2, 1>(rng, {});
+    InteriorPointSolver<2, 1> fresh_solver;
+    OcpSolution<2, 1> after;
+    OcpSolution<2, 1> fresh;
+    ASSERT_EQ(solver.solve(sane, after), QpStatus::Solved);
+    ASSERT_EQ(fresh_solver.solve(sane, fresh), QpStatus::Solved);
+    EXPECT_EQ(after.iterations, fresh.iterations);
+    for (std::size_t k = 0; k < fresh.u.size(); ++k) EXPECT_EQ(after.u[k], fresh.u[k]);
+}
+
 TEST(InteriorPoint, IterationLimit) {
     Rng rng(3);
     const OcpQp<6, 3> problem = testing::random_ocp_qp<6, 3>(rng, {});
