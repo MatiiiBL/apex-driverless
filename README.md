@@ -283,7 +283,8 @@ Clang, in release and AddressSanitizer + UBSan builds, and runs the sweep's thre
 ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 103 tests).
 
 Coverage is measured locally with Clang's source-based coverage: `cmake --workflow --preset
-coverage` (an `-O0` build; about 35 min on three cores of an M4), then `tools/coverage.sh` for the
+coverage` (an `-O0` build; 18-35 min on three cores of an M4,
+depending on load), then `tools/coverage.sh` for the
 per-file report (`--html` for annotated sources). On 2026-12-07 it was 98.3% of lines, 97.1% of
 functions and 87.1% of branches of `src/`, `include/` and `apps/`. It is not a CI job: the
 unoptimized suite is too slow for a cheap run.

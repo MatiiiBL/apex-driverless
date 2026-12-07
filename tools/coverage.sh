@@ -2,7 +2,7 @@
 # Line/region coverage of apex's own code (src/, include/, apps/) from the `coverage` preset.
 #   cmake --workflow --preset coverage
 #   tools/coverage.sh            # per-file summary; tools/coverage.sh --html writes build/coverage/html
-# The -O0 suite takes about 35 min on 3 cores of an M4, so it is local only, not a CI job.
+# The -O0 suite takes 18-35 min on 3 cores of an M4 (load-dependent), so it is local only, not a CI job.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 build=build/coverage
