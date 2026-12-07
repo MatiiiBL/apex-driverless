@@ -8,7 +8,7 @@ internals; this one explains how they fit.
 
 ## 1. The mission
 
-The car races an FS *trackdrive*: ten laps of a closed circuit it has never seen, marked only by
+The car races an FS *trackdrive*: ten laps of a closed circuit it has no map of, marked only by
 cones: blue on the left, yellow on the right, four big orange cones at the timekeeping line. It
 starts at rest, staged 6 m behind that line.
 

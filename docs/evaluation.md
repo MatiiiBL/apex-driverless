@@ -1,6 +1,6 @@
 # Evaluation
 
-How well does the car race a track it has never seen? This document answers with the
+How well does the car race a track it starts with no map of? This document answers with the
 experiments of docs/design.md, section 8: the full stack on a fixed set of tracks and seeds,
 compared run for run with the same car given perfect perception and state, and ablations of the
 controller, the oracles, sensor noise, latency and grip. How a run is executed and scored, and
@@ -10,7 +10,8 @@ in [stack.md](stack.md). Every table here comes from `results/runs/`, every figu
 
 ![The default car on the mixed layout: the map after lap 1 and the path of all ten laps](img/evaluation-replay.png)
 
-**In short.** On eleven unseen tracks with three seeds each, the full stack finished all 33
+**In short.** On eleven tracks with three seeds each, every run starting with no map (the
+parameters were tuned on these or overlapping tracks, so they are not held out), the full stack finished all 33
 ten-lap runs without knocking a cone or leaving the track, and so did the same car given perfect
 perception and state. It maps every cone on lap 1 (median error 1.4 cm, no false or duplicate
 landmark), matched none of 1.33 million observations to the wrong landmark, then races laps that

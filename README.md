@@ -4,10 +4,10 @@
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**A from-scratch C++20 Formula Student Driverless stack (perception, EKF-SLAM, raceline planning, MPC) and its simulator: it maps an unseen cone track on lap 1, then races within 0.18 % of a perfect-information oracle.**
+**A from-scratch C++20 Formula Student Driverless stack (perception, EKF-SLAM, raceline planning, MPC) and its simulator: it maps a cone track on lap 1 starting with no map, then races within 0.18 % (racing-lap time) of the same car given perfect perception and state.**
 
 An autonomous racing stack for a Formula Student Driverless car, written from scratch in C++20,
-with the simulator it races in. The car is staged on a track it has never seen, marked only by
+with the simulator it races in. The car is staged on a track with no map, marked only by
 blue and yellow cones. On lap 1 it detects the cones with a LiDAR and a camera, builds a map
 while localizing in it (EKF-SLAM), and drives a path planned through the cones it has seen so
 far. Back at the line it closes the map, computes a minimum-curvature raceline and the fastest
@@ -24,8 +24,9 @@ OSQP, which is used only to check the two QP solvers in tests and benchmarks.
 ## Results
 
 The full stack against the same car given perfect perception and perfect state (the *oracle*),
-on eleven tracks it has never seen (8 generated circuits and 3 reference layouts) with three
-seeds each. Every number comes from [`results/runs/`](results/runs/) and is explained in
+on eleven tracks (8 generated circuits and 3 reference layouts) with three seeds each, every run
+starting with no map. Parameters were tuned on these or overlapping tracks, so this is not a
+held-out test (see Limitations). Every number comes from [`results/runs/`](results/runs/) and is explained in
 [docs/evaluation.md](docs/evaluation.md).
 
 | | Full stack | Oracle |
@@ -33,7 +34,7 @@ seeds each. Every number comes from [`results/runs/`](results/runs/) and is expl
 | Ten-lap runs completed | **33 / 33** | 33 / 33 |
 | Cones knocked, off-course excursions | **0, 0** | 0, 0 |
 | Lap 1, exploring (mean) | **36.75 s** | 36.91 s |
-| Racing lap, laps 2-10 (mean) | **23.83 s** | 23.79 s |
+| Racing lap, laps 2-10 (mean) | **23.83 s** | 23.78 s |
 | Gap to the oracle per racing lap | **0.04 s (0.18 %)** | |
 | Laps 3-10 against the raceline's predicted lap time | 0.14-0.41 % slower | 0.07-0.15 % slower |
 
@@ -42,12 +43,12 @@ seeds each. Every number comes from [`results/runs/`](results/runs/) and is expl
 | Map after lap 1 | One landmark per cone on every track (109-216 cones), no duplicates, every color right; **1.4 cm** median RMS error |
 | Localization | 2.7 cm RMS while mapping, **1.8 cm** while racing (medians) |
 | Data association | **100 % precision** over 1.33 million matches, 99.3 % recall |
-| Path tracking (MPC) | **2.8 cm** RMS lateral error while racing, against 10.5 cm for Stanley and 11.6 cm for pure pursuit |
+| Path tracking (MPC) | **2.8 cm** RMS lateral error while racing. In a separate 12-run ablation: MPC 3.1 cm, Stanley 10.5 cm, pure pursuit 11.6 cm |
 | Compute, one core of an Apple M4 | Every module inside its budget at p99. MPC 358 µs (budget 2 ms), perception 302 µs (10 ms), cone update 554 µs (5 ms), exploration plan 107 µs (10 ms), raceline 14-38 ms (2 s). The whole loop runs 43.0× faster than real time |
 | Robustness | Every run finishes with no penalty from noiseless sensors to **2×** the default noise, with 4× the processing latency, with twice the actuator delay (even when the MPC is not told), and with 20 % less grip than the planner assumes. At **4×** the noise every run finishes, with 5 cones in 12 runs, all in racing laps. At 30 % less grip, 6 of 12 runs fail (see Limitations) |
 | Raceline | **9-10 % faster** than the track's centerline, keeping 0.2 m between the car's body and the cones |
 | Own QP solvers against OSQP | Raceline QP **13× faster** (10 ms vs 129 ms at 1e-9). MPC QP, a Riccati interior-point method, **4.7-6.7× faster** at horizons 20-60 |
-| Code | 21k lines of C++ (libraries and CLI), 13k lines of tests (583 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
+| Code | 23k lines of C++ (libraries and CLI), 14.5k lines of tests (582 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
 
 ![Mean speed per lap: lap 1 explores at 10.4 m/s, laps 2-10 race at 16 m/s](docs/img/evaluation-laps.png)
 
@@ -59,7 +60,7 @@ downloads the four dependencies, pinned by checksum.
 
 ```sh
 git clone https://github.com/MatiiiBL/apex-driverless.git && cd apex-driverless
-make check                     # format check, dev build, all 583 tests (1.5 min from a fresh clone)
+make check                     # format check, dev build, all 582 tests (1.5 min from a fresh clone)
 make PRESET=release build      # optimized build for runs and benchmarks
 
 # A random trackdrive circuit, and one full ten-lap run on a reference layout
@@ -146,7 +147,7 @@ single runs; whether that limit is too cautious needs a multi-seed study).
 
 - **C++20**, built with CMake (≥ 3.25, presets) and Ninja; GCC 14, Clang 18 and Apple Clang
 - **Eigen** for linear algebra, **nlohmann_json** for configs and results, **GoogleTest** for the
-  583 tests, **OSQP** only as a reference in tests and benchmarks (all fetched by CMake, pinned by checksum)
+  582 tests, **OSQP** only as a reference in tests and benchmarks (all fetched by CMake, pinned by checksum)
 - **Python** via [uv](https://docs.astral.sh/uv/) for plotting, the evaluation pipeline and clang-format
 - **three.js** (from a CDN) for the static 3D replay viewer
 - CI on GitHub Actions with ASan, UBSan and TSan
@@ -265,18 +266,18 @@ test.
 - **Deterministic runs.** All randomness goes through one seeded stream per consumer, nothing
   reads the wall clock to decide, and each run uses one thread. A sweep gives the same results
   on 1 or 8 threads, and a failure is reproduced with one line of JSON.
-- **Measure against the car with perfect information.** Every evaluation run is paired with
+- **Measure against the car with perfect perception and state.** Every evaluation run is paired with
   the same track and seed given perfect perception and state, which separates what sensing
   costs (0.04 s a lap) from what planning and control cost.
 
 ## Testing
 
 `make check` runs clang-format, the dev build (`-O2`, assertions on, every warning an error) and
-all 583 tests. These cover each module's unit tests, the reference oracles above, and
+all 582 tests (583 on an Apple-silicon release build, which adds a golden-output check). These cover each module's unit tests, the reference oracles above, and
 closed-loop runs of the full stack that must finish two laps with no penalty. The suite runs
 in about 7 s on three cores. CI runs it on Ubuntu with GCC 14 and Clang 18 and on macOS with Apple
 Clang, in release and AddressSanitizer + UBSan builds, and runs the sweep's thread pool under
-ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 93 tests).
+ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 99 tests).
 
 ## Repository layout
 
@@ -298,8 +299,15 @@ docs/                    design.md (the contract), one document per module, eval
   knocked cones stay put, sensor noise is Gaussian, and the tire model has no temperature or
   wear. The errors measured here are those of this world, not of a real track.
 - **The grip is assumed known.** The planner races at 70 % of the tires' nominal grip and does
-  not adapt to the track. On a track with 30 % less grip than nominal, 6 of 12 runs fail (three
-  leave the track, three stall), and the others knock 20-35 cones.
+  not adapt to the track. On a track with 30 % less grip than nominal, 6 of 12 runs fail (two
+  leave the track, four stall), and the others knock 19-33 cones.
+- **The evaluation tracks are not held out.** Each run starts with no map, but exploration
+  weights, controller defaults and an estimation parameter were tuned on these or overlapping tracks
+  ([docs/planning.md](docs/planning.md), [docs/control.md](docs/control.md),
+  [docs/estimation.md](docs/estimation.md)). Results on fresh tracks may be worse.
+- **The oracle is not an optimum.** It is the same planner and controller given perfect
+  perception and state; it still explores lap 1 without a map. The 0.18 % gap measures what
+  sensing and estimation cost, not distance from the fastest possible lap.
 - **33 baseline runs show typical behavior, not rare failures.** About one MPC command in 100,000
   reaches the QP solver's iteration limit and falls back to a safe command, so far without a
   penalty.
