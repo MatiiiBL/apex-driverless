@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(APEX_BUILD_TESTS "Build the test suites" ${PROJECT_IS_TOP_LEVEL})
 option(APEX_BUILD_BENCHMARKS "Build the benchmarks (meaningful in Release only)" OFF)
 option(APEX_SANITIZE "Instrument everything with AddressSanitizer + UBSan" OFF)
+option(APEX_COVERAGE "Instrument everything for clang source-based coverage (llvm-cov)" OFF)
 option(APEX_WARNINGS_AS_ERRORS "Treat compiler warnings in apex code as errors" ON)
 # OSQP is the reference QP solver that the planning and control solvers are checked and
 # benchmarked against. Library code never links it; only tests and benchmarks do.
@@ -25,6 +26,13 @@ if(APEX_SANITIZE)
     add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all
         -fno-omit-frame-pointer)
     add_link_options(-fsanitize=address,undefined)
+endif()
+
+# Coverage is directory-wide for the same reason. Clang only: the report uses llvm-cov
+# (tools/coverage.sh).
+if(APEX_COVERAGE)
+    add_compile_options(-fprofile-instr-generate -fcoverage-mapping)
+    add_link_options(-fprofile-instr-generate)
 endif()
 
 include(cmake/Dependencies.cmake)

@@ -39,7 +39,8 @@ function(apex_tests module)
     target_link_libraries(${target} PRIVATE ${ARG_DEPS} apex_warnings GTest::gtest_main)
     target_compile_definitions(${target} PRIVATE
         APEX_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
-        $<$<BOOL:${APEX_SANITIZE}>:APEX_SANITIZE=1>)
+        $<$<BOOL:${APEX_SANITIZE}>:APEX_SANITIZE=1>
+        $<$<BOOL:${APEX_COVERAGE}>:APEX_COVERAGE=1>)
     gtest_discover_tests(${target}
         PROPERTIES LABELS ${module}
         DISCOVERY_TIMEOUT 60)
