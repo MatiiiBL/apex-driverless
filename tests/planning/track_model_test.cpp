@@ -9,6 +9,7 @@
 #include <gtest/gtest.h>
 
 #include "apex/core/angles.hpp"
+#include "apex/core/geometry.hpp"
 #include "apex/planning/planning.hpp"
 #include "apex/sim/track_gen.hpp"
 
@@ -211,6 +212,50 @@ TEST(TrackModel, RejectsInvalidConfig) {
     config = {};
     config.max_lateral = config.min_lateral;
     EXPECT_THROW((void)build_track_model(lap.map, lap.drive, config), std::invalid_argument);
+}
+
+// A hand-made lap along a closed path: a cone 1.75 m to either side every 3 m, the car driving
+// along the path itself.
+Lap lap_along(const std::vector<Vec2>& loop) {
+    const Trajectory path = Trajectory::from_waypoints(loop, true, 0.5);
+    Lap lap;
+    for (const TrajectoryPoint& p : path.points()) {
+        lap.drive.push_back({p.position.x(), p.position.y(), p.yaw});
+    }
+    lap.drive.push_back(lap.drive.front());
+    for (double s = 0.0; s < path.length(); s += 3.0) {
+        const TrajectoryPoint p = path.at(s);
+        const Vec2 left = left_normal(heading_vector(p.yaw));
+        for (const auto& [side, color] :
+             {std::pair{1.0, ConeColor::Blue}, std::pair{-1.0, ConeColor::Yellow}}) {
+            MapCone cone;
+            cone.id = static_cast<std::int32_t>(lap.map.cones.size());
+            cone.position = p.position + side * 1.75 * left;
+            cone.color = color;
+            cone.color_votes[index_of(color)] = 5;
+            lap.map.cones.push_back(cone);
+        }
+    }
+    return lap;
+}
+
+// A lap that crosses itself (a figure eight, driven from the tip of one lobe) gives cone lines
+// that cross where it does: no model. The same construction on a simple loop gives one.
+TEST(TrackModel, FailsWhereTheLapCrossesItself) {
+    std::vector<Vec2> ellipse;
+    std::vector<Vec2> eight;
+    for (double t = 0.0; t < kTwoPi - 1e-9; t += kTwoPi / 200.0) {
+        ellipse.emplace_back(30.0 * std::cos(t), 20.0 * std::sin(t));
+        eight.emplace_back(25.0 * std::cos(t), 12.5 * std::sin(2.0 * t));
+    }
+    const Lap simple = lap_along(ellipse);
+    EXPECT_TRUE(build_track_model(simple.map, simple.drive, {}).has_value());
+    const Lap crossing = lap_along(eight);
+    testing::internal::CaptureStderr();
+    const std::optional<TrackModel> model = build_track_model(crossing.map, crossing.drive, {});
+    const std::string warning = testing::internal::GetCapturedStderr();
+    EXPECT_FALSE(model.has_value());
+    EXPECT_NE(warning.find("the cone lines cross"), std::string::npos) << warning;
 }
 
 }  // namespace
