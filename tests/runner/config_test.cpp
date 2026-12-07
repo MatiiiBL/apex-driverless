@@ -1,6 +1,8 @@
 #include "apex/runner/config.hpp"
 
+#include <limits>
 #include <stdexcept>
+#include <string>
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
@@ -9,6 +11,17 @@ namespace apex::runner {
 namespace {
 
 using nlohmann::json;
+
+// The message of the std::invalid_argument `f` throws, or "" when it does not throw.
+template <class F>
+std::string error_of(F&& f) {
+    try {
+        f();
+    } catch (const std::invalid_argument& e) {
+        return e.what();
+    }
+    return "";
+}
 
 TEST(RunConfig, DefaultsMatchTheDesign) {
     const RunConfig config = json::object().get<RunConfig>();
@@ -96,6 +109,12 @@ TEST(TrackSpec, EachForm) {
     for (const TrackSpec& spec : {json({{"seed", 3}}).get<TrackSpec>(), oval}) {
         EXPECT_EQ(json(spec), json(json(spec).get<TrackSpec>()));
     }
+    // Each complete form is written back exactly as it was read (a saved config reloads).
+    for (const json& form :
+         {json({{"seed", 3}}), json({{"layout", "hairpins"}}), json({{"file", "a.json"}}),
+          json({{"oval", {{"straight", 30.0}, {"radius", 15.0}}}})}) {
+        EXPECT_EQ(json(form.get<TrackSpec>()), form) << form;
+    }
 }
 
 TEST(TrackSpec, ExactlyOneSource) {
@@ -123,6 +142,53 @@ TEST(RunConfig, ValidateNamesTheProblem) {
     config = RunConfig{};
     config.dnf.time_limit = -1.0;
     EXPECT_THROW(validate(config), std::invalid_argument);
+}
+
+TEST(RunConfig, SectionsThatAreNotObjectsAreNamed) {
+    EXPECT_EQ(error_of([] { (void)json::parse(R"({"latency": 0.05})").get<RunConfig>(); }),
+              "latency: expected a JSON object");
+    EXPECT_EQ(error_of([] { (void)json::parse(R"({"track": "oval"})").get<RunConfig>(); }),
+              "track: expected a JSON object");
+    EXPECT_EQ(error_of([] { (void)json::parse(R"({"track": {"oval": 12}})").get<RunConfig>(); }),
+              "track.oval: expected a JSON object");
+}
+
+TEST(RunConfig, ValidateRejectsBadNoiseScaleAndOracleSettings) {
+    RunConfig config;
+    config.sensor_noise_scale = 0.0;  // noise-free sensors are a valid experiment
+    EXPECT_EQ(error_of([&] { validate(config); }), "");
+    for (const double scale : {-0.5, std::numeric_limits<double>::quiet_NaN(),
+                               std::numeric_limits<double>::infinity()}) {
+        config.sensor_noise_scale = scale;
+        EXPECT_EQ(error_of([&] { validate(config); }),
+                  "sensor_noise_scale must be finite and non-negative")
+            << scale;
+    }
+
+    const std::string oracle_error =
+        "perception_oracle: max_range and min_points must be positive and the ground threshold "
+        "non-negative";
+    config = RunConfig{};
+    config.perception_oracle.ground_threshold = 0.0;  // the bound is inclusive
+    EXPECT_EQ(error_of([&] { validate(config); }), "");
+    config.perception_oracle.ground_threshold = -0.01;
+    EXPECT_EQ(error_of([&] { validate(config); }), oracle_error);
+    config = RunConfig{};
+    config.perception_oracle.max_range = 0.0;
+    EXPECT_EQ(error_of([&] { validate(config); }), oracle_error);
+    config = RunConfig{};
+    config.perception_oracle.min_points = 0;
+    EXPECT_EQ(error_of([&] { validate(config); }), oracle_error);
+}
+
+TEST(RunConfig, ValidateRejectsAnOvalWithoutPositiveLengths) {
+    // Caught with the rest of the config, before a run tries to build the track.
+    for (const char* text :
+         {R"({"track": {"oval": {"radius": 0}}})", R"({"track": {"oval": {"straight": -10}}})"}) {
+        const RunConfig config = json::parse(text).get<RunConfig>();
+        EXPECT_EQ(error_of([&] { validate(config); }), "track.oval: lengths must be positive")
+            << text;
+    }
 }
 
 TEST(ToTicks, WholeMilliseconds) {

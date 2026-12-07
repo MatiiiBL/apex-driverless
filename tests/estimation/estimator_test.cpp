@@ -329,6 +329,39 @@ TEST(StateEstimator, ConfirmsLandmarksAfterRepeatedDetectionsWithStableIds) {
     EXPECT_EQ(estimator.stats().associated, 6U);
 }
 
+// With confirm_detections = 1 a cone is a landmark from its first detection: the scan that
+// starts it confirms it and publishes it in the map, and the next scan associates it.
+TEST(StateEstimator, ConfirmsOnTheFirstDetectionWhenOneIsEnough) {
+    EstimatorConfig config;
+    config.slam.confirm_detections = 1;
+    StateEstimator estimator(config, VehicleParams{}, SensorRig{}, {});
+    const std::vector<Vec2> cones = {{5.0, 2.0}, {5.0, -2.0}, {9.0, 2.0}};
+    Time t = 0.0;
+    for (int i = 0; i < 2; ++i) {
+        for (int k = 0; k < 20; ++k) {
+            t += 0.005;
+            estimator.on_imu({t, 0.0, 0.0, 0.0});
+        }
+        estimator.on_cones(scan(t, cones));
+        // New landmarks are not associations; the next scan matches them.
+        const std::vector<std::int32_t> expected =
+            i == 0 ? std::vector<std::int32_t>{-1, -1, -1} : std::vector<std::int32_t>{0, 1, 2};
+        EXPECT_EQ(estimator.last_associations(), expected) << i;
+        const ConeMap& map = estimator.map();
+        ASSERT_EQ(map.cones.size(), cones.size()) << i;
+        for (std::size_t j = 0; j < map.cones.size(); ++j) {
+            EXPECT_EQ(map.cones[j].id, static_cast<std::int32_t>(j));
+            EXPECT_EQ(map.cones[j].truth_id, static_cast<std::int32_t>(j));
+            EXPECT_EQ(map.cones[j].observations, static_cast<std::uint32_t>(i + 1));
+            EXPECT_LT((map.cones[j].position - cones[j]).norm(), 0.05);
+        }
+    }
+    EXPECT_EQ(estimator.stats().tentatives_started, 3U);
+    EXPECT_EQ(estimator.stats().new_landmarks, 3U);
+    EXPECT_EQ(estimator.stats().associated, 3U);
+    EXPECT_EQ(estimator.stats().tentative_matches, 0U);
+}
+
 TEST(StateEstimator, DropsUnconfirmedClutter) {
     StateEstimator estimator({}, VehicleParams{}, SensorRig{}, {});
     Time t = 0.0;
@@ -394,6 +427,19 @@ TEST(StateEstimator, ConfigRoundTripsThroughJsonAndIsValidated) {
     invalid = {};
     invalid.slam.confirm_detections = 0;
     EXPECT_THROW(StateEstimator(invalid, VehicleParams{}, SensorRig{}, {}), std::invalid_argument);
+    invalid = {};
+    invalid.slam.min_landmark_separation = -0.1;
+    EXPECT_THROW(StateEstimator(invalid, VehicleParams{}, SensorRig{}, {}), std::invalid_argument);
+    invalid = {};
+    invalid.slam.recovery_scans = 0;
+    EXPECT_THROW(StateEstimator(invalid, VehicleParams{}, SensorRig{}, {}), std::invalid_argument);
+    invalid = {};
+    invalid.slam.recovery_min_observations = 0;
+    EXPECT_THROW(StateEstimator(invalid, VehicleParams{}, SensorRig{}, {}), std::invalid_argument);
+    // No minimum separation between landmarks is allowed.
+    EstimatorConfig unseparated;
+    unseparated.slam.min_landmark_separation = 0.0;
+    EXPECT_NO_THROW(StateEstimator(unseparated, VehicleParams{}, SensorRig{}, {}));
 }
 
 }  // namespace

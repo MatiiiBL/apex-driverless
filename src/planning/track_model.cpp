@@ -70,15 +70,6 @@ std::optional<TrackModel> fail(std::string_view reason) {
     return std::nullopt;
 }
 
-void check_config(const TrackModelConfig& c) {
-    const bool ok = c.reference_spacing > 0.0 && c.min_lateral >= 0.0 &&
-                    c.max_lateral > c.min_lateral && c.outlier_distance > 0.0 &&
-                    c.fill_spacing > 0.0 && c.fill_gap > 0.0 && c.max_gap >= c.fill_gap &&
-                    c.max_closure_gap > 0.0 && c.smoothing_wavelength > 0.0 &&
-                    c.width_wavelength > 0.0 && c.centerline_spacing > 0.0;
-    if (!ok) throw std::invalid_argument("build_track_model: invalid TrackModelConfig");
-}
-
 // The lap within the driven path, resampled every ~reference_spacing meters: from its first
 // pose to the point of its second half that comes closest to that pose again.
 std::optional<std::vector<Vec2>> driven_loop(std::span<const Pose2> path,
@@ -322,9 +313,18 @@ double timing_line_s(const ConeMap& map, const Trajectory& reference, const Vec2
 
 }  // namespace
 
+void validate(const TrackModelConfig& c) {
+    const bool ok = c.reference_spacing > 0.0 && c.min_lateral >= 0.0 &&
+                    c.max_lateral > c.min_lateral && c.outlier_distance > 0.0 &&
+                    c.fill_spacing > 0.0 && c.fill_gap > 0.0 && c.max_gap >= c.fill_gap &&
+                    c.max_closure_gap > 0.0 && c.smoothing_wavelength > 0.0 &&
+                    c.width_wavelength > 0.0 && c.centerline_spacing > 0.0;
+    if (!ok) throw std::invalid_argument("build_track_model: invalid TrackModelConfig");
+}
+
 std::optional<TrackModel> build_track_model(const ConeMap& map, std::span<const Pose2> driven_path,
                                             const TrackModelConfig& config) {
-    check_config(config);
+    validate(config);
     const std::optional<std::vector<Vec2>> loop = driven_loop(driven_path, config);
     if (!loop) return fail("the driven path does not close a lap");
     // Smoothed first: where the lap closes, the car passes its start a little to the side, and

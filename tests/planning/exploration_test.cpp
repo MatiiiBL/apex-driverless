@@ -285,12 +285,37 @@ TEST(ExplorationPlanner, StartsAlongTheCurveItIsIn) {
     EXPECT_LT(worst, 0.45);  // the hairpin's own curvature is 1/6 = 0.167
 }
 
+// With more cones in range than max_cones, the nearest are kept wherever the map lists them.
+// The map below lists the corridor's far cones first; capped at 8, the planner keeps the four
+// pairs out to 12 m, and its path ends at the last of them instead of at 24 m.
+TEST(ExplorationPlanner, KeepsTheNearestConesWhenThereAreTooMany) {
+    ConeMap map = corridor(24.0);
+    std::reverse(map.cones.begin(), map.cones.end());
+    ExplorationPlanner uncapped({}, VehicleParams{});
+    const std::optional<Trajectory> full = uncapped.plan(map, state_at({}, 0.0));
+    ASSERT_TRUE(full.has_value());
+    EXPECT_NEAR(full->length(), 24.0, 1.0);
+
+    ExplorationConfig config;
+    config.max_cones = 8;
+    ExplorationPlanner capped(config, VehicleParams{});
+    const std::optional<Trajectory> near = capped.plan(map, state_at({}, 0.0));
+    ASSERT_TRUE(near.has_value());
+    EXPECT_EQ((*near)[0].position, Vec2(0.0, 0.0));
+    EXPECT_NEAR(near->length(), 12.0, 1.0);
+    for (const TrajectoryPoint& p : near->points()) EXPECT_LT(std::abs(p.position.y()), 0.1);
+}
+
 TEST(ExplorationPlanner, RejectsInvalidConfig) {
     ExplorationConfig config;
     config.beam_width = 0;
     EXPECT_THROW(ExplorationPlanner(config, VehicleParams{}), std::invalid_argument);
     config = {};
     config.min_path_length = config.stop_margin;
+    EXPECT_THROW(ExplorationPlanner(config, VehicleParams{}), std::invalid_argument);
+    // The speed profile is only built per plan, on the per-message path, so it is checked here.
+    config = {};
+    config.speed.grip_factor = 0.0;
     EXPECT_THROW(ExplorationPlanner(config, VehicleParams{}), std::invalid_argument);
 }
 

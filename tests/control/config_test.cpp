@@ -1,4 +1,8 @@
+#include <cstddef>
+#include <functional>
+#include <limits>
 #include <stdexcept>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
@@ -65,6 +69,88 @@ TEST(ControllerConfig, InvalidValuesThrowAtConstruction) {
     VehicleParams broken;
     broken.mass = 0.0;
     EXPECT_THROW((void)make_controller(config, broken), std::invalid_argument);
+}
+
+// Every bound of the Stanley and MPC configs is checked at construction, and the limits
+// themselves are accepted (see the checks in src/control/stanley.cpp and
+// src/control/mpc_controller.cpp).
+TEST(ControllerConfig, StanleyAndMpcCheckEachBound) {
+    constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+    const VehicleParams params;
+    using StanleyChange = std::function<void(StanleyConfig&)>;
+    using MpcChange = std::function<void(MpcConfig&)>;
+    auto stanley = [&](const StanleyChange& change) {
+        ControllerConfig config;
+        config.kind = ControllerKind::Stanley;
+        change(config.stanley);
+        return make_controller(config, params);
+    };
+    auto mpc = [&](const MpcChange& change) {
+        ControllerConfig config;
+        config.kind = ControllerKind::Mpc;
+        change(config.mpc);
+        return make_controller(config, params);
+    };
+
+    const std::vector<StanleyChange> bad_stanley = {
+        [](StanleyConfig& c) { c.gain = 0.0; },
+        [](StanleyConfig& c) { c.gain = kNan; },
+        [](StanleyConfig& c) { c.softening_speed = 0.0; },
+        [](StanleyConfig& c) { c.yaw_damping = -0.01; },
+    };
+    for (std::size_t i = 0; i < bad_stanley.size(); ++i) {
+        EXPECT_THROW((void)stanley(bad_stanley[i]), std::invalid_argument) << "case " << i;
+    }
+    EXPECT_NO_THROW((void)stanley([](StanleyConfig& c) { c.yaw_damping = 0.0; }));
+
+    const std::vector<MpcChange> bad_mpc = {
+        [](MpcConfig& c) { c.horizon = 1; },
+        [](MpcConfig& c) { c.horizon = 201; },
+        [](MpcConfig& c) { c.step = 0.0; },
+        [](MpcConfig& c) { c.step = 0.51; },
+        [](MpcConfig& c) { c.step = kNan; },
+        [](MpcConfig& c) { c.weight_lateral = -0.01; },
+        [](MpcConfig& c) { c.weight_course = -0.01; },
+        [](MpcConfig& c) { c.weight_speed = -0.01; },
+        [](MpcConfig& c) { c.terminal_scale = -0.01; },
+        [](MpcConfig& c) { c.lateral_margin = -0.01; },
+        [](MpcConfig& c) { c.slack_linear = -0.01; },
+        [](MpcConfig& c) { c.fallback_plan_age = -0.01; },
+        [](MpcConfig& c) { c.weight_steer_rate = 0.0; },
+        [](MpcConfig& c) { c.weight_accel = 0.0; },
+        [](MpcConfig& c) { c.slack_quadratic = 0.0; },
+        [](MpcConfig& c) { c.grip_fraction = 0.0; },
+        [](MpcConfig& c) { c.grip_fraction = 1.01; },
+        [](MpcConfig& c) { c.sqp_iterations = 0; },
+        [](MpcConfig& c) { c.initial_sqp_iterations = 0; },
+        [](MpcConfig& c) { c.max_qp_iterations = 0; },
+        [](MpcConfig& c) { c.qp_tolerance = 0.0; },
+        [](MpcConfig& c) { c.fallback_decel = 0.0; },
+        // The kinematic-to-dynamic blend needs 0 < kinematic_below < dynamic_above.
+        [](MpcConfig& c) { c.kinematic_below = 0.0; },
+        [](MpcConfig& c) { c.dynamic_above = c.kinematic_below; },
+    };
+    for (std::size_t i = 0; i < bad_mpc.size(); ++i) {
+        EXPECT_THROW((void)mpc(bad_mpc[i]), std::invalid_argument) << "case " << i;
+    }
+    const std::vector<MpcChange> limits = {
+        [](MpcConfig& c) { c.horizon = 2; },
+        [](MpcConfig& c) { c.horizon = 200; },
+        [](MpcConfig& c) { c.step = 0.5; },
+        [](MpcConfig& c) { c.grip_fraction = 1.0; },
+        [](MpcConfig& c) {
+            c.weight_lateral = 0.0;
+            c.weight_course = 0.0;
+            c.weight_speed = 0.0;
+            c.terminal_scale = 0.0;
+            c.lateral_margin = 0.0;
+            c.slack_linear = 0.0;
+            c.fallback_plan_age = 0.0;
+        },
+    };
+    for (std::size_t i = 0; i < limits.size(); ++i) {
+        EXPECT_NO_THROW((void)mpc(limits[i])) << "case " << i;
+    }
 }
 
 TEST(ControllerConfig, NamesItsKinds) {

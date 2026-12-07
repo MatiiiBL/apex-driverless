@@ -1,3 +1,4 @@
+#include <cmath>
 #include <limits>
 #include <stdexcept>
 
@@ -136,6 +137,34 @@ TEST(QpSolver, LargeDenseProblemConverges) {
         EXPECT_EQ(result.status, QpStatus::Solved) << "n = " << n;
         EXPECT_LE(result.iterations, 20U) << "n = " << n;
     }
+}
+
+// P only semidefinite, with a direction that neither P nor any bound or row constrains: the
+// Newton matrix is singular along it, and its Cholesky needs a small diagonal shift. Then
+// min 1/2 (x0 + x1 - 1)^2 has a line of minimizers, any of which will do. A variable in neither
+// the objective nor a constraint may take any value, but the shift must not blow it up.
+TEST(QpSolver, SemidefiniteProblemsWithFreeDirectionsAreSolved) {
+    QpProblem line;
+    line.P = MatrixXd::Ones(2, 2);
+    line.q = -VectorXd::Ones(2);
+    const QpResult on_line = solve_qp(line);
+    ASSERT_EQ(on_line.status, QpStatus::Solved);
+    EXPECT_NEAR(on_line.x.sum(), 1.0, 1e-9);
+    EXPECT_NEAR(on_line.objective, -0.5, 1e-12);
+
+    QpProblem idle;  // a linear program in x0 over [-2, 3]; x1 appears nowhere
+    idle.P = MatrixXd::Zero(2, 2);
+    idle.q = VectorXd(2);
+    idle.q << 1.0, 0.0;
+    idle.lower = VectorXd(2);
+    idle.lower << -2.0, -kInf;
+    idle.upper = VectorXd(2);
+    idle.upper << 3.0, kInf;
+    const QpResult lp = solve_qp(idle);
+    ASSERT_EQ(lp.status, QpStatus::Solved);
+    EXPECT_NEAR(lp.x[0], -2.0, 1e-7);
+    EXPECT_TRUE(std::isfinite(lp.x[1]));
+    EXPECT_LT(std::abs(lp.x[1]), 1.0);
 }
 
 TEST(QpSolver, InvalidBoundsAreReported) {

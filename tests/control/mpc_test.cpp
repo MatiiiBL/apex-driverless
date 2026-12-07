@@ -329,6 +329,31 @@ TEST(Mpc, BrakesWhenFacingAwayFromThePath) {
     EXPECT_LT(samples.back().truth.vx, 0.05);
 }
 
+// An estimate can be finite and still absurd (a diverged filter): predicting it through the
+// actuator delays overflows. That must count as an invalid input and give the safe braking
+// command, not a QP built on NaN, and must not poison the next call.
+TEST(Mpc, TreatsAnEstimateWhosePredictionOverflowsAsInvalid) {
+    const VehicleParams params;
+    MpcController mpc(MpcConfig{}, params);
+    const Trajectory line = testing::straight_reference({0.0, 0.0}, 0.0, 80.0, 8.0);
+    StateEstimate state;
+    state.valid = true;
+    state.pose = {10.0, 0.2, 0.0};
+    state.vx = 1e200;
+    const ControlCommand braking = mpc.compute(state, line, 0.0);
+    EXPECT_EQ(mpc.stats().invalid_inputs, 1U);
+    EXPECT_EQ(mpc.stats().solver_failures, 0U);
+    EXPECT_EQ(braking.steer, 0.0);
+    EXPECT_LT(braking.accel, 0.0);
+
+    state.vx = 8.0;
+    const ControlCommand next = mpc.compute(state, line, 0.02);
+    EXPECT_TRUE(std::isfinite(next.steer) && std::isfinite(next.accel));
+    EXPECT_EQ(mpc.stats().invalid_inputs, 1U);
+    EXPECT_EQ(mpc.stats().solver_failures, 0U);
+    EXPECT_FALSE(mpc.plan().empty());
+}
+
 // Near the grip limit the 60 ms of steering delay matter: predicting through them must help.
 TEST(Mpc, DeadTimeCompensationReducesTrackingError) {
     VehicleParams params;

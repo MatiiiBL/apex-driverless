@@ -147,5 +147,12 @@ TEST(RaceMonitor, RejectsATrackWithoutCenterline) {
     EXPECT_THROW(RaceMonitor(empty, VehicleParams{}), std::invalid_argument);
 }
 
+// A timekeeping line whose ends coincide has no direction to cross it in.
+TEST(RaceMonitor, RejectsATimekeepingLineWithoutLength) {
+    Track track = make_oval_track();
+    track.timing_line_right = track.timing_line_left;
+    EXPECT_THROW(RaceMonitor(track, VehicleParams{}), std::invalid_argument);
+}
+
 }  // namespace
 }  // namespace apex::sim

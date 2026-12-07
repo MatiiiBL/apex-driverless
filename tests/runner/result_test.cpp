@@ -53,5 +53,52 @@ TEST(RunResult, MissingLapsAreNull) {
     EXPECT_TRUE(j["racing_mean"].is_null());
 }
 
+TEST(RunResult, PowertrainOnlyWhenModelled) {
+    RunResult r;
+    EXPECT_FALSE(nlohmann::json(r).contains("powertrain"));  // existing results stay unchanged
+
+    // Distinct values throughout, so a field written under another's key shows.
+    PowertrainSummary p;
+    p.energy_wh = 410.0;
+    p.energy_total_wh = 425.0;
+    p.soc_end = 0.62;
+    p.t_tyre_max = 88.0;
+    p.wear_end = {0.011, 0.013};
+    LapPowertrain lap;
+    lap.lap = 2;
+    lap.time = 21.5;
+    lap.energy_wh = 41.0;
+    lap.max_p_out_kw = 79.5;
+    lap.max_t_tyre = 84.0;
+    lap.min_grip = 0.93;
+    lap.t_tyre_end = {71.0, 74.0};
+    lap.soc_end = 0.9;
+    p.laps = {lap};
+    r.powertrain = p;
+
+    const nlohmann::json j = r;
+    ASSERT_TRUE(j.contains("powertrain"));
+    const nlohmann::json& pt = j["powertrain"];
+    // The keys tools/strategy/compare.py reads.
+    EXPECT_DOUBLE_EQ(pt["energy_wh"].get<double>(), 410.0);
+    EXPECT_DOUBLE_EQ(pt["soc_end"].get<double>(), 0.62);
+    EXPECT_DOUBLE_EQ(pt["t_tyre_max"].get<double>(), 88.0);
+    EXPECT_DOUBLE_EQ(pt["energy_total_wh"].get<double>(), 425.0);
+    EXPECT_EQ(pt["wear_end"], nlohmann::json({0.011, 0.013}));
+    ASSERT_EQ(pt["laps"].size(), 1U);
+    const nlohmann::json& l = pt["laps"][0];
+    EXPECT_EQ(l["lap"], 2);
+    EXPECT_DOUBLE_EQ(l["time"].get<double>(), 21.5);
+    EXPECT_DOUBLE_EQ(l["energy_wh"].get<double>(), 41.0);
+    EXPECT_DOUBLE_EQ(l["max_p_out_kw"].get<double>(), 79.5);
+    EXPECT_DOUBLE_EQ(l["max_t_tyre"].get<double>(), 84.0);
+    EXPECT_DOUBLE_EQ(l["min_grip"].get<double>(), 0.93);
+    EXPECT_EQ(l["t_tyre_end"], nlohmann::json({71.0, 74.0}));  // front, rear
+    EXPECT_DOUBLE_EQ(l["soc_end"].get<double>(), 0.9);
+
+    // Simulated, so part of the deterministic result that runs are compared by.
+    EXPECT_EQ(deterministic_json(r)["powertrain"], pt);
+}
+
 }  // namespace
 }  // namespace apex::runner

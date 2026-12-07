@@ -203,6 +203,31 @@ TEST(InteriorPoint, RejectsInvalidProblems) {
     EXPECT_TRUE(solution.x.empty());
 }
 
+// Non-finite data is InvalidProblem (ocp_qp.hpp, docs/control.md), constraint rows included: a
+// NaN or infinite coefficient used to give NumericalError and leave the initial iterate behind.
+TEST(InteriorPoint, RejectsNonFiniteConstraintRows) {
+    InteriorPointSolver<2, 1> solver;
+    OcpSolution<2, 1> solution;
+    OcpQp<2, 1> problem;
+    problem.stages.resize(3);
+    qp::LinearConstraint<2, 1> row;
+    row.upper = 1.0;
+    row.c(0) = std::numeric_limits<double>::quiet_NaN();
+    problem.stages[1].constraints.push_back(row);
+    EXPECT_EQ(solver.solve(problem, solution), QpStatus::InvalidProblem);
+    EXPECT_TRUE(solution.x.empty());
+
+    problem.stages[1].constraints[0].c(0) = std::numeric_limits<double>::infinity();
+    EXPECT_EQ(solver.solve(problem, solution), QpStatus::InvalidProblem);
+
+    problem.stages[1].constraints[0].c(0) = 1.0;
+    problem.stages[1].constraints[0].d(0) = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_EQ(solver.solve(problem, solution), QpStatus::InvalidProblem);
+
+    problem.stages[1].constraints[0].d(0) = 0.0;
+    EXPECT_TRUE(usable(solver.solve(problem, solution)));
+}
+
 TEST(InteriorPoint, ReportsNonConvexInputCost) {
     OcpQp<2, 1> problem;
     problem.stages.resize(3);
@@ -212,6 +237,33 @@ TEST(InteriorPoint, ReportsNonConvexInputCost) {
     InteriorPointSolver<2, 1> solver;
     OcpSolution<2, 1> solution;
     EXPECT_EQ(solver.solve(problem, solution), QpStatus::NumericalError);
+}
+
+// Finite data can still overflow: here the first iterate's residuals are infinite. The solver
+// reports a numerical error (not usable) after no completed iteration, and a later problem
+// solves as if on a fresh solver.
+TEST(InteriorPoint, ReportsOverflowingResidualsAsANumericalError) {
+    OcpQp<2, 1> problem;
+    problem.stages.resize(3);
+    problem.x0 << 1e200, 0.0;
+    for (auto& stage : problem.stages) stage.Q = 1e200 * Eigen::Matrix2d::Identity();
+    InteriorPointSolver<2, 1> solver;
+    OcpSolution<2, 1> solution;
+    const QpStatus status = solver.solve(problem, solution);
+    EXPECT_EQ(status, QpStatus::NumericalError);
+    EXPECT_EQ(solution.status, status);
+    EXPECT_FALSE(qp::usable(status));
+    EXPECT_EQ(solution.iterations, 0);
+
+    Rng rng(5);
+    const OcpQp<2, 1> sane = testing::random_ocp_qp<2, 1>(rng, {});
+    InteriorPointSolver<2, 1> fresh_solver;
+    OcpSolution<2, 1> after;
+    OcpSolution<2, 1> fresh;
+    ASSERT_EQ(solver.solve(sane, after), QpStatus::Solved);
+    ASSERT_EQ(fresh_solver.solve(sane, fresh), QpStatus::Solved);
+    EXPECT_EQ(after.iterations, fresh.iterations);
+    for (std::size_t k = 0; k < fresh.u.size(); ++k) EXPECT_EQ(after.u[k], fresh.u[k]);
 }
 
 TEST(InteriorPoint, IterationLimit) {

@@ -21,13 +21,6 @@ using Eigen::Index;
 using Eigen::MatrixXd;
 using Eigen::VectorXd;
 
-void check_config(const RacelineConfig& c) {
-    const bool ok = c.step > 0.0 && c.safety_margin >= 0.0 && c.iterations >= 1 &&
-                    c.max_curvature >= 0.0 && c.regularization >= 0.0 && c.qp_max_iterations > 0 &&
-                    c.qp_tolerance > 0.0 && c.path_spacing > 0.0;
-    if (!ok) throw std::invalid_argument("optimize_raceline: invalid RacelineConfig");
-}
-
 // Points every ~step meters of arc length along the closed spline through `points`.
 std::vector<Vec2> resample_closed(std::span<const Vec2> points, double step) {
     std::vector<Vec2> result;
@@ -68,6 +61,13 @@ std::vector<double> distances_to(const Trajectory& path, std::span<const Vec2> l
 }
 
 }  // namespace
+
+void validate(const RacelineConfig& c) {
+    const bool ok = c.step > 0.0 && c.safety_margin >= 0.0 && c.iterations >= 1 &&
+                    c.max_curvature >= 0.0 && c.regularization >= 0.0 && c.qp_max_iterations > 0 &&
+                    c.qp_tolerance > 0.0 && c.path_spacing > 0.0;
+    if (!ok) throw std::invalid_argument("optimize_raceline: invalid RacelineConfig");
+}
 
 MinCurvatureQp min_curvature_qp(std::span<const Vec2> reference, std::span<const double> lower,
                                 std::span<const double> upper, double max_curvature,
@@ -158,7 +158,7 @@ MinCurvatureQp min_curvature_qp(std::span<const Vec2> reference, std::span<const
 
 Raceline optimize_raceline(const TrackModel& track, const VehicleParams& nominal,
                            const RacelineConfig& config, RacelineTrace* trace) {
-    check_config(config);
+    validate(config);
     if (!track.centerline.closed() || track.left.size() < 3 || track.right.size() < 3) {
         throw std::invalid_argument("optimize_raceline: the track model is not a closed track");
     }

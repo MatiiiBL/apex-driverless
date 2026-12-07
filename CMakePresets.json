@@ -51,13 +51,23 @@
                 "CMAKE_BUILD_TYPE": "Release",
                 "APEX_BUILD_BENCHMARKS": "ON"
             }
+        },
+        {
+            "name": "coverage",
+            "displayName": "Clang source-based coverage (-O0 -g; tools/coverage.sh)",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "APEX_COVERAGE": "ON"
+            }
         }
     ],
     "buildPresets": [
         { "name": "dev", "configurePreset": "dev" },
         { "name": "asan", "configurePreset": "asan" },
         { "name": "tsan", "configurePreset": "tsan" },
-        { "name": "release", "configurePreset": "release" }
+        { "name": "release", "configurePreset": "release" },
+        { "name": "coverage", "configurePreset": "coverage" }
     ],
     "testPresets": [
         {
@@ -79,7 +89,13 @@
             "configurePreset": "tsan",
             "environment": { "TSAN_OPTIONS": "halt_on_error=1 second_deadlock_stack=1" }
         },
-        { "name": "release", "inherits": "base", "configurePreset": "release" }
+        { "name": "release", "inherits": "base", "configurePreset": "release" },
+        {
+            "name": "coverage",
+            "inherits": "base",
+            "configurePreset": "coverage",
+            "environment": { "LLVM_PROFILE_FILE": "${sourceDir}/build/coverage/profiles/%p-%m.profraw" }
+        }
     ],
     "workflowPresets": [
         {
@@ -112,6 +128,14 @@
                 { "type": "configure", "name": "release" },
                 { "type": "build", "name": "release" },
                 { "type": "test", "name": "release" }
+            ]
+        },
+        {
+            "name": "coverage",
+            "steps": [
+                { "type": "configure", "name": "coverage" },
+                { "type": "build", "name": "coverage" },
+                { "type": "test", "name": "coverage" }
             ]
         }
     ]

@@ -50,7 +50,12 @@ public:
         P_.resize(stages);
         K_.resize(stages);
         S_bar_.resize(stages);
-        chol_.resize(stages);
+        // A default-constructed Eigen::LLT leaves its status uninitialized until compute(), and
+        // copying or moving one (as the vector does when it grows, or a copy of the solver)
+        // reads that status: undefined behaviour, which GCC's UBSan reports as an invalid
+        // ComputationInfo. So every slot starts as a complete factorization (of the identity);
+        // factorize() recomputes each one before solve() reads it.
+        chol_.assign(stages, Eigen::LLT<InputMatrix>(InputMatrix::Identity()));
         k_.resize(stages);
         p_.resize(stages);
     }

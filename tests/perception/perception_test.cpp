@@ -9,6 +9,7 @@
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
+#include "apex/core/angles.hpp"
 #include "apex/core/track.hpp"
 #include "apex/core/vehicle.hpp"
 #include "apex/sim/sensors.hpp"
@@ -358,6 +359,119 @@ TEST(ConePerception, NeverDecidesOnTruthIds) {
         EXPECT_EQ(first.cones[i].covariance, second.cones[i].covariance);
         EXPECT_EQ(first.cones[i].color, second.cones[i].color);
         EXPECT_EQ(first.cones[i].color_confidence, second.cones[i].color_confidence);
+    }
+}
+
+// A second frame with a buffered stamp replaces it: the scan takes the newest colors. Frames
+// older than a full buffer, or without a finite stamp, are dropped. Each case is counted.
+TEST(ConePerception, CountsReplacedAndDroppedCameraFrames) {
+    const Scene scene = track_scene();
+    PerceptionConfig config;
+    config.camera.buffer_frames = 2;
+    ConePerception perception(config, scene.rig);
+    CameraFrame orange = camera_of(scene, 13, 1.0);
+    for (CameraDetection& d : orange.detections) d.color = ConeColor::Orange;
+    perception.on_camera(orange);
+    perception.on_camera(camera_of(scene, 13, 1.0));  // same stamp, the true colors
+    CameraFrame later = orange;
+    later.stamp = 1.2;
+    perception.on_camera(later);  // buffer full: 1.0 and 1.2
+    CameraFrame older = orange;
+    older.stamp = 0.9;
+    perception.on_camera(older);
+    CameraFrame unstamped = orange;
+    unstamped.stamp = std::numeric_limits<double>::quiet_NaN();
+    perception.on_camera(unstamped);
+
+    const PerceptionStats& stats = perception.stats();
+    EXPECT_EQ(stats.camera_frames, 5U);
+    EXPECT_EQ(stats.camera_frames_replaced, 1U);
+    EXPECT_EQ(stats.camera_frames_dropped, 2U);
+
+    const ConeObservations observations = perception.on_lidar(scan_of(scene, 13, 1.0), 0.0);
+    std::size_t colored = 0;
+    for (const ConeObservation& cone : observations.cones) {
+        EXPECT_NE(cone.color, ConeColor::Orange) << "cone " << cone.truth_id;
+        colored += cone.color != ConeColor::Unknown;
+    }
+    EXPECT_GT(colored, 8U);
+}
+
+// Every accepted cluster is either reported or counted as dropped, and no reported cone carries
+// a non-finite covariance, even when the model overflows (here beyond about 13 m from the LiDAR).
+TEST(ConePerception, DropsAndCountsConesWhoseCovarianceOverflows) {
+    const Scene scene = track_scene();
+    const LidarScan scan = scan_of(scene, 14);
+    const std::size_t accepted = static_cast<std::size_t>(ConeCheck::Accepted);
+
+    ConePerception sane(PerceptionConfig{}, scene.rig);
+    const std::size_t all = sane.on_lidar(scan, 0.0).cones.size();
+    EXPECT_EQ(sane.stats().non_finite_estimates, 0U);
+    EXPECT_EQ(sane.stats().cone_checks[accepted], all);
+
+    PerceptionConfig config;
+    config.covariance.radial.range_sq = 1e306;  // overflows for ranges above sqrt(180) m
+    ConePerception perception(config, scene.rig);
+    const ConeObservations observations = perception.on_lidar(scan, 0.0);
+    const PerceptionStats& stats = perception.stats();
+    EXPECT_GT(stats.non_finite_estimates, 0U);
+    EXPECT_GT(observations.cones.size(), 0U);
+    EXPECT_EQ(observations.cones.size() + stats.non_finite_estimates, all);
+    EXPECT_EQ(stats.cone_checks[accepted], all);
+    EXPECT_EQ(stats.cones_reported, observations.cones.size());
+    for (const ConeObservation& cone : observations.cones) {
+        EXPECT_TRUE(cone.covariance.allFinite()) << "cone " << cone.truth_id;
+        EXPECT_LT((cone.position - scene.rig.lidar.mount.head<2>()).norm(), 13.5);
+    }
+}
+
+// Cones at exactly the same range come out in one order, by y then x, whatever the order of
+// the returns (and so of the clusters). Four mirror images of one cone's returns about a
+// 360-degree LiDAR mounted at the body origin are at bit-identical ranges if the ground plane
+// is exactly level. A fitted plane is not: its slopes are rounding noise (~1e-18), enough to
+// round a return's height (a float) up at +x and down at -x when it falls on a tie, which puts
+// the images 1e-9 m apart (it did on x86-64, where no multiply-add is fused). So the scan holds
+// only the cones' returns: too few seeds for a fit, and the fallback plane's slopes are zero.
+TEST(ConePerception, OrdersConesAtEqualRangesTheSameWhateverTheReturnOrder) {
+    Scene scene;
+    scene.rig.lidar.mount.x() = 0.0;
+    scene.rig.lidar.azimuth_min = -kPi;
+    scene.rig.lidar.azimuth_max = kPi;
+    scene.cones = {{0, {8.0, 1.5}, ConeColor::Blue}};
+    const LidarScan one = scan_of(scene, 15, 0.0, {.range_sigma = 0.0, .dropout = 0.0});
+    // Cone id k is the image with x and y signs (k & 1 ? -1 : 1, k & 2 ? -1 : 1).
+    auto image = [&](std::int32_t k) {
+        std::vector<LidarPoint> points;
+        for (const LidarPoint& p : one.points) {
+            if (p.truth_id < 0) continue;
+            points.push_back({(k & 1) != 0 ? -p.x : p.x, (k & 2) != 0 ? -p.y : p.y, p.z, k});
+        }
+        return points;
+    };
+    auto observe = [&](const std::vector<std::int32_t>& order) {
+        LidarScan scan;
+        for (const std::int32_t k : order) {
+            const std::vector<LidarPoint> points = image(k);
+            scan.points.insert(scan.points.end(), points.begin(), points.end());
+        }
+        ConePerception perception(PerceptionConfig{}, scene.rig);
+        ConeObservations observations = perception.on_lidar(scan, 0.0);
+        EXPECT_EQ(perception.stats().ground_fallbacks, 1U) << "the plane must be the level one";
+        return observations;
+    };
+    for (const std::vector<std::int32_t>& order :
+         {std::vector<std::int32_t>{0, 1, 2, 3}, std::vector<std::int32_t>{3, 2, 1, 0},
+          std::vector<std::int32_t>{1, 3, 0, 2}}) {
+        const ConeObservations observations = observe(order);
+        ASSERT_EQ(observations.cones.size(), 4U);
+        std::vector<std::int32_t> ids;
+        for (const ConeObservation& cone : observations.cones) {
+            ids.push_back(cone.truth_id);
+            EXPECT_EQ(cone.position.squaredNorm(), observations.cones[0].position.squaredNorm());
+        }
+        // (-x, -y), (+x, -y), (-x, +y), (+x, +y)
+        EXPECT_EQ(ids, (std::vector<std::int32_t>{3, 2, 1, 0}))
+            << "returns in order " << order[0] << order[1] << order[2] << order[3];
     }
 }
 

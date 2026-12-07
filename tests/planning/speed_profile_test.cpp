@@ -387,6 +387,16 @@ TEST(SpeedProfile, InvalidConfigThrows) {
     VehicleParams massless;
     massless.mass = 0.0;
     EXPECT_THROW(apply_speed_profile(path, massless, {}), std::invalid_argument);
+    // Tires without grip, or an axle share outside [0, 1].
+    VehicleParams slick;
+    slick.rear_tire.mu = 0.0;
+    EXPECT_THROW(apply_speed_profile(path, slick, {}), std::invalid_argument);
+    VehicleParams lopsided;
+    lopsided.aero_balance_front = 1.2;
+    EXPECT_THROW(apply_speed_profile(path, lopsided, {}), std::invalid_argument);
+    VehicleParams negative_power;
+    negative_power.max_power = -1.0;
+    EXPECT_THROW(apply_speed_profile(path, negative_power, {}), std::invalid_argument);
     Trajectory empty;
     EXPECT_THROW(apply_speed_profile(empty, car, {}), std::invalid_argument);
 }
