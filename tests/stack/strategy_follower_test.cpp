@@ -80,6 +80,37 @@ TEST(StrategyFollower, ConstantAppliesOneActionToEveryLap) {
     EXPECT_DOUBLE_EQ(t["estimated"][0]["time"].get<double>(), 20.0);
 }
 
+// With no plan meeting the constraints the optimiser falls back to the least energy; the
+// follower still applies that plan, to the path and the commands, rather than leaving the car
+// without any strategy limits, and reports it infeasible.
+TEST(StrategyFollower, FollowsTheFallbackPlanWhenNoneIsFeasible) {
+    strategy::StrategyConfig config = small(strategy::StrategyMode::constant);
+    config.energy_budget_wh = 1.0;  // not even one lap's worth
+    StrategyFollower follower(config, VehicleParams{});
+    Trajectory path = oval();
+    follower.start(path, 2, 4, 30.0, 30.0);
+    const nlohmann::json t = follower.telemetry();
+    EXPECT_FALSE(t["feasible"].get<bool>());
+    ASSERT_TRUE(follower.started());
+    ASSERT_EQ(t["plan"].size(), 3u);
+    const strategy::LapAction action = follower.action();
+    EXPECT_EQ(action.grip_factor, t["plan"][0]["grip_factor"].get<double>());
+    EXPECT_EQ(action.power_cap, 1000.0 * t["plan"][0]["power_cap_kw"].get<double>());
+
+    Trajectory expected = oval();
+    planning::apply_speed_profile(
+        expected, strategy::lap_vehicle(VehicleParams{}, config.models, follower.state(), action),
+        {.grip_factor = action.grip_factor, .max_speed = config.max_speed});
+    ASSERT_EQ(path.size(), expected.size());
+    for (std::size_t i = 0; i < path.size(); ++i) {
+        EXPECT_DOUBLE_EQ(path[i].speed, expected[i].speed);
+    }
+    ControlCommand command;
+    follower.apply(command);
+    EXPECT_EQ(command.power_cap, action.power_cap);
+    EXPECT_EQ(command.regen_fraction, action.regen);
+}
+
 TEST(StrategyFollower, LapCrossingSwitchesToTheNextPlannedAction) {
     // Cold tyres: the plan must start gently and may speed up as they warm, so the actions of
     // a few laps differ; whatever they are, each lap's profile is its action's.
