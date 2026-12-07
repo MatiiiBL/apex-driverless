@@ -65,6 +65,26 @@ TEST(IntersectCone, MissesAboveBesideAndBehind) {
     EXPECT_FALSE(intersect_cone(Vec3(0.0, 0.0, -0.1), Vec3(1.0, 0.0, 0.0), base, kSmall));
 }
 
+// A ray parallel to one of the cone's generators turns the quadratic in t into a linear
+// equation. With R = H = 1 the generators slope at 45 degrees. Down that slope from
+// (-2, 0, 1.5), parallel to the far side, the ray crosses the near side once, at (-0.75, 0, 0.25).
+// A ray along the near side's generator but 0.5 m beside it, in the plane that touches the cone
+// along that generator, never reaches the surface (the equation has no solution at all).
+TEST(IntersectCone, RayParallelToAGenerator) {
+    const ConeShape unit{.base_radius = 1.0, .height = 1.0};
+    const Vec2 base(0.0, 0.0);
+    const Vec3 down = Vec3(1.0, 0.0, -1.0).normalized();
+    const std::optional<double> t = intersect_cone(Vec3(-2.0, 0.0, 1.5), down, base, unit);
+    ASSERT_TRUE(t.has_value());
+    EXPECT_NEAR(*t, 1.25 * std::sqrt(2.0), 1e-12);
+    const Vec3 hit = Vec3(-2.0, 0.0, 1.5) + *t * down;
+    EXPECT_NEAR(hit.x(), -0.75, 1e-12);
+    EXPECT_NEAR(hit.z(), 0.25, 1e-12);
+
+    EXPECT_FALSE(
+        intersect_cone(Vec3(-1.0, 0.5, 0.0), Vec3(1.0, 0.0, 1.0).normalized(), base, unit));
+}
+
 void expect_identical(const LidarScan& fast, const LidarScan& reference) {
     ASSERT_EQ(fast.points.size(), reference.points.size());
     int cone_points = 0;

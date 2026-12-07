@@ -3,7 +3,9 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -70,6 +72,36 @@ TEST(TrackRules, ReportsTheBrokenRule) {
     EXPECT_NE(broken(make_oval_track(60.0, 4.0), rules).find("between"), std::string::npos);
 }
 
+// A circle driven counter-clockwise from the origin, heading +x.
+Track circle_track(double radius) {
+    std::vector<Vec2> waypoints;
+    constexpr double kPoints = 120.0;
+    for (double i = 0.0; i < kPoints; i += 1.0) {
+        const double angle = kTwoPi * i / kPoints;
+        waypoints.emplace_back(radius * std::sin(angle), radius * (1.0 - std::cos(angle)));
+    }
+    return track_from_centerline(waypoints);
+}
+
+// A loop with no straight at all is one turn all the way around, classified like any other:
+// at 20 m a sweeper, at 8 m a hairpin.
+TEST(TrackRules, MeasuresALoopWithoutAStraightAsOneTurn) {
+    const TrackStats wide = analyze_track(circle_track(20.0));
+    EXPECT_NEAR(wide.length, kTwoPi * 20.0, 0.5);
+    EXPECT_NEAR(wide.min_radius, 20.0, 0.5);
+    EXPECT_EQ(wide.longest_straight, 0.0);
+    EXPECT_EQ(wide.sweepers, 1);
+    EXPECT_EQ(wide.hairpins + wide.chicanes + wide.corners, 0);
+    // The closest non-adjacent points are 20 m apart along the circle.
+    const double chord = 2.0 * 20.0 * std::sin(20.0 / (2.0 * 20.0));
+    EXPECT_NEAR(wide.min_clearance, chord - 3.5, 0.3);
+
+    const TrackStats tight = analyze_track(circle_track(8.0));
+    EXPECT_EQ(tight.longest_straight, 0.0);
+    EXPECT_EQ(tight.hairpins, 1);
+    EXPECT_EQ(tight.sweepers + tight.chicanes + tight.corners, 0);
+}
+
 TEST(TrackGen, ReferenceLayoutsMeetTheRules) {
     for (const std::string& name : reference_track_names()) {
         SCOPED_TRACE(name);
@@ -112,6 +144,50 @@ TEST(TrackGen, RejectsInconsistentOptions) {
     options = {};
     options.max_attempts = 0;
     EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+    // A minimum radius the inner cone line cannot follow (validate_track needs more than the
+    // half width + 0.5 m), or one wider than the hairpins every track gets (10 m at most).
+    options = {};
+    options.rules.min_radius = options.build.half_width + 0.5;
+    EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+    options.rules.min_radius = 10.5;
+    EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+    options.rules.min_radius = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+    // The start straights need room, and clearance, adjacency and the straight threshold must
+    // make sense.
+    options = {};
+    options.rules.max_straight = 45.0;
+    EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+    options = {};
+    options.rules.min_clearance = -0.1;
+    EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+    options = {};
+    options.rules.adjacency_length = 0.0;
+    EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+    options = {};
+    options.rules.straight_curvature = 0.0;
+    EXPECT_THROW((void)generate_track(1, options), std::invalid_argument);
+}
+
+// Most candidates break a rule: the generator draws until one passes, and gives up with
+// std::runtime_error after max_attempts. The draws depend only on the seed, so with one attempt
+// fewer than a seed needed it finds no track.
+TEST(TrackGen, RetriesUntilACandidatePassesThenGivesUp) {
+    const GeneratedTrack generated = generate_track_with_stats(8);
+    ASSERT_GT(generated.attempts, 1);
+    TrackGenOptions options;
+    options.max_attempts = generated.attempts - 1;
+    try {
+        (void)generate_track(8, options);
+        FAIL() << "accepted a candidate before attempt " << generated.attempts;
+    } catch (const std::runtime_error& e) {
+        EXPECT_NE(std::string(e.what()).find("seed 8 "), std::string::npos) << e.what();
+    }
+    // No candidate keeps 50 m between non-adjacent parts of the track.
+    options = {};
+    options.rules.min_clearance = 50.0;
+    options.max_attempts = 3;
+    EXPECT_THROW((void)generate_track(1, options), std::runtime_error);
 }
 
 // Seeds 1-200 in four shards of 50, which ctest runs in parallel. Every track passes

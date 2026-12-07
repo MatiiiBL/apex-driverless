@@ -91,6 +91,25 @@ TEST(SensorNoise, ValidationNamesTheBadField) {
     noise = {};
     noise.wheels.slip_stiffness = 0.0;
     EXPECT_THROW(validate_noise(noise), std::invalid_argument);
+    // Probabilities lie in [0, 1], both ends included, and NaN is none.
+    noise = {};
+    noise.lidar.dropout = 1.0;
+    noise.camera.confusion_near = 0.0;
+    EXPECT_NO_THROW(validate_noise(noise));
+    noise.lidar.dropout = 1.5;
+    try {
+        validate_noise(noise);
+        FAIL() << "accepted a dropout probability of 1.5";
+    } catch (const std::invalid_argument& e) {
+        EXPECT_NE(std::string(e.what()).find("lidar.dropout"), std::string::npos);
+    }
+    noise = {};
+    noise.camera.confusion_far = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_THROW(validate_noise(noise), std::invalid_argument);
+    // The detection probability's logistic falloff divides by its width.
+    noise = {};
+    noise.camera.detection_falloff = 0.0;
+    EXPECT_THROW(validate_noise(noise), std::invalid_argument);
 }
 
 // Without noise, the IMU reads the CoG's acceleration expressed in the body frame, which a
