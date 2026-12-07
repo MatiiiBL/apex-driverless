@@ -129,6 +129,14 @@
                 { "type": "build", "name": "release" },
                 { "type": "test", "name": "release" }
             ]
+        },
+        {
+            "name": "coverage",
+            "steps": [
+                { "type": "configure", "name": "coverage" },
+                { "type": "build", "name": "coverage" },
+                { "type": "test", "name": "coverage" }
+            ]
         }
     ]
 }

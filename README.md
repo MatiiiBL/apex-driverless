@@ -49,7 +49,7 @@ held-out test (see Limitations). The raceline and QP rows come from the module b
 | Robustness | Every run finishes with no penalty from noiseless sensors to **2×** the default noise, with 4× the processing latency, with twice the actuator delay (even when the MPC is not told), and with 20 % less grip than the planner assumes. At **4×** the noise every run finishes, with 5 cones in 12 runs, all in racing laps. At 30 % less grip, 6 of 12 runs fail (see Limitations) |
 | Raceline | **9.4 %** faster than the centerline in predicted lap time on average (4.8-14.1 % over 20 generated tracks; 10.5 % from a nominal lap-1 map), at least 0.2 m between the car's body and the cones on nominal maps |
 | Own QP solvers against OSQP | Raceline QP **13× faster** (10 ms vs 129 ms at 1e-9). MPC QP, a Riccati interior-point method, **4.7-6.7× faster** at horizons 20-60 |
-| Code | 23k lines of C++ (libraries and CLI), 14.5k lines of tests (582 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
+| Code | 23k lines of C++ (libraries and CLI), 16k lines of tests (615 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
 
 ![Mean speed per lap: lap 1 explores at 10.4 m/s, laps 2-10 race at 16 m/s](docs/img/evaluation-laps.png)
 
@@ -61,7 +61,7 @@ downloads the four dependencies, pinned by checksum.
 
 ```sh
 git clone https://github.com/MatiiiBL/apex-driverless.git && cd apex-driverless
-make check                     # format check, dev build, all 582 tests
+make check                     # format check, dev build, all 615 tests
 make PRESET=release build      # optimized build for runs and benchmarks
 
 # A random trackdrive circuit, and one full ten-lap run on a reference layout
@@ -149,7 +149,7 @@ single runs; whether that limit is too cautious needs a multi-seed study).
 
 - **C++20**, built with CMake (≥ 3.25, presets) and Ninja; GCC 14, Clang 18 and Apple Clang
 - **Eigen** for linear algebra, **nlohmann_json** for configs and results, **GoogleTest** for the
-  582 tests, **OSQP** only as a reference in tests and benchmarks (all fetched by CMake, pinned by checksum)
+  615 tests, **OSQP** only as a reference in tests and benchmarks (all fetched by CMake, pinned by checksum)
 - **Python** via [uv](https://docs.astral.sh/uv/) for plotting, the evaluation pipeline and clang-format
 - **three.js** (from a CDN) for the static 3D replay viewer
 - CI on GitHub Actions with ASan, UBSan and TSan
@@ -277,10 +277,16 @@ test.
 ## Testing
 
 `make check` runs clang-format, the dev build (`-O2`, assertions on, every warning an error) and
-all 582 tests (583 on an Apple-silicon release build, which adds a golden-output check). These cover each module's unit tests, the reference oracles above, and
+all 615 tests (616 on an Apple-silicon release build, which adds a golden-output check). These cover each module's unit tests, the reference oracles above, and
 closed-loop runs of the full stack that must finish two laps with no penalty. CI runs it on Ubuntu with GCC 14 and Clang 18 and on macOS with Apple
 Clang, in release and AddressSanitizer + UBSan builds, and runs the sweep's thread pool under
-ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 99 tests).
+ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 103 tests).
+
+Coverage is measured locally with Clang's source-based coverage: `cmake --workflow --preset
+coverage` (an `-O0` build; about 35 min on three cores of an M4), then `tools/coverage.sh` for the
+per-file report (`--html` for annotated sources). On 2026-12-07 it was 98.3% of lines, 97.1% of
+functions and 87.1% of branches of `src/`, `include/` and `apps/`. It is not a CI job: the
+unoptimized suite is too slow for a cheap run.
 
 ## Repository layout
 
