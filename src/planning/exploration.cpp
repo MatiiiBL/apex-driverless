@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "apex/core/geometry.hpp"
+#include "apex/planning/ggv.hpp"
 #include "apex/planning/midpoint_search.hpp"
 #include "apex/planning/planning.hpp"
 #include "apex/planning/smoothing.hpp"
@@ -182,6 +183,8 @@ ExplorationPlanner::ExplorationPlanner(const ExplorationConfig& config,
                     config.stop_margin >= 0.0 && config.stop_reserve >= 0.0 &&
                     config.stop_reserve < 1.0 && config.min_path_length > config.stop_margin;
     if (!ok) throw std::invalid_argument("ExplorationPlanner: invalid ExplorationConfig");
+    // The speed profile is only built per plan, on the per-message path: check it here.
+    (void)GgvEnvelope(nominal, config.speed);
     impl_->config = config;
     impl_->nominal = nominal;
 }

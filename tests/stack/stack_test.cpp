@@ -163,6 +163,24 @@ TEST(Stack, RejectsInvalidBrakesAndPathSpacing) {
     c = {};
     c.driven_path_spacing = 0.0;
     EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
+    // The configs only used mid-run are checked here too: docs/design.md, "Errors", says bad
+    // configuration throws at construction and control ticks never throw. These used to throw out
+    // of control() when lap 1 closed or the stop began, or (the raceline) left the car exploring.
+    c = {};
+    c.track_model.reference_spacing = 0.0;
+    EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
+    c = {};
+    c.raceline.step = 0.0;
+    EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
+    c = {};
+    c.raceline.speed.grip_factor = 0.0;
+    EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
+    c = {};
+    c.stop_profile.grip_factor = 0.0;
+    EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
+    c = {};
+    c.exploration.speed.grip_factor = 0.0;
+    EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
     // Holding no brake at rest is allowed.
     c = {};
     c.hold_brake = 0.0;

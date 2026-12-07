@@ -292,6 +292,10 @@ TEST(ExplorationPlanner, RejectsInvalidConfig) {
     config = {};
     config.min_path_length = config.stop_margin;
     EXPECT_THROW(ExplorationPlanner(config, VehicleParams{}), std::invalid_argument);
+    // The speed profile is only built per plan, on the per-message path, so it is checked here.
+    config = {};
+    config.speed.grip_factor = 0.0;
+    EXPECT_THROW(ExplorationPlanner(config, VehicleParams{}), std::invalid_argument);
 }
 
 }  // namespace

@@ -175,6 +175,9 @@ struct TrackModel {
     std::vector<Vec2> right;  // ordered yellow cone line, closed
 };
 
+// Throws std::invalid_argument for a config build_track_model would reject.
+void validate(const TrackModelConfig& config);
+
 // Orders the mapped cones into the two closed boundaries, using the path the car drove on lap 1
 // to resolve ambiguities and fill gaps from missing or misclassified cones. Nothing if the map
 // cannot form a closed track.
@@ -216,6 +219,10 @@ struct Raceline {
     double predicted_lap_time = 0.0;
     double optimize_seconds = 0.0;  // wall-clock time spent
 };
+
+// Throws std::invalid_argument for a config optimize_raceline would reject. Its speed profile is
+// checked against the car by GgvEnvelope (ggv.hpp).
+void validate(const RacelineConfig& config);
 
 // Minimum-curvature raceline within the track model (minus the car's half width and a safety
 // margin), solved as a sequence of QPs, then given a speed profile.

@@ -14,6 +14,7 @@
 
 #include "apex/core/log.hpp"
 #include "apex/core/timing.hpp"
+#include "apex/planning/ggv.hpp"
 #include "apex/stack/braking.hpp"
 #include "apex/stack/strategy_follower.hpp"
 
@@ -65,10 +66,16 @@ std::vector<std::int32_t> mapped_truth_ids(const ConeMap& map) {
     return result;
 }
 
-const StackConfig& validated(const StackConfig& c) {
+// The configs used only mid-run (lap 1's track model and raceline, the stop) are checked here too:
+// control() must not throw (docs/design.md, "Errors").
+const StackConfig& validated(const StackConfig& c, const VehicleParams& nominal) {
     if (!(c.hold_brake >= 0.0) || !(c.emergency_brake > 0.0) || !(c.driven_path_spacing > 0.0)) {
         throw std::invalid_argument("stack: decelerations and spacings must be positive");
     }
+    planning::validate(c.track_model);
+    planning::validate(c.raceline);
+    (void)planning::GgvEnvelope(nominal, c.raceline.speed);
+    (void)planning::GgvEnvelope(nominal, c.stop_profile);
     return c;
 }
 
@@ -77,7 +84,7 @@ const StackConfig& validated(const StackConfig& c) {
 struct Stack::Impl {
     Impl(const StackConfig& c, const VehicleParams& nominal_params, const SensorRig& rig,
          const Pose2& start_pose, const Oracles& oracle_switches)
-        : config(validated(c)),
+        : config(validated(c, nominal_params)),
           nominal(nominal_params),
           oracles(oracle_switches),
           perception(c.perception, rig),
