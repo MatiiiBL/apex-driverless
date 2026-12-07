@@ -8,7 +8,7 @@
 
 An autonomous racing stack for a Formula Student Driverless car, written from scratch in C++20,
 with the simulator it races in. The car is staged on a track with no map, marked only by
-blue and yellow cones. On lap 1 it detects the cones with a LiDAR and a camera, builds a map
+cones (blue and yellow boundaries, orange at the timing line). On lap 1 it detects the cones with a LiDAR and a camera, builds a map
 while localizing in it (EKF-SLAM), and drives a path planned through the cones it has seen so
 far. Back at the line it closes the map, computes a minimum-curvature raceline and the fastest
 speed profile its tires allow with a safety margin, and races nine more laps with model predictive control, then
@@ -26,7 +26,8 @@ OSQP, which is used only to check the two QP solvers in tests and benchmarks.
 The full stack against the same car given perfect perception and perfect state (the *oracle*),
 on eleven tracks (8 generated circuits and 3 reference layouts) with three seeds each, every run
 starting with no map. Parameters were tuned on these or overlapping tracks, so this is not a
-held-out test (see Limitations). Every number comes from [`results/runs/`](results/runs/) and is explained in
+held-out test (see Limitations). The raceline and QP rows come from the module benchmarks in
+`results/planning/` and `results/control/`. The evaluation numbers come from [`results/runs/`](results/runs/) and are explained in
 [docs/evaluation.md](docs/evaluation.md).
 
 | | Full stack | Oracle |
@@ -43,10 +44,10 @@ held-out test (see Limitations). Every number comes from [`results/runs/`](resul
 | Map after lap 1 | One landmark per cone on every track (109-216 cones), no duplicates, every color right; **1.4 cm** median RMS error |
 | Localization | 2.7 cm RMS while mapping, **1.8 cm** while racing (medians) |
 | Data association | **100 % precision** over 1.33 million matches, 99.3 % recall |
-| Path tracking (MPC) | **2.8 cm** RMS lateral error while racing. In a separate 12-run ablation: MPC 3.1 cm, Stanley 10.5 cm, pure pursuit 11.6 cm |
+| Path tracking (MPC) | **2.8 cm** RMS lateral error while racing. In a separate ablation (12 runs per controller): MPC 3.1 cm, Stanley 10.5 cm, pure pursuit 11.6 cm |
 | Compute, one core of an Apple M4 | Every module inside its budget at p99. MPC 358 µs (budget 2 ms), perception 302 µs (10 ms), cone update 554 µs (5 ms), exploration plan 107 µs (10 ms), raceline 14-38 ms (2 s). The whole loop runs 43.0× faster than real time |
 | Robustness | Every run finishes with no penalty from noiseless sensors to **2×** the default noise, with 4× the processing latency, with twice the actuator delay (even when the MPC is not told), and with 20 % less grip than the planner assumes. At **4×** the noise every run finishes, with 5 cones in 12 runs, all in racing laps. At 30 % less grip, 6 of 12 runs fail (see Limitations) |
-| Raceline | **9-10 % faster** than the track's centerline, keeping 0.2 m between the car's body and the cones |
+| Raceline | **9.4 %** faster than the centerline in predicted lap time on average (4.8-14.1 % over 20 generated tracks; 10.5 % from a nominal lap-1 map), at least 0.2 m between the car's body and the cones on nominal maps |
 | Own QP solvers against OSQP | Raceline QP **13× faster** (10 ms vs 129 ms at 1e-9). MPC QP, a Riccati interior-point method, **4.7-6.7× faster** at horizons 20-60 |
 | Code | 23k lines of C++ (libraries and CLI), 14.5k lines of tests (582 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
 
@@ -60,7 +61,7 @@ downloads the four dependencies, pinned by checksum.
 
 ```sh
 git clone https://github.com/MatiiiBL/apex-driverless.git && cd apex-driverless
-make check                     # format check, dev build, all 582 tests (1.5 min from a fresh clone)
+make check                     # format check, dev build, all 582 tests
 make PRESET=release build      # optimized build for runs and benchmarks
 
 # A random trackdrive circuit, and one full ten-lap run on a reference layout
@@ -122,12 +123,13 @@ follows the timeline and is hidden for runs without strategy data. A 4-lap examp
 An opt-in layer ([docs/strategy.md](docs/strategy.md)) adds tyre temperature and wear, battery
 SoC and the 80 kW accumulator limit (FS Rules 2026, EV 2.2) as truth models in the simulator,
 gives the car its own copy, and picks per-lap targets (grip factor, power cap, regen) by dynamic
-programming over the ten trackdrive laps, against a constant-pace baseline with the same models
+programming over the nine racing laps of the trackdrive, against a constant-pace baseline with the same models
 and constraints. Defaults are unchanged: with the models off every result reproduces bit for bit.
 
 Measured, ten-lap runs, seed 1, one run per cell
 ([results/strategy/](results/strategy/README.md)); trackdrive points (D 9.3) against the
-fastest run shown, since a simulation has no competitor field:
+fastest run of each track, the car without a strategy (200 points, 236-261 s; not shown), since a
+simulation has no competitor field:
 
 | Track | Constant pace | DP plan | Energy (Wh), constant / plan | Trackdrive pts, constant / plan |
 |---|---|---|---|---|
@@ -140,7 +142,7 @@ pace limited by the coldest lap cannot do. In an assumed energy-limited variant 
 seeds 1-3) the plan is 8.2 s faster for 32 Wh more, and the budget does not bind. Limits, said
 plainly: the tyre and battery parameters are class-typical assumptions not yet calibrated, the
 Driverless Cup scores no energy (efficiency points are hypothetical), and the car without a
-strategy is still 6.0-7.4 % faster because it ignores the plan's grip-use limit (no cones in these
+strategy is still faster (the plan is 5.9-7.4 % slower) because it ignores the plan's grip-use limit (no cones in these
 single runs; whether that limit is too cautious needs a multi-seed study).
 
 ## Tech stack
@@ -189,7 +191,8 @@ seeds tested pass.
 **Perception** ([docs/perception.md](docs/perception.md)). Ground removal by a robust plane fit,
 grid clustering, cone validation against the expected shape and number of returns at each range,
 and a center fit that corrects for seeing only the cone's near face. Its covariance model is
-calibrated by maximum likelihood (NEES 1.99, against an ideal of 2). Colors come from the camera
+fitted by maximum likelihood on the same scans it is scored on (mean NEES 1.99, 2 by
+construction; 1.75-2.38 across range bands). Colors come from the camera
 frame closest in time, matched by bearing after compensating the car's rotation. Over 1,204
 simulated scans: no false positives, 99 % recall within 10 m and 96 % at 10-20 m, and
 1-2 cm center error.
@@ -232,8 +235,9 @@ test.
 
 - **Whole-car grip is not per-axle grip.** The first speed profile used one friction ellipse for
   the whole car, and the car slid wide on every corner entry. Under hard braking the load moves
-  to the front axle, while the brakes keep a fixed 60/40 split. At -18.5 m/s² the rear carries
-  32 % of the load and 40 % of the braking, so it uses 95 % of its grip just to brake. The
+  to the front axle, while the brakes keep a fixed 60/40 split. At 25 m/s on a straight the rear axle
+  limits braking to 17.2 m/s² (grip factor 0.85) where the whole-car ellipse allowed 20.8
+  ([docs/planning.md](docs/planning.md)). The
   envelope now checks each axle's friction ellipse, with the lateral force split by the yaw
   balance.
 - **The MPC planned a spin that was not happening.** It linearized around an open-loop rollout
@@ -265,8 +269,8 @@ test.
   squares, and the Delaunay triangulation against the empty-circumcircle property.
 - **Deterministic runs.** All randomness goes through one seeded stream per consumer, nothing
   reads the wall clock to decide, and each run uses one thread. A sweep gives the same results
-  on 1 or 8 threads, and a failure is reproduced with one line of JSON.
-- **Measure against the car with perfect perception and state.** Every evaluation run is paired with
+  on any number of threads (tested 1 against 3 with real runs), and a failure is reproduced with one line of JSON.
+- **Measure against the car with perfect perception and state.** Every baseline run is paired with
   the same track and seed given perfect perception and state, which separates what sensing
   costs (0.04 s a lap) from what planning and control cost.
 
@@ -274,15 +278,14 @@ test.
 
 `make check` runs clang-format, the dev build (`-O2`, assertions on, every warning an error) and
 all 582 tests (583 on an Apple-silicon release build, which adds a golden-output check). These cover each module's unit tests, the reference oracles above, and
-closed-loop runs of the full stack that must finish two laps with no penalty. The suite runs
-in about 7 s on three cores. CI runs it on Ubuntu with GCC 14 and Clang 18 and on macOS with Apple
+closed-loop runs of the full stack that must finish two laps with no penalty. CI runs it on Ubuntu with GCC 14 and Clang 18 and on macOS with Apple
 Clang, in release and AddressSanitizer + UBSan builds, and runs the sweep's thread pool under
 ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 99 tests).
 
 ## Repository layout
 
 ```
-include/apex/<module>/   public headers: core, sim, perception, estimation, planning, control, stack, runner
+include/apex/<module>/   public headers: core, sim, perception, estimation, planning, control, stack, runner, strategy
 src/<module>/            implementations
 tests/<module>/          GoogleTest suites (ctest -L <module>)
 bench/<module>/          Release benchmarks and evaluations that write results/<module>/
@@ -296,8 +299,8 @@ docs/                    design.md (the contract), one document per module, eval
 ## Limitations
 
 - **The world is simulated, and simple.** The ground is flat, LiDAR scans are instantaneous,
-  knocked cones stay put, sensor noise is Gaussian, and the tire model has no temperature or
-  wear. The errors measured here are those of this world, not of a real track.
+  knocked cones stay put, sensor noise is Gaussian, and the default tire model, the one the evaluation uses, has no temperature or
+  wear (the opt-in strategy models are uncalibrated). The errors measured here are those of this world, not of a real track.
 - **The grip is assumed known.** The planner races at 70 % of the tires' nominal grip and does
   not adapt to the track. On a track with 30 % less grip than nominal, 6 of 12 runs fail (two
   leave the track, four stall), and the others knock 19-33 cones.
@@ -311,8 +314,10 @@ docs/                    design.md (the contract), one document per module, eval
 - **33 baseline runs show typical behavior, not rare failures.** About one MPC command in 100,000
   reaches the QP solver's iteration limit and falls back to a safe command, so far without a
   penalty.
-- **The localization filter is often overconfident while racing**: its pose NEES reaches 6
-  against an ideal of 3, for a reason not yet traced.
+- **The localization filter can be overconfident while racing**: in the estimation bench its
+  racing pose NEES reaches 7.2 with the real perception (ideal 3; one of five drives clearly
+  above), probably because the map covariance inherits the odometry model's optimism
+  ([docs/estimation.md](docs/estimation.md)).
 - **Compute times come from one machine** (an Apple M4), measured with nothing else running
   ([results/runs/compute.md](results/runs/compute.md)).
 

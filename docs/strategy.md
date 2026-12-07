@@ -729,7 +729,7 @@ What they say:
   budget. A tighter budget (around 550 Wh) is the next run to make it bind; not run yet.
 - **The hypothetical efficiency score cannot separate them** (75.0 vs 74.8): `EF = T^2 E`, and
   the plan's 2.8 % shorter time offsets its 5.7 % more energy almost exactly.
-- **The stock car is fastest on every track** (the plan is 6.0-7.4 % slower) because it ignores the
+- **The stock car is fastest on every track** (the plan is 5.9-7.4 % slower) because it ignores the
   0.75 grip-use limit that the strategy respects, and hit no cones in these single runs. Whether
   the limit is too conservative on cold tyres is a cone-rate question that one run per track
   cannot answer (rare events need many seeds, docs/evaluation.md); it is the main open
