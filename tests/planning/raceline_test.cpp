@@ -126,7 +126,8 @@ TEST(Raceline, ImprovesOnEveryReferenceTrack) {
         EXPECT_LT(raceline.predicted_lap_time, 0.98 * centerline_lap_time(model, car, config))
             << name;
 #if !defined(APEX_SANITIZE) && !defined(APEX_COVERAGE)
-        // The 2 s budget is for an optimized build; sanitizers and coverage (-O0) slow the solver several times.
+        // The 2 s budget is for an optimized build; sanitizers and coverage (-O0) slow the solver
+        // several times.
         EXPECT_LT(raceline.optimize_seconds, 2.0) << name;
 #endif
     }
