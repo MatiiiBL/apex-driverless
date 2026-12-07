@@ -243,7 +243,9 @@ TEST(DpOnLapModel, RespectsTheSocFloorAndTheTyreLimit) {
         EXPECT_LE(l.predicted.max_t_tyre, config.t_max);
     }
     const Plan constant = constant_baseline(lap, config, start, 0.0);
-    if (constant.feasible) EXPECT_LE(plan.cost, constant.cost * 1.005);
+    if (constant.feasible) {
+        EXPECT_LE(plan.cost, constant.cost * 1.005);
+    }
 }
 
 // Section 2.2's S1 effect: on cold tyres the stock grip factor asks for more of the true grip
