@@ -198,6 +198,10 @@ bool VelocityFilter::update_steering(const SteeringSample& sample) {
 // angle follows from the force the axle carries (lateral_model.hpp). Their noise grows with
 // speed and with the predicted slip, whose prediction is only as good as the nominal tires and
 // the steady-state force split; that part is correlated in time and scaled by `model_scale`.
+//
+// An axle near its peak is skipped, because there the angle no longer follows from the force. So
+// is one the state already has past it: the force of a deep slide is back below the limit, but
+// the angle it is inverted to belongs to the other branch.
 void VelocityFilter::update_lateral(double model_scale) {
     const double vx = x_[0];
     const double speed = std::abs(vx);
@@ -206,13 +210,19 @@ void VelocityFilter::update_lateral(double model_scale) {
         config_.lateral_noise + config_.lateral_noise_per_speed * speed;  // m/s, std
     const double lf = nominal_.lf;
     const double lr = nominal_.lr;
-    if (slip.front.utilization <= config_.max_tire_utilization) {
-        const double c = std::cos(steer_);
-        const double s = std::sin(steer_);
+    const auto usable = [this](const TireParams& tire, double utilization, double v_lat,
+                               double v_long) {
+        const double alpha = std::atan2(std::abs(v_lat), std::abs(v_long));
+        return utilization <= config_.max_tire_utilization &&
+               !past_tire_peak(tire, alpha, utilization);
+    };
+    const double c = std::cos(steer_);
+    const double s = std::sin(steer_);
+    const double lateral = x_[1] + lf * x_[2];
+    const double v_lat = -vx * s + lateral * c;
+    const double v_long = vx * c + lateral * s;
+    if (usable(nominal_.front_tire, slip.front.utilization, v_lat, v_long)) {
         const double t = std::tan(slip.front.alpha);
-        const double lateral = x_[1] + lf * x_[2];
-        const double v_lat = -vx * s + lateral * c;
-        const double v_long = vx * c + lateral * s;
         const double h = v_lat - v_long * t;
         const Row4 jac(-s - c * t, c - s * t, lf * (c - s * t), 0.0);
         const double d_steer = -v_long - t * v_lat;  // dh / d(steer)
@@ -222,7 +232,7 @@ void VelocityFilter::update_lateral(double model_scale) {
     } else {
         ++lateral_skips_;
     }
-    if (slip.rear.utilization <= config_.max_tire_utilization) {
+    if (usable(nominal_.rear_tire, slip.rear.utilization, x_[1] - lr * x_[2], vx)) {
         const double t = std::tan(slip.rear.alpha);
         const double h = x_[1] - lr * x_[2] - vx * t;
         const double model = config_.lateral_slip_uncertainty * speed * std::abs(t);

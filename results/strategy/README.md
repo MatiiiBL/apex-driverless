@@ -8,8 +8,9 @@ build of commit 37a7ff1, run on 2026-12-06, `nice -n 19`, one run at a time (19 
 The seven S2 runs were repeated on 2026-12-26 after the stop was changed to brake without regen:
 their lap times and the meter energy of the ten timed laps (`energy_wh`) are identical, the
 whole-run meter (`energy_total_wh`) rose by 7 to 8.5 Wh, the charge at the end fell by 0.001, the
-peak tyre temperature moved by at most 0.2 C, and their timing fields are still those of the first
-runs.
+peak tyre temperature moved by at most 0.2 C. `s1_mixed_stock` was repeated the same day after the
+velocity filter's fix for sliding tyres: its laps move by less than 1 ms. The timing fields of all
+eight are still those of the first runs.
 
 Reproduce one run and a table:
 

@@ -39,7 +39,8 @@ struct VelocityFilterConfig {
     double lateral_noise_per_speed = 0.01;  // (m/s) per (m/s)
     double lateral_slip_uncertainty = 0.3;
     // Axles using more of their friction than this skip the lateral update: near the peak of
-    // the tire curve the slip angle no longer follows from the force.
+    // the tire curve the slip angle no longer follows from the force. An axle the filter's own
+    // state puts past the peak is skipped below this limit too (past_tire_peak).
     double max_tire_utilization = 0.9;
     // The errors of the slip predictions (wheel slip ratio, tire slip angles) persist through a
     // manoeuvre: every sample within this time sees the same error, so it must not be averaged

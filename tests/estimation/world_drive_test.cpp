@@ -1,11 +1,13 @@
 #include "apex/estimation/eval/world_drive.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <vector>
 
 #include <gtest/gtest.h>
 
+#include "apex/core/angles.hpp"
 #include "apex/estimation/estimator.hpp"
 #include "apex/estimation/eval/consistency.hpp"
 #include "apex/estimation/eval/map_metrics.hpp"
@@ -15,12 +17,12 @@ namespace apex::estimation::eval {
 namespace {
 
 // A lap of exploration and a racing lap on a generated track, driven by the simulator's vehicle
-// model, with its IMU, wheel and steering models. The racing limits are what the pure-pursuit
-// test driver holds without sliding (10 m/s^2 lateral).
+// model, with its IMU, wheel and steering models. The racing limits are about the most the
+// pure-pursuit test driver holds: the rear still slides a few times a lap on some tracks.
 SyntheticRun simulated_drive(const Track& track, const sim::WorldConfig& config, ConeSource source,
-                             double hold_at_start = 1.0) {
+                             double hold_at_start = 1.0, int laps = 2) {
     DriveProfile profile;
-    profile.laps = 2;
+    profile.laps = laps;
     profile.racing_lateral_accel = 10.0;
     profile.max_brake = 8.0;
     profile.max_accel = 6.0;
@@ -209,6 +211,37 @@ TEST(StateEstimator, TracksTheSimulatedCarWithThePerceptionInTheLoop) {
     EXPECT_LT(e.lap1_position_rms, 0.08);
     EXPECT_LT(e.racing_position_rms, 0.08);
     EXPECT_EQ(e.final_landmarks, e.map.landmarks);
+}
+
+TEST(VelocityFilter, KeepsTheLateralVelocityThroughASlide) {
+    // World seed 3: the rear slides to 40 degrees and more in the racing laps. Past its peak a
+    // tire carries less force again, so the force alone looks like that of a small slip angle;
+    // fusing that angle pulled vy 0.78 m/s off while the filter claimed a few cm/s.
+    const Track track = sim::generate_track(3);
+    sim::WorldConfig config;
+    config.seed = 3;
+    const SyntheticRun run = simulated_drive(track, config, ConeSource::Synthetic, 1.0, 3);
+    const VehicleParams& car = config.vehicle;
+    const double peak = std::tan(0.5 * kPi / car.rear_tire.C) / car.rear_tire.B;  // E = 0
+    VelocityFilter filter({}, car);
+    double worst_vy = 0.0;
+    std::size_t past_peak = 0;
+    for (const TimedMessage& m : run.messages) {
+        if (const auto* imu = std::get_if<ImuSample>(&m.message)) {
+            filter.predict(*imu);
+            const TruthSample& t = run.truth_at(imu->stamp);
+            if (t.lap < 2) continue;
+            worst_vy = std::max(worst_vy, std::abs(filter.vy() - t.vy));
+            const double slip = std::atan2(t.vy - car.lr * t.yaw_rate, t.vx);
+            if (std::abs(slip) > 2.0 * peak) ++past_peak;
+        } else if (const auto* wheels = std::get_if<WheelSpeeds>(&m.message)) {
+            filter.update_wheels(*wheels);
+        } else if (const auto* steering = std::get_if<SteeringSample>(&m.message)) {
+            filter.update_steering(*steering);
+        }
+    }
+    EXPECT_GT(past_peak, 50U);  // the run does slide: more than 0.25 s beyond twice the peak
+    EXPECT_LT(worst_vy, 0.25);  // m/s
 }
 
 TEST(WorldRun, RejectsAProfileThatCannotBeDriven) {

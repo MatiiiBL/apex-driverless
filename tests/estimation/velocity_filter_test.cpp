@@ -11,6 +11,7 @@
 
 #include "apex/estimation/eval/consistency.hpp"
 #include "apex/estimation/eval/synthetic.hpp"
+#include "apex/estimation/lateral_model.hpp"
 #include "apex/sim/track_gen.hpp"
 
 namespace apex::estimation {
@@ -164,6 +165,67 @@ TEST(VelocityFilter, DownWeightsSlippingWheels) {
     EXPECT_LT(robust.vx_rms, 0.12);
     EXPECT_LT(robust.vx_rms, 0.95 * naive.vx_rms);
     EXPECT_LT(robust.vx_max, 0.95 * naive.vx_max);
+}
+
+TEST(VelocityFilter, KeepsTheLateralVelocityWhenTheFrontSlidesPastItsPeak) {
+    // An understeering car at 10 m/s turns the wheel further and further: the front slip angle
+    // grows from 0 to 0.55 rad, three times the peak's, and stays there. The front force rises to
+    // the peak and falls to 0.88 of it, where the rising branch would put the slip at 0.08 rad.
+    // The wheel speeds stop in the slide: they would hold vy through vx' = ax + r vy.
+    VehicleParams car;
+    car.front_tire.mu = 1.3;
+    const double vx = 10.0;
+    const double final_slip = 0.55;
+    struct Motion {
+        double vy, yaw_rate, steer;
+    };
+    // Steady cornering with the front at slip angle -slip, by the filter's own tire model.
+    const auto corner = [&](double slip) {
+        const TireParams& tire = car.front_tire;
+        Motion m{0.0, 0.0, 0.0};
+        for (int i = 0; i < 30; ++i) {  // the load transfer depends on vy r
+            const double ax = -m.vy * m.yaw_rate;
+            const AxleForces along = axle_longitudinal_forces(car, vx, ax);
+            const double grip = tire.mu * axle_normal_loads(car, vx, ax).front;
+            const double front = std::sqrt(grip * grip - along.front * along.front) *
+                                 std::sin(tire.C * std::atan(tire.B * slip));
+            const double ay = front * car.wheelbase() / (car.lr * car.mass);
+            m.yaw_rate = ay / vx;
+            m.vy = car.lr * m.yaw_rate +
+                   vx * std::tan(predict_axle_slip(car, vx, ax, ay, 0.0).rear.alpha);
+        }
+        m.steer = std::atan2(m.vy + car.lf * m.yaw_rate, vx) + slip;
+        return m;
+    };
+    // 3 s straight, 3 s of winding on lock, 2 s of sliding.
+    const auto at = [&](double t) {
+        return corner(final_slip * std::clamp((t - 3.0) / 3.0, 0.0, 1.0));
+    };
+
+    VelocityFilter filter({}, car);
+    double worst_vy = 0.0;
+    std::size_t skips_before = 0;
+    const double dt = 0.005;
+    for (int k = 0; k < 1600; ++k) {
+        const double t = k * dt;
+        const Motion m = at(t);
+        const double vy_rate = (at(t + dt).vy - at(t - dt).vy) / (2.0 * dt);
+        filter.predict({t, -m.vy * m.yaw_rate, vy_rate + vx * m.yaw_rate, m.yaw_rate});
+        const double lateral = m.vy + car.lf * m.yaw_rate;
+        const double front = vx * std::cos(m.steer) + lateral * std::sin(m.steer);
+        if (t < 5.0) filter.update_wheels({t, front, vx});
+        if (k % 2 == 0) filter.update_steering({t, m.steer});
+        if (t >= 3.0) worst_vy = std::max(worst_vy, std::abs(filter.vy() - m.vy));
+        if (t < 6.0) skips_before = filter.lateral_skips();
+    }
+    // The slide is in the part of the falling branch the utilization limit lets through.
+    const Motion end = corner(final_slip);
+    const SlipAngle predicted =
+        predict_axle_slip(car, vx, -end.vy * end.yaw_rate, vx * end.yaw_rate, 0.0).front;
+    ASSERT_LT(predicted.utilization, VelocityFilterConfig{}.max_tire_utilization);
+    ASSERT_LT(std::abs(predicted.alpha), 0.1);
+    EXPECT_GE(filter.lateral_skips() - skips_before, 190U);  // the front, at 100 Hz for 2 s
+    EXPECT_LT(worst_vy, 0.1);
 }
 
 TEST(VelocityFilter, RejectsInvalidSamples) {

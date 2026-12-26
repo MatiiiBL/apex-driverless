@@ -323,10 +323,9 @@ docs/                    design.md (the contract), one document per module, eval
 - **33 baseline runs show typical behavior, not rare failures.** About one MPC command in 100,000
   reaches the QP solver's iteration limit and falls back to a safe command, so far without a
   penalty.
-- **The localization filter can be overconfident while racing**: in the estimation bench its
-  racing pose NEES reaches 7.2 with the real perception (ideal 3; one of five drives clearly
-  above), probably because the map covariance inherits the odometry model's optimism
-  ([docs/estimation.md](docs/estimation.md)).
+- **The velocity filter needs roughly the right grip.** It recognizes a slide past the tire's peak
+  from the nominal tire model. On a track with much less grip it misses the slide, and the lateral
+  velocity and the pose go wrong with it ([docs/estimation.md](docs/estimation.md), section 1).
 - **Compute times come from one machine** (an Apple M4), measured with nothing else running
   ([results/runs/compute.md](results/runs/compute.md)).
 

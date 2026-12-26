@@ -61,6 +61,18 @@ near the peak of the tire curve the slip angle no longer follows from the force.
 the gyro, these make vy and the bias observable while driving; at rest they pin r to zero, which
 calibrates the bias on the grid.
 
+**Slides.** The 90 % limit alone let deep slides back in. Past its peak a tire carries less force
+again, down to sin(C π/2) = 0.76 of its grip, so an axle sliding at 30° can be below the limit
+while the rising branch answers 4.5°. The filter fused that angle and lost vy, by up to 0.8 m/s with
+a claimed deviation of a few cm/s. An axle is now also skipped when the filter's own state puts
+its slip angle past the nominal peak (9° for the default tire) and the force is one the falling
+branch can give (`past_tire_peak`). The second condition keeps a wrong state from switching the
+update off for good: below 0.76 only the rising branch fits. On the World drives of section 6 the
+worst vy error (`vy_max` in `results/estimation/eval.json`) fell from 0.79 to 0.10 m/s, the racing
+pose NEES from at most 9.7 to at most 3.4, and the map was never lost again. The gate is only as
+good as the nominal grip: on a track with 30 % less, a sliding axle's force stays below the 0.76 and
+the wrong angle is still fused.
+
 **Correlated model error.** The slip predictions are only as good as the nominal tires, and their
 error is not white: it lasts as long as the manoeuvre. Fusing 100 samples a second as if each
 had an independent error averages it away and makes the filter overconfident exactly where the
@@ -207,7 +219,8 @@ range, the pose covariance grows by (0.5 m, 0.05 rad), which lets joint compatib
 again. Before
 the combined-slip model, a simulator run lost its map this way in a racing lap and drifted past
 0.8 m with no scan matching again; with the recovery, the runs that slid re-acquired the map and
-finished the racing lap at 0.09–0.13 m position RMS.
+finished the racing lap at 0.09–0.13 m position RMS. Since slides past the tire's peak are skipped
+(section 1) the evaluation below no longer needs it (0 to 4 recoveries per run before).
 
 ## 4. Data association
 
@@ -294,15 +307,16 @@ the bias state, in `results/estimation/summary.md`):
 | batch least-squares map RMS | 0.009–0.020 m | 0.032–0.117 m | 0.018–0.047 m |
 | duplicates / missed (of 861 cones) | 0 / 0 | 0 / 0 | 0 / 0 |
 | pose RMS lap 1 | 0.012–0.015 m | 0.050–0.167 m | 0.023–0.120 m |
-| pose RMS racing laps | 0.013–0.043 m | 0.046–0.110 m | 0.021–0.056 m |
-| yaw RMS racing laps | 0.01–0.02° | 0.05–0.10° | 0.04–0.08° |
-| pose NEES lap 1 / racing laps (expected 3) | 0.5–0.7 / 0.7–7.2 | 1.2–2.3 / 1.7–9.7 | 0.4–1.6 / 1.0–1.8 |
-| association precision / recall | 1.0000 / 0.973–0.995 | ≥ 0.9999 / 0.968–0.9998 | ≥ 0.9999 / ≥ 0.9995 |
-| velocity RMS vx, vy, r | 0.02–0.05 m/s, 0.03–0.09 m/s, 0.003 rad/s | same signals | 0.03, 0.04 m/s, 0.002 rad/s |
-| velocity NEES (expected 3, 95 % bounds ≈ 2.4–3.6) | 1.7–2.8 | same signals | 1.3–1.8 |
-| recoveries | 0–4 per run | 0 | 0 |
+| pose RMS racing laps | 0.010–0.023 m | 0.025–0.113 m | 0.021–0.056 m |
+| yaw RMS racing laps | 0.01–0.02° | 0.04–0.09° | 0.04–0.08° |
+| pose NEES lap 1 / racing laps (expected 3) | 0.5–0.7 / 0.7–1.5 | 1.2–2.3 / 1.8–3.4 | 0.4–1.6 / 1.0–1.8 |
+| association precision / recall | 1.0000 / 0.988–0.996 | ≥ 0.9999 / ≥ 0.9996 | ≥ 0.9999 / ≥ 0.9995 |
+| velocity RMS vx, vy, r | 0.02–0.03 m/s, 0.02 m/s, 0.003 rad/s | same signals | 0.03, 0.04 m/s, 0.002 rad/s |
+| velocity NEES (expected 3, 95 % bounds ≈ 2.4–3.6) | 1.5–2.7 | same signals | 1.3–1.8 |
+| recoveries | 0 | 0 | 0 |
 
-**The new-landmark range.** Raising it from 20 m to the observation range, 30 m, took the sums
+**The new-landmark range** (measured before the filter skipped slides past the tire's peak, so the
+racing figures here are those of the old filter). Raising it from 20 m to the observation range, 30 m, took the sums
 over the 15 runs from 0.730 to 0.516 m of map RMS, from 1.833 to 0.853 m of lap-1 pose RMS and from
 0.883 to 0.683 m of racing pose RMS. The largest gains are on lap 1 with the real perception
 (0.023–0.092 → 0.012–0.015 m) and on the drifting runs (world seed 5: 0.389 → 0.137 m; synthetic
@@ -369,18 +383,17 @@ main's noise ablation, map RMS went from 0.060 to 0.038 m, lap-1 localization fr
 **The bias state** no longer decides world seed 5 at the 30 m range: without it, that run's map
 now closes too (0.054 m, no duplicates; at 20 m it had 16 duplicates and 0.942 m). The bias state
 still halves that run's lap-1 pose error (0.272 → 0.137 m), and world+perception seed 5's
-(0.029 → 0.012 m). Over the 15 runs, map RMS sums to 0.516 m with it against 0.527 m without, the
-lap-1 pose RMS to 0.853 against 1.049 m, and the racing pose RMS to 0.683 against 0.692 m. One run
-is worse with it by more than 1 cm: synthetic seed 1, lap-1 pose 0.026 → 0.037 m. It does not
-bring the localization pose NEES closer to 3. In the racing laps the NEES is 0.7–7.2 with the bias
-state and the same without it with the real perception. With the synthetic observations it is
-1.7–9.7 against 2.0–9.8. That overconfidence has another cause (below).
+(0.029 → 0.012 m). Over the 15 runs, map RMS sums to 0.516 m with it against 0.528 m without, the
+lap-1 pose RMS to 0.853 against 1.049 m, and the racing pose RMS to 0.553 against 0.562 m. One run
+is worse with it by more than 1 cm: synthetic seed 1, lap-1 pose 0.026 → 0.037 m. It
+changes the localization's pose NEES little: in the racing laps 0.7–1.5 with it and 0.8–1.4
+without it with the real perception, and 1.8–3.4 against 2.0–3.9 with the synthetic observations.
 
 What the numbers say:
 
 - **With the real perception the map is as good as the measurements allow.** Perception's
   centers are good to 1–2 cm, and the map comes out at 0.9–1.9 cm RMS, within 1 mm of the batch
-  reference on every track; localization on the frozen map holds the car to 1.3–4.3 cm.
+  reference on every track; localization on the frozen map holds the car to 1.0–2.3 cm.
   Association never paired an observation with the wrong cone (precision 1.0000 over every run);
   recall is lowest where perception's own recall falls off beyond 20 m.
 - **The batch reference is not always better than the filter** on the simulator (world, seeds 1 and
@@ -390,11 +403,11 @@ What the numbers say:
   to 7 mm, and 1 mm worse on seed 4.
 - **Every loop closes without duplicates,** including world seed 5, whose lap-1 drift doubled its
   map with the 20 m range and without the bias state (section 3).
-- **Localization is overconfident** with the synthetic observations (pose NEES up to 9.7 in the
-  racing laps), less so with the real perception (up to 7.2): the Schmidt update treats the map's
-  error correctly in principle, but the map's own covariance after lap 1 inherits the odometry
-  model's optimism, and the yaw-rate error is not the part that matters there.
-- **The velocity filter is slightly conservative** on the simulator's sensors (NEES 1.7–2.8
+- **Localization is consistent or conservative** in the racing laps: pose NEES 1.8–3.4 with the
+  synthetic observations and 0.7–1.5 with the real perception, against 3 expected. It used to
+  reach 9.7 and 7.2. This document blamed the map covariance for that; the cause was the velocity
+  filter in slides (section 1), and the excess went when that was fixed.
+- **The velocity filter is slightly conservative** on the simulator's sensors (NEES 1.5–2.7
   against bounds of about 2.4–3.6), and consistent when its noise model matches the sensors
   (test `VelocityEstimateIsConsistent`, synthetic drives).
 
@@ -447,8 +460,10 @@ car's computer gives the estimator.
   correlated false positives) are not in these runs: it reported no false positives on them.
 - **The World runs use a test driver,** pure pursuit at 10 m/s² of lateral acceleration, not the
   stack's MPC at the limit. Sliding beyond the single-track model is outside what the velocity
-  filter models: above 90 % of grip the lateral update is skipped and vy is integrated from the
-  IMU alone. The recovery handles the consequences, it does not prevent them.
+  filter models: above 90 % of grip, and past the tire's peak, the lateral update is skipped and vy
+  is integrated from the IMU alone. That holds for slides of about a second at close to the nominal
+  grip, not for a long slide or a spin, and with much less grip than nominal the filter does not
+  notice the slide (section 1). The recovery handles the consequences, it does not prevent them.
 - **The velocity filter is conservative on the simulator's sensors** (velocity NEES below its
   bounds in the table), on purpose: its noise model must also cover a nominal vehicle that differs
   from the true one, which the runner's model-mismatch ablations will do. It is consistent
