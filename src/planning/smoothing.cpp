@@ -65,7 +65,8 @@ std::vector<Vec2> smooth_polyline(std::span<const Vec2> points, const SmoothingO
     std::vector<Eigen::Triplet<double>> entries;
     Eigen::MatrixX2d rhs(unknowns, 2);
     for (std::size_t i = first_unknown; i < n; ++i) {
-        const bool free = pinned && static_cast<double>(i) * options.spacing < options.free_start;
+        const bool free =
+            pinned && i + 1 < n && static_cast<double>(i) * options.spacing < options.free_start;
         const double weight = free ? 0.0 : 1.0;
         entries.emplace_back(column(i), column(i), weight);
         rhs.row(column(i)) = weight * points[i].transpose();

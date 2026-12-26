@@ -4,11 +4,14 @@
 #include <optional>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "apex/core/angles.hpp"
+#include "apex/core/geometry.hpp"
+#include "apex/core/rng.hpp"
 #include "apex/core/track.hpp"
 #include "apex/planning/planning.hpp"
 #include "apex/sim/track_gen.hpp"
@@ -283,6 +286,42 @@ TEST(ExplorationPlanner, StartsAlongTheCurveItIsIn) {
         }
     }
     EXPECT_LT(worst, 0.45);  // the hairpin's own curvature is 1/6 = 0.167
+}
+
+// With one gate mapped, the path is the run to its midpoint: the midpoint is the only data the
+// smoothing has, whatever the distance's rounding.
+TEST(ExplorationPlanner, ReachesASingleGate) {
+    ExplorationPlanner planner({}, VehicleParams{});
+    Rng rng(5);
+    std::vector<std::pair<double, double>> gates = {{11.253624662678311, 0.3075174275314998}};
+    for (int i = 0; i < 3000; ++i) {
+        const double distance = rng.uniform(7.0, 24.0);
+        gates.emplace_back(distance, rng.uniform(-0.4, 0.4));
+    }
+    int found = 0;
+    for (const auto& [distance, bearing] : gates) {
+        const Vec2 along = heading_vector(bearing);
+        const Vec2 midpoint = distance * along;
+        ConeMap map;
+        const auto add = [&](const Vec2& position, ConeColor color) {
+            MapCone cone;
+            cone.id = static_cast<std::int32_t>(map.cones.size());
+            cone.position = position;
+            cone.color = color;
+            cone.color_votes[index_of(color)] = 5;
+            map.cones.push_back(cone);
+        };
+        add(midpoint + 1.75 * left_normal(along), ConeColor::Blue);
+        add(midpoint - 1.75 * left_normal(along), ConeColor::Yellow);
+        // A triangulation needs a third cone; this one is far to the side.
+        add(midpoint - 3.9 * along + 7.0 * left_normal(along), ConeColor::Unknown);
+        const std::optional<Trajectory> path = planner.plan(map, state_at({}, 3.0));
+        if (!path) continue;
+        ++found;
+        EXPECT_LT((path->points().back().position - midpoint).norm(), 0.4)
+            << "gate " << distance << " m ahead at " << bearing << " rad";
+    }
+    EXPECT_GT(found, 2500);
 }
 
 // With more cones in range than max_cones, the nearest are kept wherever the map lists them.
