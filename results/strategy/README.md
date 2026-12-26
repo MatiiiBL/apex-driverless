@@ -5,6 +5,11 @@ Short closed-loop runs for docs/strategy.md, sections 8 and 10. Every run is one
 provisional `h1` and `wear_energy`: the calibration run R0 has not been made). Binary: release
 build of commit 37a7ff1, run on 2026-12-06, `nice -n 19`, one run at a time (19 runs, about
 4 minutes of one core in all). Configs in [configs/](configs/), full results in [runs/](runs/).
+The seven S2 runs were repeated on 2026-12-26 after the stop was changed to brake without regen:
+their lap times and the meter energy of the ten timed laps (`energy_wh`) are identical, the
+whole-run meter (`energy_total_wh`) rose by 7 to 8.5 Wh, the charge at the end fell by 0.001, the
+peak tyre temperature moved by at most 0.2 C, and their timing fields are still those of the first
+runs.
 
 Reproduce one run and a table:
 
@@ -47,13 +52,13 @@ All S1 strategy runs chose 80 kW and no regen on every lap; only the grip factor
 | Car | Seed | Total s | Meter Wh | SoC end | Max tyre C | Trackdrive pts | Eff. pts (hyp.) |
 |---|---|---|---|---|---|---|---|
 | stock (no strategy, reference) | 1 | 260.98 | 1293.7 | 0.816 | 47.9 | 200.0 | 2.8 |
-| constant (0.55 x9, 40 kW, full regen) | 1 | 294.07 | 564.5 | 0.927 | 39.2 | 166.2 | 74.8 |
-| plan (0.55 x3, 0.60 x5, 0.65, 40 kW, full regen) | 1 | 285.87 | 596.7 | 0.922 | 41.1 | 173.9 | 75.0 |
-| replan | 1 | 285.87 | 596.7 | 0.922 | 41.1 | 173.9 | 75.0 |
-| constant | 2 | 293.58 | 566.9 | 0.926 | 39.4 | - | - |
-| constant | 3 | 293.90 | 565.5 | 0.927 | 39.3 | - | - |
-| plan | 2 | 285.41 | 599.1 | 0.922 | 41.2 | - | - |
-| plan | 3 | 285.71 | 597.7 | 0.922 | 41.1 | - | - |
+| constant (0.55 x9, 40 kW, full regen) | 1 | 294.07 | 564.5 | 0.926 | 39.2 | 166.2 | 74.8 |
+| plan (0.55 x3, 0.60 x5, 0.65, 40 kW, full regen) | 1 | 285.87 | 596.7 | 0.921 | 40.8 | 173.9 | 75.0 |
+| replan | 1 | 285.87 | 596.7 | 0.921 | 40.8 | 173.9 | 75.0 |
+| constant | 2 | 293.58 | 566.9 | 0.925 | 39.3 | - | - |
+| constant | 3 | 293.90 | 565.5 | 0.925 | 39.2 | - | - |
+| plan | 2 | 285.41 | 599.1 | 0.921 | 41.0 | - | - |
+| plan | 3 | 285.71 | 597.7 | 0.921 | 40.9 | - | - |
 
 (Points for seeds 2 and 3 are omitted: they depend on which runs set `Tmin`; the time and energy
 columns are what the seeds show.) The stock car's 1293.7 Wh breaks the 1035 Wh budget; it is

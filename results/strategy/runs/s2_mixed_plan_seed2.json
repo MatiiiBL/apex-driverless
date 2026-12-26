@@ -1,16 +1,16 @@
 {
   "association": {
-    "correct": 40687,
-    "matchable": 40917,
-    "matched": 40687,
-    "observations": 41486,
+    "correct": 40684,
+    "matchable": 40914,
+    "matched": 40684,
+    "observations": 41483,
     "precision": 1.0,
-    "recall": 0.9943788645306352
+    "recall": 0.9943784523634942
   },
   "completed": true,
   "compute": {
     "controller": {
-      "count": 14481,
+      "count": 14482,
       "max_us": 8180.208,
       "mean_us": 264.98153884400415,
       "p50_us": 258.166,
@@ -19,7 +19,7 @@
       "solver_failures": 0
     },
     "estimation_predict": {
-      "count": 58023,
+      "count": 58025,
       "max_us": 5.6659999999999995,
       "mean_us": 0.14838260689728008,
       "p50_us": 0.125,
@@ -28,7 +28,7 @@
     },
     "estimation_update": {
       "ambiguous": 0,
-      "associated": 40687,
+      "associated": 40684,
       "count": 2900,
       "failed_updates": 0,
       "invalid_inputs": 0,
@@ -36,7 +36,7 @@
       "max_us": 796.583,
       "mean_us": 110.27802448275862,
       "new_landmarks": 186,
-      "observations": 41486,
+      "observations": 41483,
       "p50_us": 90.375,
       "p90_us": 167.875,
       "p99_us": 394.333,
@@ -59,7 +59,7 @@
       "p99_us": 112.667
     },
     "perception": {
-      "cones_reported": 41486,
+      "cones_reported": 41483,
       "count": 2900,
       "max_us": 894.292,
       "mean_us": 200.81829379310352,
@@ -73,11 +73,11 @@
     },
     "realtime_factor": 23.733687650685773,
     "sim_tick": {
-      "count": 290118,
+      "count": 290128,
       "mean_us": 6.043293494373413
     },
     "stack_control": {
-      "count": 14505,
+      "count": 14506,
       "max_us": 5584031.042,
       "mean_us": 650.1341575318837,
       "p50_us": 258.375,
@@ -129,7 +129,7 @@
     },
     "time": 40.64
   },
-  "max_lateral_true": 0.7816172389715925,
+  "max_lateral_true": 0.7381334623789578,
   "name": "S2 mixed plan seed 2",
   "penalties": {
     "cones_hit": 0,
@@ -210,26 +210,26 @@
       }
     },
     "stopping": {
-      "duration": 2.858999999999796,
+      "duration": 2.868999999999795,
       "lateral": {
-        "max": 0.17547850539131998,
-        "rms": 0.05887801745661623,
-        "samples": 143
+        "max": 0.06187980840308763,
+        "rms": 0.023703716061696183,
+        "samples": 144
       },
       "position": {
-        "max": 0.039229330747882436,
-        "rms": 0.01914467286517113,
-        "samples": 143
+        "max": 0.023367157651778193,
+        "rms": 0.015183919643256907,
+        "samples": 144
       },
       "yaw": {
-        "max": 0.0020593726358810738,
-        "rms": 0.0012053846020931196,
-        "samples": 143
+        "max": 0.0017168680944262826,
+        "rms": 0.0011578945743366247,
+        "samples": 144
       }
     }
   },
   "powertrain": {
-    "energy_total_wh": 594.7053981301506,
+    "energy_total_wh": 603.1769138551624,
     "energy_wh": 599.1122970562135,
     "laps": [
       {
@@ -363,18 +363,18 @@
         "time": 26.016862550982296
       }
     ],
-    "soc_end": 0.9219398969230082,
-    "t_tyre_max": 41.189708451080065,
+    "soc_end": 0.9206826008559656,
+    "t_tyre_max": 40.96329840920685,
     "wear_end": [
-      0.024047316699536674,
-      0.03073321966319111
+      0.024134826562149516,
+      0.030426865483503263
     ]
   },
   "racing_best": 26.016862550982296,
   "racing_mean": 27.403547178639755,
   "score": 285.4062368501783,
   "seed": 2,
-  "sim_time": 290.118,
+  "sim_time": 290.128,
   "stopped": true,
   "strategy": {
     "budget_wh": 1035.0,

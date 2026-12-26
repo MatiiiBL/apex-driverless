@@ -690,10 +690,11 @@ R1/R3 tables and the screenshot).
 
 19 ten-lap runs, release build of 37a7ff1, `nice -n 19`, one at a time, about 4 minutes of one
 core in all. Configs, full result files and per-run tables: `results/strategy/` (its README).
-Truth models on with the provisional `h1` and `wear_energy`: **R0 (calibration) has not been
-made**, so these numbers measure the method under assumed parameters, not a real car. One run
-per cell except where seeds are named; the simulator is deterministic per seed. Points use
-`Tmin` = the fastest run of each table (section 1).
+Some runs were repeated later with a newer build; that README says which and what moved (no lap time
+or lap energy below). Truth models on with the provisional `h1` and `wear_energy`: **R0
+(calibration) has not been made**, so these numbers measure the method under assumed parameters, not
+a real car. One run per cell except where seeds are named; the simulator is deterministic per seed.
+Points use `Tmin` = the fastest run of each table (section 1).
 
 **R1 + R2, S1 (rules trackdrive), seed 1.** DP plan against the best constant action:
 

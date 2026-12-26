@@ -144,5 +144,7 @@ When lap 1 closes and the raceline exists, it solves the plan for laps 2 to `mis
 it re-runs `apply_speed_profile` on the raceline for the lap's grip factor and power cap (the
 controllers read speeds from the path) and every command carries the lap's `power_cap` and
 `regen_fraction`; `replan` re-solves first, from the software's state, at the first plan's
-lambda. `strategy_state()`, `strategy_lap()` and `strategy_telemetry()` (plan, per-lap
+lambda. The stop and the emergency brake use no regen: their braking is planned for the
+hydraulic split, and through the motors' rear-biased one the car spun after the line on two of
+five generated tracks. `strategy_state()`, `strategy_lap()` and `strategy_telemetry()` (plan, per-lap
 estimates, replans) are the views for the replay.

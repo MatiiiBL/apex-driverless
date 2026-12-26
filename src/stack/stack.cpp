@@ -303,7 +303,16 @@ struct Stack::Impl {
                 break;
             }
         }
-        if (follower) follower->apply(command);
+        if (follower) {
+            follower->apply(command);
+            // The stop and the emergency brake are planned for the hydraulic brakes' split; regen
+            // brakes through the drive split, and the rear axle would let go.
+            if (mission.state() == MissionState::Stopping ||
+                mission.state() == MissionState::Finished ||
+                mission.state() == MissionState::Failed) {
+                command.regen_fraction = 0.0;
+            }
+        }
         last_command = command;
         return command;
     }
