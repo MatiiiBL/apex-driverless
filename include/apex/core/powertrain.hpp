@@ -109,9 +109,9 @@ struct PowertrainInputs {
 
 // ---- Tyres ----
 
-// Frictional power at one axle's contact patch: |Fy| v |tan alpha| + |Fx| v s, with the slip ratio
-// s = slip_peak |Fx| / (mu Fz), capped at slip_peak (the single-track model has no longitudinal
-// slip state). Zero for a non-positive load or friction.
+// Frictional power at one axle's contact patch: |Fy| v min(1, |tan alpha|) + |Fx| v s, with the
+// slip ratio s = slip_peak |Fx| / (mu Fz), capped at slip_peak (the single-track model has no
+// longitudinal slip state). Zero for a non-positive load or friction.
 [[nodiscard]] double sliding_power(const AxleLoad& axle, double speed, double slip_peak);
 // hA(v), W/K.
 [[nodiscard]] double tyre_convection(const TyreThermalParams& p, double speed);

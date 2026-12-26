@@ -1,5 +1,6 @@
 // The simulator's opt-in tyre and battery truth (docs/strategy.md, section 5.1; test T-B2).
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -173,6 +174,26 @@ TEST_F(WorldTruth, CorneringHeatsTheTyresAndGripFollows) {
     // Below the optimum, warmer is grippier.
     EXPECT_GT(s.grip[0], grip_temperature(c.powertrain.tyre, 30.0) * (1.0 - 1e-3));
     EXPECT_NEAR(s.grip[0], grip_scale(c.powertrain.tyre, s.t_tyre[0], s.wear[0]), 1e-12);
+}
+
+// Spun until it slides sideways with no forward speed, the car heats its tyres by no more than
+// friction can.
+TEST_F(WorldTruth, ASpinHeatsTheTyresByAPhysicalAmount) {
+    const WorldConfig c = config(true, false);
+    World world(make_oval_track(), c);
+    world.command({0.0, 0.0, 6.0});
+    while (world.truth().vx < 15.0 && world.time() < 10.0) (void)world.step();
+    world.command({world.time(), 0.2, -5.0});
+    double sideways = 0.0;
+    for (int i = 0; i < 3000; ++i) {
+        (void)world.step();
+        if (world.truth().vx <= 0.0) sideways = std::max(sideways, std::abs(world.truth().vy));
+    }
+    ASSERT_GT(sideways, 1.0);
+    // Even if all of the kinetic energy heated a single axle, it would warm by 5.4 K.
+    EXPECT_LT(world.powertrain().t_tyre[0], 31.0);
+    EXPECT_LT(world.powertrain().t_tyre[1], 31.0);
+    EXPECT_LT(world.powertrain().wear[1], 0.05);
 }
 
 TEST_F(WorldTruth, ObserveOnlyKeepsGripAtOne) {

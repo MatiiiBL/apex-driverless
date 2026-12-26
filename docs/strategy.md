@@ -88,15 +88,15 @@ the tyre temperature distribution", *Meccanica* 49, 2014, reduced to one node; S
 
 ```
 C dT/dt = eta_h P_slip - hA(v) (T - T_amb)
-P_slip  = |Fy| v |tan alpha| + |Fx| v s(Fx)          (frictional power at the contact patch)
+P_slip  = |Fy| v min(1, |tan alpha|) + |Fx| v s(Fx)  (frictional power at the contact patch)
 s(Fx)   = s_peak |Fx| / (mu Fz)                         (slip ratio, linear up to the peak)
 hA(v)   = n A (h0 + h1 v^0.8)                           (forced convection, flat-plate scaling)
 ```
 
 `|Fy| v |tan alpha|` is the lateral force times the lateral sliding speed at the contact patch
-(Pacejka 2012, chapter 1). The single-track model has no longitudinal slip state, so the
-longitudinal sliding power uses a slip ratio linear in the force utilisation, reaching
-`s_peak` at the friction limit.
+(Pacejka 2012, chapter 1). Past 45 degrees, in a spin, it is taken as `v`, the speed of the centre
+of mass: `tan alpha` has no bound there. That ignores what the yaw rate adds at the axle. The single-track model has no longitudinal slip state, so the longitudinal sliding power
+uses a slip ratio linear in the force utilisation, reaching `s_peak` at the friction limit.
 
 | Parameter | Value | Source |
 |---|---|---|

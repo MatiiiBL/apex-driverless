@@ -19,7 +19,8 @@ constexpr double kRegenMeterFactor = 0.9;  // FS Rules 2026, D 7.9.5
 double sliding_power(const AxleLoad& axle, double speed, double slip_peak) {
     if (!(axle.fz > 0.0) || !(axle.mu > 0.0)) return 0.0;
     const double v = std::abs(speed);
-    const double lateral = std::abs(axle.fy) * v * std::abs(std::tan(axle.alpha));
+    // The lateral sliding speed; past 45 degrees taken as v, because tan(alpha) has no bound.
+    const double lateral = std::abs(axle.fy) * v * std::min(1.0, std::abs(std::tan(axle.alpha)));
     const double slip = slip_peak * std::min(1.0, std::abs(axle.fx) / (axle.mu * axle.fz));
     return lateral + std::abs(axle.fx) * v * slip;
 }

@@ -88,6 +88,16 @@ TEST(SlidingPower, LateralAndLongitudinalTerms) {
     EXPECT_DOUBLE_EQ(sliding_power(lateral, 0.0, 0.1), 0.0);
 }
 
+// In a spin, with the car going sideways, tan(alpha) grows without bound; the sliding speed is
+// then taken as the car's speed.
+TEST(SlidingPower, SidewaysIsAtMostTheForceTimesTheSpeed) {
+    for (const double alpha : {0.8, 1.2, 1.57, 0.5 * 3.14159265358979323846, 2.5}) {
+        const AxleLoad load{.fy = -1000.0, .fz = 1500.0, .alpha = alpha, .mu = 1.6};
+        EXPECT_LE(sliding_power(load, 5.0, 0.1), 5000.0) << alpha;
+        EXPECT_GE(sliding_power(load, 5.0, 0.1), 0.7 * 5000.0) << alpha;
+    }
+}
+
 // ---- T-A2: grip ----
 
 TEST(Grip, ParabolaAboutTheOptimumWithAFloor) {
