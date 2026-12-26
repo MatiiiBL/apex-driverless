@@ -215,6 +215,14 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
     }
     f.fx_front = fx_front;
     f.fx_rear = fx_rear;
+    if (out.regen > 0.0 && (fx_front > split * applied || fx_rear > (1.0 - split) * applied)) {
+        // Braking beyond an axle's grip: its motor brakes only as much as its tyres carry.
+        const auto carried = [](double force, double asked) {
+            return asked < 0.0 ? std::min(1.0, force / asked) : 1.0;
+        };
+        out.regen *= p.drive_split_front * carried(fx_front, split * applied) +
+                     (1.0 - p.drive_split_front) * carried(fx_rear, (1.0 - split) * applied);
+    }
     // Rolling resistance also acts at rest, as static friction (see the hold below), so a drive
     // force smaller than it does not make the car creep.
     const double resistance =

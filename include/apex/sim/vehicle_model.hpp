@@ -111,7 +111,8 @@ public:
     [[nodiscard]] const VehicleParams& params() const { return params_; }
     [[nodiscard]] double friction_scale() const { return friction_scale_; }
     // At the current state: the total longitudinal force the tyres are asked for after the drive
-    // limit (N, positive driving) and the motors' share of it when braking (N, >= 0).
+    // limit (N, positive driving), and the motors' share of the braking force the tyres carry
+    // (N, >= 0).
     [[nodiscard]] double applied_force() const { return applied_force_; }
     [[nodiscard]] double regen_force() const { return regen_force_; }
     [[nodiscard]] double power_cap() const { return power_cap_; }

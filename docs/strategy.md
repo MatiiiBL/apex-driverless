@@ -626,7 +626,7 @@ Done. As built:
 - `RunResult` carries no `points`: they need `Tmin` of a set of runs, so
   `tools/strategy/compare.py` computes them over the runs it is given.
 - The truth's motor power uses the traction-limited drive force (the tyres' `fx` sum), and
-  regen the motors' share of the commanded braking force.
+  regen the motors' share of the braking force the tyres carry.
 - The software integrates its models every control step with `strategy::estimate_inputs`
   (the lap model's force split and slip inversion applied to its speed, `v r` and its own
   command), as designed; the noisy-sensor option of 5.2 is not built.

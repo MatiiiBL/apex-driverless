@@ -196,6 +196,32 @@ TEST_F(WorldTruth, ASpinHeatsTheTyresByAPhysicalAmount) {
     EXPECT_LT(world.powertrain().wear[1], 0.05);
 }
 
+// Braking beyond the tyres' grip returns at most eta_regen of the car's kinetic energy.
+TEST_F(WorldTruth, RegenReturnsNoMoreThanTheTyresBrake) {
+    for (const double friction : {1.0, 0.7, 0.5}) {
+        WorldConfig c = config(false, true);
+        c.friction_scale = friction;
+        World world(make_oval_track(200.0, 30.0), c);
+        world.command({0.0, 0.0, 8.0});
+        while (world.truth().vx < 15.0 && world.time() < 20.0) (void)world.step();
+        ControlCommand coast{world.time(), 0.0, 0.0};
+        coast.regen_fraction = 1.0;
+        world.command(coast);
+        for (int i = 0; i < 300; ++i) (void)world.step();
+        const double kinetic = 0.5 * c.vehicle.mass * world.truth().vx * world.truth().vx;
+        ControlCommand brake{world.time(), 0.0, -12.0};
+        brake.regen_fraction = 1.0;
+        world.command(brake);
+        double returned = 0.0;
+        while (world.truth().vx > 0.0 && world.time() < 40.0) {
+            (void)world.step();
+            returned -= world.powertrain().p_out_w * World::kTickSeconds;
+        }
+        EXPECT_GT(returned, 0.5 * c.powertrain.battery.eta_regen * kinetic) << friction;
+        EXPECT_LT(returned, c.powertrain.battery.eta_regen * kinetic) << friction;
+    }
+}
+
 TEST_F(WorldTruth, ObserveOnlyKeepsGripAtOne) {
     WorldConfig c = config(true, false);
     c.powertrain.tyre.affects_grip = false;
