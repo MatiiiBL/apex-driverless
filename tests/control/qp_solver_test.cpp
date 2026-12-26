@@ -266,6 +266,64 @@ TEST(InteriorPoint, ReportsOverflowingResidualsAsANumericalError) {
     for (std::size_t k = 0; k < fresh.u.size(); ++k) EXPECT_EQ(after.u[k], fresh.u[k]);
 }
 
+// How many of `count` random strictly convex problems, each built around a trajectory strictly
+// inside its bounds, are not solved with the default settings.
+template <int Nx, int Nu>
+int unsolved_feasible_problems(std::uint64_t seed, std::size_t horizon, int count) {
+    Rng rng(seed);
+    InteriorPointSolver<Nx, Nu> solver;
+    OcpSolution<Nx, Nu> solution;
+    int unsolved = 0;
+    for (int i = 0; i < count; ++i) {
+        OcpQp<Nx, Nu> problem;
+        problem.stages.resize(horizon + 1);
+        problem.x0 = testing::random_matrix<Nx, 1>(rng, 1.0);
+        Eigen::Matrix<double, Nx, 1> x = problem.x0;
+        for (std::size_t k = 0; k <= horizon; ++k) {
+            qp::OcpStage<Nx, Nu>& stage = problem.stages[k];
+            const double scale = std::pow(10.0, rng.uniform(-1.5, 1.5));
+            const Eigen::Matrix<double, Nu, Nu> root = testing::random_matrix<Nu, Nu>(rng, 1.0);
+            const Eigen::Matrix<double, Nu, 1> u = testing::random_matrix<Nu, 1>(rng, 1.0);
+            stage.A = testing::random_matrix<Nx, Nx>(rng, 0.2);
+            stage.A.diagonal().array() += 1.0;
+            stage.B = testing::random_matrix<Nx, Nu>(rng, 0.5);
+            stage.b = testing::random_matrix<Nx, 1>(rng, 0.1);
+            stage.Q.setZero();
+            for (int j = 0; j < Nx; ++j) stage.Q(j, j) = scale * rng.uniform(0.1, 3.1);
+            stage.q = testing::random_matrix<Nx, 1>(rng, 4.0 * scale);
+            stage.R = scale * (root * root.transpose());
+            stage.R.diagonal().array() += 0.1 * scale;
+            stage.r = testing::random_matrix<Nu, 1>(rng, 4.0 * scale);
+            const auto around = [&](qp::LinearConstraint<Nx, Nu> row, double value) {
+                row.lower = value - rng.uniform(0.1, 2.1);
+                row.upper = value + rng.uniform(0.1, 2.1);
+                stage.constraints.push_back(row);
+            };
+            for (int j = 0; j < Nu; ++j) {
+                qp::LinearConstraint<Nx, Nu> input;
+                input.d(j) = 1.0;
+                around(input, u[j]);
+            }
+            if (k > 0) {
+                qp::LinearConstraint<Nx, Nu> state;
+                state.c(0) = 1.0;
+                around(state, x[0]);
+            }
+            x = stage.A * x + stage.B * u + stage.b;
+        }
+        if (!qp::usable(solver.solve(problem, solution))) ++unsolved;
+    }
+    return unsolved;
+}
+
+// Mehrotra's corrector alone cycles on 25 of these 33,000, however many iterations it gets; the
+// safeguarded steps finish them.
+TEST(InteriorPoint, SolvesEveryRandomStrictlyFeasibleProblem) {
+    EXPECT_EQ((unsolved_feasible_problems<1, 3>(11, 1, 20000)), 0);
+    EXPECT_EQ((unsolved_feasible_problems<2, 2>(12, 4, 10000)), 0);
+    EXPECT_EQ((unsolved_feasible_problems<4, 2>(14, 10, 3000)), 0);
+}
+
 TEST(InteriorPoint, IterationLimit) {
     Rng rng(3);
     const OcpQp<6, 3> problem = testing::random_ocp_qp<6, 3>(rng, {});
