@@ -19,6 +19,12 @@ using Eigen::VectorXd;
 // Fraction of the distance to the boundary of the positive orthant taken by each step.
 constexpr double kStepFraction = 0.99;
 
+// Mehrotra's heuristics can cycle: the predictor promises a long step, so the corrector barely
+// centers, and its second-order term throws a variable across its box and back. From this
+// iteration on the steps drop that term and center by at least sigma = kSafeguardCentering.
+constexpr std::size_t kSafeguardFrom = 20;
+constexpr double kSafeguardCentering = 0.3;
+
 // The constraints in the form C x >= d, stacked as: finite lower bounds (x_i >= l_i), finite
 // upper bounds (-x_i >= -u_i), then the general rows (-G x >= -h). The bound rows of C are
 // never formed: they only index into x.
@@ -221,9 +227,14 @@ QpResult solve_qp(const QpProblem& problem, const QpSettings& settings) {
         const double alpha_affine = max_step(s, affine.ds, z, affine.dz);
         const double mu_affine =
             (s + alpha_affine * affine.ds).dot(z + alpha_affine * affine.dz) / rows;
-        const double sigma = std::pow(mu_affine / mu, 3);
-        const Step step = solve(s.cwiseProduct(z) + affine.ds.cwiseProduct(affine.dz) -
-                                VectorXd::Constant(m, sigma * mu));
+        double sigma = std::pow(mu_affine / mu, 3);
+        VectorXd target = s.cwiseProduct(z);
+        if (iteration < kSafeguardFrom) {
+            target += affine.ds.cwiseProduct(affine.dz);
+        } else {
+            sigma = std::max(sigma, kSafeguardCentering);
+        }
+        const Step step = solve(target - VectorXd::Constant(m, sigma * mu));
         const double alpha = std::min(1.0, kStepFraction * max_step(s, step.ds, z, step.dz));
         x += alpha * step.dx;
         s += alpha * step.ds;

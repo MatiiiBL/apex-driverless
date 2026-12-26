@@ -52,6 +52,11 @@ struct QpResult {
 // conditioning, which matters for the ill-conditioned minimum-curvature QPs of the raceline,
 // where first-order methods such as ADMM need many iterations for a precise answer.
 //
+// Mehrotra's heuristics can cycle, even on a small, well-conditioned QP: a corrector that hardly
+// centers throws a variable from one bound to the other and back. From iteration 20 on, which the
+// raceline's QPs never reach, the steps center more and drop the second-order term, which ends
+// the cycle.
+//
 // Throws std::invalid_argument when the dimensions do not match.
 [[nodiscard]] QpResult solve_qp(const QpProblem& problem, const QpSettings& settings = {});
 
