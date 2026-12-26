@@ -94,7 +94,8 @@ public:
     // On the MPC's QPs, whose late-stage inputs are weakly penalized, the method then crossed a
     // whole input box per iteration and stopped at its iteration limit on problems a cold
     // start solves in 7 iterations; centring costs one or two iterations when the warm start is
-    // good.
+    // good. It makes that rare, not impossible (about one MPC call in 100,000): the safeguard
+    // above finishes the rest.
     QpStatus solve(const OcpQp<Nx, Nu>& problem, OcpSolution<Nx, Nu>& solution,
                    const OcpSolution<Nx, Nu>* warm_start = nullptr) {
         solution.iterations = 0;

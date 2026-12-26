@@ -96,7 +96,10 @@ struct MpcConfig {
     // after a reset, with no previous solution to linearize around, does more.
     int sqp_iterations = 1;
     int initial_sqp_iterations = 3;
-    int max_qp_iterations = 30;
+    // Interior-point iterations per QP. Most take 5 to 10, about one in 100,000 more than 30, and
+    // some of those cycle until the solver's safeguard, which starts at iteration 30
+    // (qp/interior_point.hpp): a limit of 30 or less leaves it out.
+    int max_qp_iterations = 60;
     double qp_tolerance = 1e-6;
     // On a solver failure the previous plan's command at this time is used while it is younger
     // than fallback_plan_age (s); after that, Stanley steering and fallback_decel braking.

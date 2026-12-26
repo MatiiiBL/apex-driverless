@@ -636,7 +636,9 @@ Done. As built:
 - T-B1 is two tests: `StrategyRun.ExplicitOffKeysChangeNothing` (everywhere) and
   `cli.golden_default`, a SHA-256 of the default 2-lap `technical` replay recorded with the
   b93832d binary, registered only for the Release build on macOS arm64 outside CI (libm and
-  compiler differences make a cross-platform hash meaningless). Verified by hand as well: the
+  compiler differences make a cross-platform hash meaningless). The hash was taken again when the
+  MPC's iteration limit went from 30 to 60, which the replay's copy of the config shows; nothing
+  else in the file differs. Verified by hand as well: the
   10-lap `mixed` README replay is byte-identical, and so is its viewer export
   (`viewer/runs/mixed.json` and LiDAR sidecar).
 - T-B3's bound on the reference-speed step at the line and T-B4 (lap-model accuracy tolerances)

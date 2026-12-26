@@ -38,7 +38,7 @@ Simulator vehicle, true state as the estimate, reference = centerline with a spe
 | 0.06 | mpc | 3/3 | 25.94 | 0.061 | 0.16 | 0 |
 | 0.06 | pure_pursuit | 3/3 | 25.93 | 0.075 | 0.23 | 0 |
 | 0.06 | stanley | 3/3 | 25.87 | 0.067 | 0.20 | 0 |
-| 0.09 | mpc | 3/3 | 26.10 | 0.133 | 0.40 | 0 |
+| 0.09 | mpc | 3/3 | 26.10 | 0.132 | 0.41 | 0 |
 | 0.09 | pure_pursuit | 3/3 | 25.95 | 0.055 | 0.26 | 0 |
 | 0.09 | stanley | 2/3 | 25.29 | 0.076 | 0.44 | 0 |
 

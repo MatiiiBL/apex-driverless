@@ -78,7 +78,9 @@ apex_cli_test(replay_short "short: DNF"
               replay --config ${cli_data}/short_run.json --out ${cli_out}/replay.json --quiet)
 
 # T-B1 (docs/strategy.md, section 7): the default car's replay, result included, is byte for byte
-# the one recorded before the race-strategy work (2 laps of `technical`, seed 1, at b93832d).
+# the one recorded before the race-strategy work (2 laps of `technical`, seed 1, at b93832d), but
+# for one line: the config it repeats has the MPC's max_qp_iterations at 60, not 30. With 30 set in
+# the config the file still has the first recording's hash, 0317edc2...
 # Floating point differs between libms, compilers and optimisation levels, so the recorded hash
 # holds for the Release build on the Mac it was recorded on (macOS arm64, Apple clang); it is not
 # registered elsewhere, nor in CI (whose runner image may carry another compiler). The portable
@@ -89,7 +91,7 @@ if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND CMAKE_SYSTEM_PROCESSOR STRE
              COMMAND ${CMAKE_COMMAND} -DAPEX=$<TARGET_FILE:apex>
                      -DCONFIG=${cli_data}/golden_default_technical2.json
                      -DOUT=${cli_out}/golden_default.json
-                     -DEXPECTED=0317edc2b094e369b819c59778387d2d3390c657bf121d3005d72763dd9e2ad4
+                     -DEXPECTED=83d0a48f7b1d8ad34c32f2578148c14eb7a736d42435d2285d3f15aab3e73f97
                      -P ${CMAKE_CURRENT_SOURCE_DIR}/golden_sha256.cmake)
     set_tests_properties(cli.golden_default PROPERTIES LABELS runner)
 endif()
