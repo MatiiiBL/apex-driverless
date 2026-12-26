@@ -46,10 +46,10 @@ held-out test (see Limitations). The raceline and QP rows come from the module b
 | Data association | **100 % precision** over 1.33 million matches, 99.3 % recall |
 | Path tracking (MPC) | **2.8 cm** RMS lateral error while racing. In a separate ablation (12 runs per controller): MPC 3.1 cm, Stanley 10.5 cm, pure pursuit 11.6 cm |
 | Compute, one core of an Apple M4 | Every module inside its budget at p99. MPC 358 µs (budget 2 ms), perception 302 µs (10 ms), cone update 554 µs (5 ms), exploration plan 107 µs (10 ms), raceline 14-38 ms (2 s). The whole loop runs 43.0× faster than real time |
-| Robustness | Every run finishes with no penalty from noiseless sensors to **2×** the default noise, with 4× the processing latency, with twice the actuator delay (even when the MPC is not told), and with 20 % less grip than the planner assumes. At **4×** the noise every run finishes, with 5 cones in 12 runs, all in racing laps. At 30 % less grip, 6 of 12 runs fail (see Limitations) |
+| Robustness | Every run finishes with no penalty from noiseless sensors to **2×** the default noise, with 4× the processing latency, with twice the actuator delay (even when the MPC is not told), and with 20 % less grip than the planner assumes. At **4×** the noise every run finishes, with 6 cones in 12 runs, all in racing laps. At 30 % less grip, 5 of 12 runs fail (see Limitations) |
 | Raceline | **9.4 %** faster than the centerline in predicted lap time on average (4.8-13.6 % over 20 generated tracks; 10.5 %, 6.8-14.1 %, when raceline and centerline both come from a nominal lap-1 map), at least 0.2 m between the car's body and the cones on nominal maps |
 | Own QP solvers against OSQP | Raceline QP **13× faster** (10 ms vs 129 ms at 1e-9). MPC QP, a Riccati interior-point method, **4.7-6.7× faster** at horizons 20-60 |
-| Code | 23k lines of C++ (libraries and CLI), 16k lines of tests (640 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
+| Code | 23k lines of C++ (libraries and CLI), 17k lines of tests (644 tests), CI on GCC 14, Clang 18 and Apple Clang with ASan, UBSan and TSan |
 
 ![Mean speed per lap: lap 1 explores at 10.4 m/s, laps 2-10 race at 16 m/s](docs/img/evaluation-laps.png)
 
@@ -62,7 +62,7 @@ in turn clones its linear solver QDLDL at tag v0.1.8).
 
 ```sh
 git clone https://github.com/MatiiiBL/apex-driverless.git && cd apex-driverless
-make check                     # format check, dev build, all 640 tests
+make check                     # format check, dev build, all 644 tests
 make PRESET=release build      # optimized build for runs and benchmarks
 
 # A random trackdrive circuit, and one full ten-lap run on a reference layout
@@ -279,10 +279,10 @@ regression tests; the last is guarded by CI running the whole suite on both GCC 
 ## Testing
 
 `make check` runs clang-format, the dev build (`-O2`, assertions on, every warning an error) and
-all 640 tests (610 GoogleTest cases and 30 runs of the `apex` tool; 641 on an Apple-silicon release build, which adds a golden-output check). These cover each module's unit tests, the reference oracles above, and
+all 644 tests (614 GoogleTest cases and 30 runs of the `apex` tool; 645 on an Apple-silicon release build, which adds a golden-output check). These cover each module's unit tests, the reference oracles above, and
 closed-loop runs of the full stack that must finish two laps with no penalty. CI runs it on Ubuntu with GCC 14 and Clang 18 and on macOS with Apple
 Clang, in release and AddressSanitizer + UBSan builds, and runs the sweep's thread pool under
-ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 106 tests).
+ThreadSanitizer with Clang 18 (`ctest --preset tsan -L runner`, the runner's 107 tests).
 
 Coverage is measured locally with Clang's source-based coverage: `cmake --workflow --preset
 coverage` (an `-O0` build; 18-35 min on three cores of an M4,
@@ -311,8 +311,8 @@ docs/                    design.md (the contract), one document per module, eval
   knocked cones stay put, sensor noise is Gaussian, and the default tire model, the one the evaluation uses, has no temperature or
   wear (the opt-in strategy models are uncalibrated). The errors measured here are those of this world, not of a real track.
 - **The grip is assumed known.** The planner races at 70 % of the tires' nominal grip and does
-  not adapt to the track. On a track with 30 % less grip than nominal, 6 of 12 runs fail (two
-  leave the track, four stall), and the others knock 19-33 cones.
+  not adapt to the track. On a track with 30 % less grip than nominal, 5 of 12 runs fail (two
+  leave the track, three stall), and the others knock 19-32 cones.
 - **The evaluation tracks are not held out.** Each run starts with no map, but exploration
   weights, controller defaults and an estimation parameter were tuned on these or overlapping tracks
   ([docs/planning.md](docs/planning.md), [docs/control.md](docs/control.md),
@@ -320,9 +320,8 @@ docs/                    design.md (the contract), one document per module, eval
 - **The oracle is not an optimum.** It is the same planner and controller given perfect
   perception and state; it still explores lap 1 without a map. The 0.18 % gap measures what
   sensing and estimation cost, not distance from the fastest possible lap.
-- **33 baseline runs show typical behavior, not rare failures.** About one MPC command in 100,000
-  reaches the QP solver's iteration limit and falls back to a safe command, so far without a
-  penalty.
+- **33 baseline runs show typical behavior, not rare failures.** They are about 2.3 hours of
+  simulated driving on 11 tracks; a fault that shows once in a hundred runs would likely be missed.
 - **The velocity filter needs roughly the right grip.** It recognizes a slide past the tire's peak
   from the nominal tire model. On a track with much less grip it misses the slide, and the lateral
   velocity and the pose go wrong with it ([docs/estimation.md](docs/estimation.md), section 1).

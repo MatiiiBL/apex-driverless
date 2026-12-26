@@ -56,7 +56,7 @@
   },
   {
     "association_precision": 1.0,
-    "association_recall": 0.9935427487339678,
+    "association_recall": 0.9935322543662691,
     "completed": 12,
     "compute": {
       "controller": {
@@ -93,21 +93,21 @@
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 35.93419780419821,
-    "localization_lap1": 0.035231032949577405,
-    "localization_racing": 0.024114243418552728,
+    "lap1": 35.933911108690545,
+    "localization_lap1": 0.03527102716063709,
+    "localization_racing": 0.024140310441500838,
     "map_coverage": 1.0,
-    "map_rms": 0.018129727336956194,
+    "map_rms": 0.018118926593158766,
     "max_lateral_true": 0.77184300486341,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.557850839787136,
-    "racing_mean": 23.004359814276725,
+    "racing_mean": 23.00439366252977,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.030532468737034583,
+    "tracking_racing": 0.03051290385440041,
     "variant": "grip-100",
-    "yaw_racing": 0.0004196836514921921
+    "yaw_racing": 0.0004201100697149229
   },
   {
     "association_precision": 1.0,
@@ -166,7 +166,7 @@
   },
   {
     "association_precision": 1.0,
-    "association_recall": 0.9935683592451081,
+    "association_recall": 0.9935539920202497,
     "completed": 12,
     "compute": {
       "controller": {
@@ -203,26 +203,26 @@
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 35.99529576329535,
-    "localization_lap1": 0.1582552505045753,
-    "localization_racing": 0.03797780699316855,
+    "lap1": 35.99748716643564,
+    "localization_lap1": 0.1582471295658257,
+    "localization_racing": 0.03794679538333989,
     "map_coverage": 1.0,
-    "map_rms": 0.023763991918780324,
+    "map_rms": 0.023844933303587317,
     "max_lateral_true": 0.7996730606348728,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.699904212558863,
-    "racing_mean": 23.202203792585525,
+    "racing_mean": 23.202154179949616,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.10916336611710094,
+    "tracking_racing": 0.1091493141770391,
     "variant": "grip-80",
-    "yaw_racing": 0.0006702026156021401
+    "yaw_racing": 0.0006677764060854396
   },
   {
-    "association_precision": 0.9888972272691365,
-    "association_recall": 0.7588319088319089,
-    "completed": 6,
+    "association_precision": 0.9889779000390327,
+    "association_recall": 0.7671811198006783,
+    "completed": 7,
     "compute": {
       "controller": {
         "p50_us": 524.60775,
@@ -253,28 +253,28 @@
         "p99_us": 2602.0420000000004
       }
     },
-    "cones_hit": 25.5,
+    "cones_hit": 23.666666666666668,
     "dnf_reasons": {
       "off the track by 5.0 m": 2,
-      "stalled for 10 s": 4
+      "stalled for 10 s": 3
     },
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 35.792118892558264,
-    "localization_lap1": 0.28504841013344556,
-    "localization_racing": 1.5605617762005293,
+    "lap1": 35.79610480887252,
+    "localization_lap1": 0.2850601601233524,
+    "localization_racing": 1.590616231233921,
     "map_coverage": 1.0,
-    "map_rms": 0.14169529621329885,
-    "max_lateral_true": 6.751551388674933,
-    "off_course": 1.8333333333333333,
-    "penalty_seconds": 69.33333333333333,
-    "racing_best": 15.929706288966205,
-    "racing_mean": 24.713923516181843,
+    "map_rms": 0.14126066003931323,
+    "max_lateral_true": 6.75211164597749,
+    "off_course": 1.3333333333333333,
+    "penalty_seconds": 60.666666666666664,
+    "racing_best": 15.905116946644835,
+    "racing_mean": 24.726715594079437,
     "runs": 12,
-    "stopped": 6,
-    "tracking_racing": 0.7498480218529227,
+    "stopped": 7,
+    "tracking_racing": 0.822134836567079,
     "variant": "grip-70",
-    "yaw_racing": 0.011020209394636693
+    "yaw_racing": 0.016909271392140542
   }
 ]

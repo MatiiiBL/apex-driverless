@@ -1,7 +1,7 @@
 [
   {
     "association_precision": 1.0,
-    "association_recall": 0.9927737190744909,
+    "association_recall": 0.9927606235434377,
     "completed": 33,
     "compute": {
       "controller": {
@@ -37,22 +37,22 @@
     "dnf_reasons": {},
     "errors": 0,
     "gap_pairs": 33,
-    "gap_to_oracle": 0.04230445718406956,
-    "lap1": 36.74795452249945,
-    "localization_lap1": 0.037857406946832955,
-    "localization_racing": 0.024120581451971806,
+    "gap_to_oracle": 0.042443764039369704,
+    "lap1": 36.748093692596896,
+    "localization_lap1": 0.03782704996419996,
+    "localization_racing": 0.024555341270719854,
     "map_coverage": 1.0,
-    "map_rms": 0.018926914493871207,
+    "map_rms": 0.01933067446014235,
     "max_lateral_true": 0.780444650973171,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.557850839787136,
-    "racing_mean": 23.82574461245967,
+    "racing_mean": 23.82587928053955,
     "runs": 33,
     "stopped": 33,
-    "tracking_racing": 0.027886037703749613,
+    "tracking_racing": 0.027870045474021263,
     "variant": "stack",
-    "yaw_racing": 0.0004009773148954947
+    "yaw_racing": 0.00040744660468093196
   },
   {
     "association_precision": 1.0,
@@ -81,19 +81,19 @@
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 36.91034461593685,
+    "lap1": 36.91034452324655,
     "localization_lap1": 0.0,
     "localization_racing": 0.0,
     "map_coverage": 1.0,
-    "map_rms": 0.001701655659197758,
+    "map_rms": 0.0017016556951727692,
     "max_lateral_true": 0.7644732853415386,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.551521002184472,
-    "racing_mean": 23.7834401552756,
+    "racing_mean": 23.78343551650018,
     "runs": 33,
     "stopped": 33,
-    "tracking_racing": 0.029247661781081645,
+    "tracking_racing": 0.029248221296226017,
     "variant": "oracle",
     "yaw_racing": 0.0
   }

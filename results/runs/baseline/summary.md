@@ -7,7 +7,7 @@
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
-| stack | 0.019 | 1.000 | 0.038 | 0.024 | 0.02 | 1.000 | 0.993 | 0.028 | 0.78 |
+| stack | 0.019 | 1.000 | 0.038 | 0.025 | 0.02 | 1.000 | 0.993 | 0.028 | 0.78 |
 | oracle | 0.002 | 1.000 | 0.000 | 0.000 | 0.00 | 1.000 | 1.000 | 0.029 | 0.76 |
 
 Compute time per call, p50 / worst p99 (µs):

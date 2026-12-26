@@ -111,7 +111,7 @@
   },
   {
     "association_precision": 1.0,
-    "association_recall": 0.9935427487339678,
+    "association_recall": 0.9935322543662691,
     "completed": 12,
     "compute": {
       "controller": {
@@ -148,21 +148,21 @@
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 35.93419780419821,
-    "localization_lap1": 0.035231032949577405,
-    "localization_racing": 0.024114243418552728,
+    "lap1": 35.933911108690545,
+    "localization_lap1": 0.03527102716063709,
+    "localization_racing": 0.024140310441500838,
     "map_coverage": 1.0,
-    "map_rms": 0.018129727336956194,
+    "map_rms": 0.018118926593158766,
     "max_lateral_true": 0.77184300486341,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.557850839787136,
-    "racing_mean": 23.004359814276725,
+    "racing_mean": 23.00439366252977,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.030532468737034583,
+    "tracking_racing": 0.03051290385440041,
     "variant": "noise-1",
-    "yaw_racing": 0.0004196836514921921
+    "yaw_racing": 0.0004201100697149229
   },
   {
     "association_precision": 1.0,
@@ -221,7 +221,7 @@
   },
   {
     "association_precision": 1.0,
-    "association_recall": 0.7989934872705743,
+    "association_recall": 0.7975481429438253,
     "completed": 12,
     "compute": {
       "controller": {
@@ -253,25 +253,25 @@
         "p99_us": 1762.833
       }
     },
-    "cones_hit": 0.4166666666666667,
+    "cones_hit": 0.5,
     "dnf_reasons": {},
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 35.88512451919947,
-    "localization_lap1": 0.18575913621848827,
-    "localization_racing": 0.1589729265912407,
+    "lap1": 35.88137441731353,
+    "localization_lap1": 0.19288373289225116,
+    "localization_racing": 0.17263190489865685,
     "map_coverage": 0.9980408863999188,
-    "map_rms": 0.1366803341200705,
+    "map_rms": 0.15165225297592203,
     "max_lateral_true": 1.0602769878920788,
     "off_course": 0.0,
-    "penalty_seconds": 0.8333333333333334,
+    "penalty_seconds": 1.0,
     "racing_best": 14.599101663384715,
-    "racing_mean": 23.005486756966963,
+    "racing_mean": 23.04782855621016,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.039397334741988595,
+    "tracking_racing": 0.04329215250401585,
     "variant": "noise-4",
-    "yaw_racing": 0.003085497018223375
+    "yaw_racing": 0.003153040914070874
   }
 ]

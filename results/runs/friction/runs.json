@@ -3610,12 +3610,12 @@
  {
   "result": {
    "association": {
-    "correct": 51115,
-    "matchable": 51357,
-    "matched": 51115,
-    "observations": 51975,
+    "correct": 51133,
+    "matchable": 51380,
+    "matched": 51133,
+    "observations": 51998,
     "precision": 1.0,
-    "recall": 0.9952878867535098
+    "recall": 0.9951926819774232
    },
    "completed": true,
    "compute": {
@@ -3626,7 +3626,7 @@
      "p50_us": 558.958,
      "p90_us": 733.1669999999999,
      "p99_us": 835.5409999999999,
-     "solver_failures": 1
+     "solver_failures": 0
     },
     "estimation_predict": {
      "count": 59669,
@@ -3638,7 +3638,7 @@
     },
     "estimation_update": {
      "ambiguous": 0,
-     "associated": 51115,
+     "associated": 51133,
      "count": 2982,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -3646,12 +3646,12 @@
      "max_us": 2419.75,
      "mean_us": 332.2892605633802,
      "new_landmarks": 203,
-     "observations": 51975,
+     "observations": 51998,
      "p50_us": 255.33400000000003,
      "p90_us": 505.12500000000006,
      "p99_us": 1465.0,
      "recoveries": 0,
-     "rejected": 860,
+     "rejected": 865,
      "tentative_matches": 407,
      "tentatives_dropped": 1,
      "tentatives_started": 204,
@@ -3669,7 +3669,7 @@
      "p99_us": 247.666
     },
     "perception": {
-     "cones_reported": 51975,
+     "cones_reported": 51998,
      "count": 2982,
      "max_us": 1588.541,
      "mean_us": 447.25341851106685,
@@ -3679,7 +3679,7 @@
     },
     "raceline": {
      "optimize_s": 0.062151541,
-     "predicted_lap_s": 27.86191693767266
+     "predicted_lap_s": 27.8620716030934
     },
     "realtime_factor": 19.464523675966753,
     "sim_tick": {
@@ -3706,18 +3706,18 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 42.086724189688574,
+   "lap1": 42.0832838435965,
    "laps": [
-    42.086724189688574,
-    28.296460072151,
-    27.936907135482585,
-    27.925644716352522,
-    27.914333742557545,
-    27.910035877567736,
-    27.90260150703773,
-    27.89452996452843,
-    27.91081590908135,
-    27.90546916513682
+    42.0832838435965,
+    28.291974621175576,
+    27.931857863282403,
+    27.928308082709492,
+    27.912575287111224,
+    27.911898031988585,
+    27.90774789260624,
+    27.89958750046975,
+    27.910218393648506,
+    27.906286028232614
    ],
    "laps_target": 10,
    "map": {
@@ -3730,13 +3730,13 @@
     "landmarks": 203,
     "matched": 203,
     "position": {
-     "max": 0.012839582193467326,
-     "rms": 0.005915937519659428,
+     "max": 0.0123728186009152,
+     "rms": 0.005786328594090346,
      "samples": 203
     },
     "time": 43.94
    },
-   "max_lateral_true": 0.7173864959655377,
+   "max_lateral_true": 0.7182116051394094,
    "name": "grip-100/gen1/s2",
    "penalties": {
     "cones_hit": 0,
@@ -3748,53 +3748,53 @@
      "duration": 43.43999999998946,
      "lateral": {
       "max": 0.09420104873263369,
-      "rms": 0.03126181647967193,
+      "rms": 0.031259751618181626,
       "samples": 2172
      },
      "position": {
       "max": 0.027385914400279793,
-      "rms": 0.011792222409963188,
+      "rms": 0.012272152942679443,
       "samples": 2172
      },
      "yaw": {
-      "max": 0.0011118049835370236,
-      "rms": 0.0003975959486930877,
+      "max": 0.0011694501794348167,
+      "rms": 0.0004152254803383461,
       "samples": 2172
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.0547724632219977,
-      "rms": 0.017342007528981636,
+      "max": 0.055012489946645614,
+      "rms": 0.01741371486723222,
       "samples": 50
      },
      "position": {
-      "max": 0.006811425206873793,
-      "rms": 0.0036763045741998414,
+      "max": 0.00786873531201815,
+      "rms": 0.005283534381844815,
       "samples": 50
      },
      "yaw": {
-      "max": 0.00043200776628149473,
-      "rms": 0.0002477951277040742,
+      "max": 0.0004786852618268722,
+      "rms": 0.0002663436763463361,
       "samples": 50
      }
     },
     "racing": {
      "duration": 250.60000000083252,
      "lateral": {
-      "max": 0.5433676058745128,
-      "rms": 0.030501091091222707,
+      "max": 0.5379518143349883,
+      "rms": 0.03026631249961264,
       "samples": 12530
      },
      "position": {
-      "max": 0.02969428656615291,
-      "rms": 0.012263927949415783,
+      "max": 0.03225966642603142,
+      "rms": 0.012576732224793096,
       "samples": 12530
      },
      "yaw": {
-      "max": 0.0010165859667461419,
-      "rms": 0.00026373407743945216,
+      "max": 0.0009416058898534807,
+      "rms": 0.0002688510961122234,
       "samples": 12530
      }
     },
@@ -3819,29 +3819,29 @@
     "stopping": {
      "duration": 2.805999999999802,
      "lateral": {
-      "max": 0.04319173325620394,
-      "rms": 0.017891644431174813,
+      "max": 0.043080738575772055,
+      "rms": 0.01822487091453941,
       "samples": 141
      },
      "position": {
-      "max": 0.010003096080147583,
-      "rms": 0.003790688941507702,
+      "max": 0.00783946501610438,
+      "rms": 0.0033997238336884207,
       "samples": 141
      },
      "yaw": {
-      "max": 0.00034049230403665476,
-      "rms": 0.00015281188379031576,
+      "max": 0.00036005797113697335,
+      "rms": 0.0001452676225169881,
       "samples": 141
      }
     }
    },
-   "racing_best": 27.89452996452843,
-   "racing_mean": 27.95519978776619,
-   "score": 293.6835222795843,
+   "racing_best": 27.89958750046975,
+   "racing_mean": 27.955605966802707,
+   "score": 293.6837375448209,
    "seed": 2,
    "sim_time": 298.345,
    "stopped": true,
-   "total_time": 293.6835222795843,
+   "total_time": 293.6837375448209,
    "track": {
     "length": 431.4782339757064,
     "name": "generated-1",
@@ -9890,12 +9890,12 @@
  {
   "result": {
    "association": {
-    "correct": 51484,
-    "matchable": 51735,
-    "matched": 51484,
-    "observations": 52353,
+    "correct": 51480,
+    "matchable": 51731,
+    "matched": 51480,
+    "observations": 52349,
     "precision": 1.0,
-    "recall": 0.9951483521793757
+    "recall": 0.9951479770350466
    },
    "completed": true,
    "compute": {
@@ -9918,7 +9918,7 @@
     },
     "estimation_update": {
      "ambiguous": 1,
-     "associated": 51484,
+     "associated": 51480,
      "count": 3009,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -9926,7 +9926,7 @@
      "max_us": 2270.959,
      "mean_us": 331.2307524094392,
      "new_landmarks": 203,
-     "observations": 52353,
+     "observations": 52349,
      "p50_us": 255.08300000000003,
      "p90_us": 499.166,
      "p99_us": 1484.792,
@@ -9949,7 +9949,7 @@
      "p99_us": 248.87500000000003
     },
     "perception": {
-     "cones_reported": 52353,
+     "cones_reported": 52349,
      "count": 3009,
      "max_us": 1010.3340000000001,
      "mean_us": 447.3808334995016,
@@ -10099,18 +10099,18 @@
     "stopping": {
      "duration": 2.8309999999997992,
      "lateral": {
-      "max": 0.14789110000495284,
-      "rms": 0.07793122385317992,
+      "max": 0.14823448091567298,
+      "rms": 0.07567575959268381,
       "samples": 142
      },
      "position": {
-      "max": 0.05804747318304884,
-      "rms": 0.021686039916601885,
+      "max": 0.033036574540589995,
+      "rms": 0.015006369855768592,
       "samples": 142
      },
      "yaw": {
-      "max": 0.0010475053639392717,
-      "rms": 0.0005405311126778109,
+      "max": 0.0007486662086625406,
+      "rms": 0.00041315638676734707,
       "samples": 142
      }
     }
@@ -10162,12 +10162,12 @@
  {
   "result": {
    "association": {
-    "correct": 51442,
-    "matchable": 51690,
-    "matched": 51442,
-    "observations": 52304,
+    "correct": 51443,
+    "matchable": 51691,
+    "matched": 51443,
+    "observations": 52305,
     "precision": 1.0,
-    "recall": 0.9952021667633971
+    "recall": 0.9952022595809715
    },
    "completed": true,
    "compute": {
@@ -10190,7 +10190,7 @@
     },
     "estimation_update": {
      "ambiguous": 0,
-     "associated": 51442,
+     "associated": 51443,
      "count": 3004,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -10198,7 +10198,7 @@
      "max_us": 2596.583,
      "mean_us": 333.15330725699147,
      "new_landmarks": 203,
-     "observations": 52304,
+     "observations": 52305,
      "p50_us": 255.25,
      "p90_us": 509.0,
      "p99_us": 1464.208,
@@ -10221,7 +10221,7 @@
      "p99_us": 247.83299999999997
     },
     "perception": {
-     "cones_reported": 52304,
+     "cones_reported": 52305,
      "count": 3004,
      "max_us": 844.5,
      "mean_us": 448.51575532623167,
@@ -10235,7 +10235,7 @@
     },
     "realtime_factor": 19.397768722447136,
     "sim_tick": {
-     "count": 300523,
+     "count": 300524,
      "mean_us": 13.034815707964793
     },
     "stack_control": {
@@ -10369,20 +10369,20 @@
      }
     },
     "stopping": {
-     "duration": 2.7839999999998044,
+     "duration": 2.7849999999998043,
      "lateral": {
-      "max": 0.16385172938552106,
-      "rms": 0.08307070042324187,
+      "max": 0.15310266524963315,
+      "rms": 0.07924292189768835,
       "samples": 140
      },
      "position": {
-      "max": 0.0701826261317864,
-      "rms": 0.028299519541014125,
+      "max": 0.036450791722674694,
+      "rms": 0.018778785129508813,
       "samples": 140
      },
      "yaw": {
-      "max": 0.0015300787047619613,
-      "rms": 0.0007912533100486223,
+      "max": 0.0010314617941282744,
+      "rms": 0.0006366139559420164,
       "samples": 140
      }
     }
@@ -10391,7 +10391,7 @@
    "racing_mean": 28.19531957573129,
    "score": 295.8784594453809,
    "seed": 2,
-   "sim_time": 300.523,
+   "sim_time": 300.524,
    "stopped": true,
    "total_time": 295.8784594453809,
    "track": {
@@ -10453,7 +10453,7 @@
      "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 31848,
+     "count": 31847,
      "max_us": 9.5,
      "mean_us": 0.31006688018091677,
      "p50_us": 0.29200000000000004,
@@ -10507,11 +10507,11 @@
     },
     "realtime_factor": 20.540023166561216,
     "sim_tick": {
-     "count": 159240,
+     "count": 159238,
      "mean_us": 12.76495538809152
     },
     "stack_control": {
-     "count": 7962,
+     "count": 7961,
      "max_us": 18813.166999999998,
      "mean_us": 582.5636072594826,
      "p50_us": 549.9590000000001,
@@ -10529,7 +10529,7 @@
    },
    "dnf_reason": "",
    "error": "",
-   "final_state": "finished",
+   "final_state": "stopping",
    "lap1": 21.91705380393136,
    "laps": [
     21.91705380393136,
@@ -10560,7 +10560,7 @@
     },
     "time": 23.78
    },
-   "max_lateral_true": 0.7854271261857841,
+   "max_lateral_true": 0.7840191180413604,
    "name": "grip-80/gen3/s1",
    "penalties": {
     "cones_hit": 0,
@@ -10584,24 +10584,6 @@
       "max": 0.003022939031199101,
       "rms": 0.0011391661395968459,
       "samples": 1164
-     }
-    },
-    "finished": {
-     "duration": 0.001,
-     "lateral": {
-      "max": 0.015091619453425503,
-      "rms": 0.015091619453425503,
-      "samples": 1
-     },
-     "position": {
-      "max": 0.007266975686339162,
-      "rms": 0.007266975686339162,
-      "samples": 1
-     },
-     "yaw": {
-      "max": 0.001033848200732379,
-      "rms": 0.001033848200732379,
-      "samples": 1
      }
     },
     "map_finalized": {
@@ -10659,20 +10641,20 @@
      }
     },
     "stopping": {
-     "duration": 2.559999999999829,
+     "duration": 2.558999999999829,
      "lateral": {
-      "max": 0.12438005019021635,
-      "rms": 0.06461997882791101,
+      "max": 0.11983182404619355,
+      "rms": 0.062325135791493944,
       "samples": 128
      },
      "position": {
-      "max": 0.0644918748308358,
-      "rms": 0.02757033698073061,
+      "max": 0.04406390345470857,
+      "rms": 0.021806531567744078,
       "samples": 128
      },
      "yaw": {
-      "max": 0.002042503198950052,
-      "rms": 0.0011835784248417469,
+      "max": 0.00143962396925168,
+      "rms": 0.0009963658401165626,
       "samples": 128
      }
     }
@@ -10681,7 +10663,7 @@
    "racing_mean": 14.76669647558779,
    "score": 154.81732208422147,
    "seed": 1,
-   "sim_time": 159.24,
+   "sim_time": 159.238,
    "stopped": true,
    "total_time": 154.81732208422147,
    "track": {
@@ -10713,12 +10695,6 @@
      "reason": "10 laps completed",
      "time": 156.68,
      "to": "stopping"
-    },
-    {
-     "from": "stopping",
-     "reason": "stopped",
-     "time": 159.24,
-     "to": "finished"
     }
    ],
    "wall_time": 7.752668958
@@ -10730,12 +10706,12 @@
  {
   "result": {
    "association": {
-    "correct": 23154,
-    "matchable": 23357,
-    "matched": 23154,
-    "observations": 23686,
+    "correct": 23155,
+    "matchable": 23358,
+    "matched": 23155,
+    "observations": 23687,
     "precision": 1.0,
-    "recall": 0.9913088153444364
+    "recall": 0.9913091874304307
    },
    "completed": true,
    "compute": {
@@ -10749,7 +10725,7 @@
      "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 31806,
+     "count": 31805,
      "max_us": 7.291,
      "mean_us": 0.30940765893233446,
      "p50_us": 0.29200000000000004,
@@ -10758,7 +10734,7 @@
     },
     "estimation_update": {
      "ambiguous": 1,
-     "associated": 23154,
+     "associated": 23155,
      "count": 1589,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -10766,7 +10742,7 @@
      "max_us": 1159.0,
      "mean_us": 146.06868219005676,
      "new_landmarks": 109,
-     "observations": 23686,
+     "observations": 23687,
      "p50_us": 117.417,
      "p90_us": 213.666,
      "p99_us": 662.875,
@@ -10789,7 +10765,7 @@
      "p99_us": 242.875
     },
     "perception": {
-     "cones_reported": 23686,
+     "cones_reported": 23687,
      "count": 1589,
      "max_us": 3809.458,
      "mean_us": 439.32873253618743,
@@ -10803,7 +10779,7 @@
     },
     "realtime_factor": 20.590644462665825,
     "sim_tick": {
-     "count": 159031,
+     "count": 159028,
      "mean_us": 12.705899994339195
     },
     "stack_control": {
@@ -10856,7 +10832,7 @@
     },
     "time": 23.78
    },
-   "max_lateral_true": 0.7690964902240807,
+   "max_lateral_true": 0.7673317542765922,
    "name": "grip-80/gen3/s2",
    "penalties": {
     "cones_hit": 0,
@@ -10937,20 +10913,20 @@
      }
     },
     "stopping": {
-     "duration": 2.5119999999998344,
+     "duration": 2.5089999999998347,
      "lateral": {
-      "max": 0.12587794591425752,
-      "rms": 0.06631735615799757,
+      "max": 0.1222853864434859,
+      "rms": 0.06462599044443385,
       "samples": 126
      },
      "position": {
-      "max": 0.06099037754769703,
-      "rms": 0.02487377701235867,
+      "max": 0.04141592934136376,
+      "rms": 0.01910978384582947,
       "samples": 126
      },
      "yaw": {
-      "max": 0.0016356461101567632,
-      "rms": 0.001031395751636809,
+      "max": 0.0015565963031697327,
+      "rms": 0.000903593102525053,
       "samples": 126
      }
     }
@@ -10959,7 +10935,7 @@
    "racing_mean": 14.748546551056977,
    "score": 154.6526163006202,
    "seed": 2,
-   "sim_time": 159.031,
+   "sim_time": 159.028,
    "stopped": true,
    "total_time": 154.6526163006202,
    "track": {
@@ -11842,26 +11818,26 @@
  {
   "result": {
    "association": {
-    "correct": 44185,
-    "matchable": 44563,
-    "matched": 44185,
-    "observations": 45029,
+    "correct": 44208,
+    "matchable": 44610,
+    "matched": 44208,
+    "observations": 45076,
     "precision": 1.0,
-    "recall": 0.9915176267306959
+    "recall": 0.990988567585743
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 12058,
+     "count": 12059,
      "max_us": 4184.5,
      "mean_us": 581.6610417979738,
      "p50_us": 537.583,
      "p90_us": 692.791,
      "p99_us": 829.2090000000001,
-     "solver_failures": 1
+     "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 48330,
+     "count": 48332,
      "max_us": 9.25,
      "mean_us": 0.312413138837243,
      "p50_us": 0.29200000000000004,
@@ -11870,7 +11846,7 @@
     },
     "estimation_update": {
      "ambiguous": 0,
-     "associated": 44185,
+     "associated": 44208,
      "count": 2416,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -11878,15 +11854,15 @@
      "max_us": 1595.417,
      "mean_us": 262.95060761589394,
      "new_landmarks": 152,
-     "observations": 45029,
+     "observations": 45076,
      "p50_us": 215.5,
      "p90_us": 403.625,
      "p99_us": 1067.459,
      "recoveries": 0,
-     "rejected": 844,
-     "tentative_matches": 304,
-     "tentatives_dropped": 0,
-     "tentatives_started": 152,
+     "rejected": 868,
+     "tentative_matches": 305,
+     "tentatives_dropped": 1,
+     "tentatives_started": 153,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
      "unpaired_in_gate": 0
@@ -11901,7 +11877,7 @@
      "p99_us": 246.334
     },
     "perception": {
-     "cones_reported": 45029,
+     "cones_reported": 45076,
      "count": 2416,
      "max_us": 784.792,
      "mean_us": 455.0041105132443,
@@ -11911,15 +11887,15 @@
     },
     "raceline": {
      "optimize_s": 0.02846025,
-     "predicted_lap_s": 22.268893706153282
+     "predicted_lap_s": 22.267443249205453
     },
     "realtime_factor": 19.853970751328458,
     "sim_tick": {
-     "count": 241650,
+     "count": 241664,
      "mean_us": 12.999489877912788
     },
     "stack_control": {
-     "count": 12082,
+     "count": 12083,
      "max_us": 39588.916000000005,
      "mean_us": 584.2266174474418,
      "p50_us": 536.041,
@@ -11938,18 +11914,18 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 32.64632233334018,
+   "lap1": 32.67261917102371,
    "laps": [
-    32.64632233334018,
-    23.282769900045764,
-    22.550737745652754,
-    22.562103764177436,
-    22.551574831673932,
-    22.54445784084905,
-    22.543207421446255,
-    22.538695979395726,
-    22.5351835549273,
-    22.53136134378309
+    32.67261917102371,
+    23.27787492471287,
+    22.555512888949472,
+    22.551597013630428,
+    22.553305395011662,
+    22.54607834236576,
+    22.54009335536321,
+    22.540962472555123,
+    22.53677980625841,
+    22.532530018426144
    ],
    "laps_target": 10,
    "map": {
@@ -11962,13 +11938,13 @@
     "landmarks": 152,
     "matched": 152,
     "position": {
-     "max": 0.015279606959744728,
-     "rms": 0.007250881130816436,
+     "max": 0.014861114900106543,
+     "rms": 0.008222177748500346,
      "samples": 152
     },
-    "time": 34.5
+    "time": 34.52
    },
-   "max_lateral_true": 0.6853570667912477,
+   "max_lateral_true": 0.6852225638053966,
    "name": "grip-80/technical/s2",
    "penalties": {
     "cones_hit": 0,
@@ -11977,56 +11953,56 @@
    },
    "phases": {
     "exploring": {
-     "duration": 34.00000000001146,
+     "duration": 34.020000000011414,
      "lateral": {
-      "max": 0.0961920644754858,
-      "rms": 0.032310789250831945,
-      "samples": 1700
+      "max": 0.09621578540998643,
+      "rms": 0.032307842377625476,
+      "samples": 1701
      },
      "position": {
       "max": 0.06354748581503267,
-      "rms": 0.022432761088095183,
-      "samples": 1700
+      "rms": 0.02233530982310007,
+      "samples": 1701
      },
      "yaw": {
       "max": 0.0012758179228933297,
-      "rms": 0.0005347610019426936,
-      "samples": 1700
+      "rms": 0.000538483745312911,
+      "samples": 1701
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.002983891313432699,
-      "rms": 0.0007688427383807893,
+      "max": 0.002847711199664975,
+      "rms": 0.0007356580560596882,
       "samples": 50
      },
      "position": {
-      "max": 0.005364987261100457,
-      "rms": 0.003170853748107142,
+      "max": 0.004882468942775288,
+      "rms": 0.0032498824537513424,
       "samples": 50
      },
      "yaw": {
-      "max": 0.0003911710161358982,
-      "rms": 0.0002147267898576633,
+      "max": 0.00039043305433429643,
+      "rms": 0.00020728884545464778,
       "samples": 50
      }
     },
     "racing": {
      "duration": 202.64000000060352,
      "lateral": {
-      "max": 0.3506070829654665,
-      "rms": 0.09812384496619364,
+      "max": 0.3575881857596204,
+      "rms": 0.09795522168545144,
       "samples": 10132
      },
      "position": {
-      "max": 0.04940698960545066,
-      "rms": 0.023846202711190916,
+      "max": 0.05050165029552248,
+      "rms": 0.023474063393247133,
       "samples": 10132
      },
      "yaw": {
-      "max": 0.0011660550324028573,
-      "rms": 0.00041937415522776085,
+      "max": 0.001071662911405813,
+      "rms": 0.0003902596410273536,
       "samples": 10132
      }
     },
@@ -12049,31 +12025,31 @@
      }
     },
     "stopping": {
-     "duration": 3.5109999999997243,
+     "duration": 3.504999999999725,
      "lateral": {
-      "max": 0.10610314081591926,
-      "rms": 0.05163264037397088,
+      "max": 0.10655624935421391,
+      "rms": 0.05093730085199784,
       "samples": 176
      },
      "position": {
-      "max": 0.043186199834368534,
-      "rms": 0.017870965897528814,
+      "max": 0.04253970757237716,
+      "rms": 0.018349382508073733,
       "samples": 176
      },
      "yaw": {
-      "max": 0.0007648022543768063,
-      "rms": 0.0004063437892998131,
+      "max": 0.0005665765539384915,
+      "rms": 0.00023006231217061074,
       "samples": 176
      }
     }
    },
-   "racing_best": 22.53136134378309,
-   "racing_mean": 22.62667693132792,
-   "score": 236.2864147152915,
+   "racing_best": 22.532530018426144,
+   "racing_mean": 22.626081579697008,
+   "score": 236.3073533882968,
    "seed": 2,
-   "sim_time": 241.65,
+   "sim_time": 241.66400000000002,
    "stopped": true,
-   "total_time": 236.2864147152915,
+   "total_time": 236.3073533882968,
    "track": {
     "length": 314.9687196875479,
     "name": "technical",
@@ -12089,19 +12065,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 34.5,
+     "time": 34.52,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 35.5,
+     "time": 35.52,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "10 laps completed",
-     "time": 238.14000000000001,
+     "time": 238.16,
      "to": "stopping"
     }
    ],
@@ -12115,11 +12091,11 @@
   "result": {
    "association": {
     "correct": 32249,
-    "matchable": 32400,
+    "matchable": 32401,
     "matched": 32249,
-    "observations": 33017,
+    "observations": 33018,
     "precision": 1.0,
-    "recall": 0.9953395061728395
+    "recall": 0.9953087867658406
    },
    "completed": true,
    "compute": {
@@ -12150,12 +12126,12 @@
      "max_us": 1546.0,
      "mean_us": 234.6836165527711,
      "new_landmarks": 201,
-     "observations": 33017,
+     "observations": 33018,
      "p50_us": 195.5,
      "p90_us": 331.166,
      "p99_us": 889.792,
      "recoveries": 0,
-     "rejected": 768,
+     "rejected": 769,
      "tentative_matches": 403,
      "tentatives_dropped": 3,
      "tentatives_started": 204,
@@ -12173,7 +12149,7 @@
      "p99_us": 210.0
     },
     "perception": {
-     "cones_reported": 33017,
+     "cones_reported": 33018,
      "count": 2634,
      "max_us": 1001.709,
      "mean_us": 424.25115110098704,
@@ -12187,7 +12163,7 @@
     },
     "realtime_factor": 19.730472542817466,
     "sim_tick": {
-     "count": 263509,
+     "count": 263506,
      "mean_us": 12.920300843623732
     },
     "stack_control": {
@@ -12321,20 +12297,20 @@
      }
     },
     "stopping": {
-     "duration": 3.54999999999972,
+     "duration": 3.5469999999997204,
      "lateral": {
-      "max": 0.18489575029726568,
-      "rms": 0.08326047147116977,
+      "max": 0.16588750299027433,
+      "rms": 0.08020218882845467,
       "samples": 178
      },
      "position": {
-      "max": 0.06305746406409679,
-      "rms": 0.029139958703262046,
+      "max": 0.050020564004567905,
+      "rms": 0.025145312197763198,
       "samples": 178
      },
      "yaw": {
-      "max": 0.0012406121917737378,
-      "rms": 0.000645184250513803,
+      "max": 0.0009519930956424227,
+      "rms": 0.000480681438569287,
       "samples": 178
      }
     }
@@ -12343,7 +12319,7 @@
    "racing_mean": 24.07071463397779,
    "score": 258.0927059412936,
    "seed": 1,
-   "sim_time": 263.509,
+   "sim_time": 263.50600000000003,
    "stopped": true,
    "total_time": 258.0927059412936,
    "track": {
@@ -12386,12 +12362,12 @@
  {
   "result": {
    "association": {
-    "correct": 32249,
-    "matchable": 32410,
-    "matched": 32249,
-    "observations": 33022,
+    "correct": 32246,
+    "matchable": 32407,
+    "matched": 32246,
+    "observations": 33019,
     "precision": 1.0,
-    "recall": 0.9950323974082074
+    "recall": 0.9950319375443577
    },
    "completed": true,
    "compute": {
@@ -12414,7 +12390,7 @@
     },
     "estimation_update": {
      "ambiguous": 0,
-     "associated": 32249,
+     "associated": 32246,
      "count": 2633,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -12422,7 +12398,7 @@
      "max_us": 1701.5,
      "mean_us": 233.77386707178076,
      "new_landmarks": 201,
-     "observations": 33022,
+     "observations": 33019,
      "p50_us": 194.292,
      "p90_us": 322.0,
      "p99_us": 870.667,
@@ -12445,7 +12421,7 @@
      "p99_us": 206.791
     },
     "perception": {
-     "cones_reported": 33022,
+     "cones_reported": 33019,
      "count": 2633,
      "max_us": 890.1659999999999,
      "mean_us": 424.4693190277251,
@@ -12595,18 +12571,18 @@
     "stopping": {
      "duration": 3.6079999999997137,
      "lateral": {
-      "max": 0.21086277797145467,
-      "rms": 0.0876627227113061,
+      "max": 0.18781975327089823,
+      "rms": 0.08328356181693036,
       "samples": 181
      },
      "position": {
-      "max": 0.0837206833191845,
-      "rms": 0.04044614539274328,
+      "max": 0.061011082524864806,
+      "rms": 0.03551129828186762,
       "samples": 181
      },
      "yaw": {
-      "max": 0.0008046464819786436,
-      "rms": 0.0004952034634028427,
+      "max": 0.0008124299616647512,
+      "rms": 0.0004083827617748116,
       "samples": 181
      }
     }
@@ -12658,12 +12634,12 @@
  {
   "result": {
    "association": {
-    "correct": 37373,
-    "matchable": 37589,
-    "matched": 37373,
-    "observations": 38155,
+    "correct": 37378,
+    "matchable": 37590,
+    "matched": 37378,
+    "observations": 38156,
     "precision": 1.0,
-    "recall": 0.9942536380324031
+    "recall": 0.9943602021814313
    },
    "completed": true,
    "compute": {
@@ -12686,7 +12662,7 @@
     },
     "estimation_update": {
      "ambiguous": 0,
-     "associated": 37373,
+     "associated": 37378,
      "count": 2664,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -12694,18 +12670,18 @@
      "max_us": 2048.708,
      "mean_us": 239.10459196696684,
      "new_landmarks": 186,
-     "observations": 38155,
+     "observations": 38156,
      "p50_us": 196.41600000000003,
      "p90_us": 367.291,
      "p99_us": 941.042,
      "recoveries": 0,
-     "rejected": 782,
+     "rejected": 778,
      "tentative_matches": 372,
      "tentatives_dropped": 2,
      "tentatives_started": 188,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 4
+     "unpaired_in_gate": 0
     },
     "exploration": {
      "count": 417,
@@ -12717,7 +12693,7 @@
      "p99_us": 241.334
     },
     "perception": {
-     "cones_reported": 38155,
+     "cones_reported": 38156,
      "count": 2664,
      "max_us": 2886.25,
      "mean_us": 434.13505630630686,
@@ -12867,18 +12843,18 @@
     "stopping": {
      "duration": 2.7849999999998043,
      "lateral": {
-      "max": 0.24783011518535522,
-      "rms": 0.11612124406654202,
+      "max": 0.21593430450511683,
+      "rms": 0.10990303567012394,
       "samples": 140
      },
      "position": {
-      "max": 0.10751962564167064,
-      "rms": 0.044245764820405195,
+      "max": 0.0851992359946885,
+      "rms": 0.03494280028810554,
       "samples": 140
      },
      "yaw": {
-      "max": 0.0030584376252809076,
-      "rms": 0.0013525504200244851,
+      "max": 0.0021066221673154972,
+      "rms": 0.0010450834810794868,
       "samples": 140
      }
     }
@@ -12930,17 +12906,17 @@
  {
   "result": {
    "association": {
-    "correct": 37232,
-    "matchable": 37475,
-    "matched": 37232,
-    "observations": 38041,
+    "correct": 37249,
+    "matchable": 37478,
+    "matched": 37249,
+    "observations": 38044,
     "precision": 1.0,
-    "recall": 0.9935156771180788
+    "recall": 0.9938897486525429
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 13283,
+     "count": 13282,
      "max_us": 3300.166,
      "mean_us": 584.4103648272228,
      "p50_us": 554.291,
@@ -12949,7 +12925,7 @@
      "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 53229,
+     "count": 53227,
      "max_us": 25.542,
      "mean_us": 0.31358161904235027,
      "p50_us": 0.29200000000000004,
@@ -12957,8 +12933,8 @@
      "p99_us": 0.5419999999999999
     },
     "estimation_update": {
-     "ambiguous": 10,
-     "associated": 37232,
+     "ambiguous": 0,
+     "associated": 37249,
      "count": 2660,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -12966,18 +12942,18 @@
      "max_us": 2082.5420000000004,
      "mean_us": 239.7982721804514,
      "new_landmarks": 186,
-     "observations": 38041,
+     "observations": 38044,
      "p50_us": 196.875,
      "p90_us": 373.29200000000003,
      "p99_us": 970.1669999999999,
      "recoveries": 0,
-     "rejected": 809,
+     "rejected": 795,
      "tentative_matches": 372,
      "tentatives_dropped": 0,
      "tentatives_started": 186,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 4
+     "unpaired_in_gate": 0
     },
     "exploration": {
      "count": 418,
@@ -12989,7 +12965,7 @@
      "p99_us": 244.45800000000003
     },
     "perception": {
-     "cones_reported": 38041,
+     "cones_reported": 38044,
      "count": 2660,
      "max_us": 784.958,
      "mean_us": 434.0662736842107,
@@ -13003,11 +12979,11 @@
     },
     "realtime_factor": 19.94945649268079,
     "sim_tick": {
-     "count": 266145,
+     "count": 266139,
      "mean_us": 12.933484288639162
     },
     "stack_control": {
-     "count": 13307,
+     "count": 13306,
      "max_us": 73334.167,
      "mean_us": 589.2220374990613,
      "p50_us": 554.125,
@@ -13137,21 +13113,21 @@
      }
     },
     "stopping": {
-     "duration": 2.7659999999998064,
+     "duration": 2.759999999999807,
      "lateral": {
-      "max": 0.2787752293738386,
-      "rms": 0.12906424130122213,
-      "samples": 139
+      "max": 0.22125674556335204,
+      "rms": 0.11786382053537367,
+      "samples": 138
      },
      "position": {
-      "max": 0.13497146141157784,
-      "rms": 0.0546462268137182,
-      "samples": 139
+      "max": 0.08962518937757227,
+      "rms": 0.03537582600966649,
+      "samples": 138
      },
      "yaw": {
-      "max": 0.005335988460994701,
-      "rms": 0.0024993183527658824,
-      "samples": 139
+      "max": 0.003195987204047235,
+      "rms": 0.0018117069458504459,
+      "samples": 138
      }
     }
    },
@@ -13159,7 +13135,7 @@
    "racing_mean": 24.72494660503903,
    "score": 261.5242997749448,
    "seed": 2,
-   "sim_time": 266.145,
+   "sim_time": 266.139,
    "stopped": true,
    "total_time": 261.5242997749448,
    "track": {
@@ -13202,17 +13178,17 @@
  {
   "result": {
    "association": {
-    "correct": 9140,
-    "matchable": 16599,
-    "matched": 9756,
-    "observations": 17219,
-    "precision": 0.9368593685936859,
-    "recall": 0.5506355804566541
+    "correct": 9141,
+    "matchable": 16378,
+    "matched": 9879,
+    "observations": 16998,
+    "precision": 0.9252960825994534,
+    "recall": 0.5581267554035901
    },
    "completed": false,
    "compute": {
     "controller": {
-     "count": 4625,
+     "count": 4811,
      "max_us": 1970.375,
      "mean_us": 562.9010953513547,
      "p50_us": 568.125,
@@ -13221,7 +13197,7 @@
      "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 18597,
+     "count": 19341,
      "max_us": 12.542,
      "mean_us": 0.3123364521159372,
      "p50_us": 0.29200000000000004,
@@ -13229,27 +13205,27 @@
      "p99_us": 0.5419999999999999
     },
     "estimation_update": {
-     "ambiguous": 226,
-     "associated": 9756,
-     "count": 929,
+     "ambiguous": 259,
+     "associated": 9879,
+     "count": 966,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 2484.875,
      "mean_us": 426.31341765339056,
      "new_landmarks": 203,
-     "observations": 17219,
+     "observations": 16998,
      "p50_us": 208.75,
      "p90_us": 1071.708,
      "p99_us": 1941.375,
-     "recoveries": 33,
-     "rejected": 7463,
+     "recoveries": 44,
+     "rejected": 7119,
      "tentative_matches": 407,
      "tentatives_dropped": 2,
      "tentatives_started": 205,
      "too_close_to_map": 41,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 342
+     "unpaired_in_gate": 413
     },
     "exploration": {
      "count": 444,
@@ -13261,8 +13237,8 @@
      "p99_us": 247.916
     },
     "perception": {
-     "cones_reported": 17219,
-     "count": 929,
+     "cones_reported": 16998,
+     "count": 966,
      "max_us": 705.6659999999999,
      "mean_us": 451.91990204520937,
      "p50_us": 444.875,
@@ -13275,11 +13251,11 @@
     },
     "realtime_factor": 19.23971397880236,
     "sim_tick": {
-     "count": 92989,
+     "count": 96708,
      "mean_us": 12.897590542964446
     },
     "stack_control": {
-     "count": 4649,
+     "count": 4835,
      "max_us": 78939.125,
      "mean_us": 577.1064904280526,
      "p50_us": 567.125,
@@ -13287,7 +13263,7 @@
      "p99_us": 1293.541
     },
     "stack_scan": {
-     "count": 929,
+     "count": 966,
      "max_us": 3188.583,
      "mean_us": 952.1794983853607,
      "p50_us": 762.833,
@@ -13295,13 +13271,13 @@
      "p99_us": 2602.0420000000004
     }
    },
-   "dnf_reason": "stalled for 10 s",
+   "dnf_reason": "off the track by 5.0 m",
    "error": "",
    "final_state": "racing",
    "lap1": 41.68276743108565,
    "laps": [
     41.68276743108565,
-    32.40390979793919
+    32.699900108971235
    ],
    "laps_target": 10,
    "map": {
@@ -13320,12 +13296,12 @@
     },
     "time": 43.54
    },
-   "max_lateral_true": 6.107320606754681,
+   "max_lateral_true": 6.75211164597749,
    "name": "grip-70/gen1/s1",
    "penalties": {
-    "cones_hit": 21,
-    "off_course": 4,
-    "seconds": 82.0
+    "cones_hit": 32,
+    "off_course": 6,
+    "seconds": 124.0
    },
    "phases": {
     "exploring": {
@@ -13365,21 +13341,21 @@
      }
     },
     "racing": {
-     "duration": 48.449999999977784,
+     "duration": 52.16899999996912,
      "lateral": {
-      "max": 4.205311015248539,
-      "rms": 0.844753784352614,
-      "samples": 2423
+      "max": 6.0943239507496365,
+      "rms": 1.2249247071785303,
+      "samples": 2609
      },
      "position": {
-      "max": 5.197574561380504,
-      "rms": 3.248997904460711,
-      "samples": 2423
+      "max": 7.921040123087578,
+      "rms": 3.5574529137699815,
+      "samples": 2609
      },
      "yaw": {
-      "max": 0.10109385744852428,
-      "rms": 0.028056301617958312,
-      "samples": 2423
+      "max": 0.35271016567191493,
+      "rms": 0.09859216035466688,
+      "samples": 2609
      }
     },
     "staged": {
@@ -13401,13 +13377,13 @@
      }
     }
    },
-   "racing_best": 32.40390979793919,
-   "racing_mean": 32.40390979793919,
-   "score": 156.08667722902484,
+   "racing_best": 32.699900108971235,
+   "racing_mean": 32.699900108971235,
+   "score": 198.3826675400569,
    "seed": 1,
-   "sim_time": 92.989,
+   "sim_time": 96.708,
    "stopped": false,
-   "total_time": 74.08667722902484,
+   "total_time": 74.38266754005689,
    "track": {
     "length": 431.4782339757064,
     "name": "generated-1",
@@ -13443,25 +13419,25 @@
   "result": {
    "association": {
     "correct": 9145,
-    "matchable": 22964,
-    "matched": 10734,
-    "observations": 23577,
-    "precision": 0.8519657164151295,
-    "recall": 0.39823201532834
+    "matchable": 16233,
+    "matched": 9782,
+    "observations": 16846,
+    "precision": 0.9348803925577591,
+    "recall": 0.5633585905254728
    },
    "completed": false,
    "compute": {
     "controller": {
-     "count": 6607,
+     "count": 4551,
      "max_us": 2322.375,
      "mean_us": 582.406219766914,
      "p50_us": 579.333,
      "p90_us": 828.541,
      "p99_us": 1321.542,
-     "solver_failures": 7
+     "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 26526,
+     "count": 18301,
      "max_us": 11.958,
      "mean_us": 0.31061686647067205,
      "p50_us": 0.29200000000000004,
@@ -13469,27 +13445,27 @@
      "p99_us": 0.541
     },
     "estimation_update": {
-     "ambiguous": 404,
-     "associated": 10734,
-     "count": 1325,
+     "ambiguous": 294,
+     "associated": 9782,
+     "count": 914,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 2451.709,
      "mean_us": 339.6356150943399,
      "new_landmarks": 203,
-     "observations": 23577,
+     "observations": 16846,
      "p50_us": 158.708,
      "p90_us": 918.625,
      "p99_us": 1788.0,
-     "recoveries": 59,
-     "rejected": 12843,
+     "recoveries": 40,
+     "rejected": 7064,
      "tentative_matches": 406,
      "tentatives_dropped": 2,
      "tentatives_started": 205,
      "too_close_to_map": 61,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 502
+     "unpaired_in_gate": 383
     },
     "exploration": {
      "count": 445,
@@ -13501,8 +13477,8 @@
      "p99_us": 251.45799999999997
     },
     "perception": {
-     "cones_reported": 23577,
-     "count": 1325,
+     "cones_reported": 16846,
+     "count": 914,
      "max_us": 881.834,
      "mean_us": 441.02410037735797,
      "p50_us": 421.0,
@@ -13515,11 +13491,11 @@
     },
     "realtime_factor": 19.42124267490888,
     "sim_tick": {
-     "count": 132630,
+     "count": 91505,
      "mean_us": 12.826423471308752
     },
     "stack_control": {
-     "count": 6631,
+     "count": 4575,
      "max_us": 78118.25,
      "mean_us": 592.249706228322,
      "p50_us": 578.292,
@@ -13527,7 +13503,7 @@
      "p99_us": 1324.209
     },
     "stack_scan": {
-     "count": 1325,
+     "count": 914,
      "max_us": 3147.834,
      "mean_us": 834.6822113207543,
      "p50_us": 664.417,
@@ -13559,12 +13535,12 @@
     },
     "time": 43.6
    },
-   "max_lateral_true": 6.468520874965814,
+   "max_lateral_true": 5.473547365521534,
    "name": "grip-70/gen1/s2",
    "penalties": {
-    "cones_hit": 51,
-    "off_course": 13,
-    "seconds": 232.0
+    "cones_hit": 30,
+    "off_course": 5,
+    "seconds": 110.0
    },
    "phases": {
     "exploring": {
@@ -13604,21 +13580,21 @@
      }
     },
     "racing": {
-     "duration": 88.03100000005628,
+     "duration": 46.90599999998138,
      "lateral": {
-      "max": 3.588498319433489,
-      "rms": 0.7995890550951658,
-      "samples": 4402
+      "max": 4.882055973361808,
+      "rms": 1.1285616685574884,
+      "samples": 2346
      },
      "position": {
-      "max": 8.539641990409187,
-      "rms": 4.542247484271582,
-      "samples": 4402
+      "max": 5.29445035224465,
+      "rms": 3.59746749412024,
+      "samples": 2346
      },
      "yaw": {
       "max": 0.19186541034833504,
-      "rms": 0.03568068168545892,
-      "samples": 4402
+      "rms": 0.031855011350703226,
+      "samples": 2346
      }
     },
     "staged": {
@@ -13642,9 +13618,9 @@
    },
    "racing_best": null,
    "racing_mean": null,
-   "score": 273.7348740062671,
+   "score": 151.7348740062671,
    "seed": 2,
-   "sim_time": 132.63,
+   "sim_time": 91.505,
    "stopped": false,
    "total_time": 41.7348740062671,
    "track": {
@@ -13681,17 +13657,17 @@
  {
   "result": {
    "association": {
-    "correct": 6221,
-    "matchable": 7777,
-    "matched": 6245,
-    "observations": 8109,
-    "precision": 0.9961569255404323,
-    "recall": 0.7999228494277999
+    "correct": 6303,
+    "matchable": 10281,
+    "matched": 6883,
+    "observations": 10613,
+    "precision": 0.9157344181316287,
+    "recall": 0.6130726583017216
    },
    "completed": false,
    "compute": {
     "controller": {
-     "count": 2705,
+     "count": 3098,
      "max_us": 3254.458,
      "mean_us": 598.741876155268,
      "p50_us": 585.167,
@@ -13700,7 +13676,7 @@
      "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 10916,
+     "count": 12488,
      "max_us": 0.958,
      "mean_us": 0.3101945767679973,
      "p50_us": 0.29200000000000004,
@@ -13708,27 +13684,27 @@
      "p99_us": 0.5
     },
     "estimation_update": {
-     "ambiguous": 272,
-     "associated": 6245,
-     "count": 545,
+     "ambiguous": 235,
+     "associated": 6883,
+     "count": 623,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 1059.542,
      "mean_us": 176.0376036697248,
      "new_landmarks": 109,
-     "observations": 8109,
+     "observations": 10613,
      "p50_us": 121.958,
      "p90_us": 370.084,
      "p99_us": 852.958,
-     "recoveries": 18,
-     "rejected": 1864,
+     "recoveries": 14,
+     "rejected": 3730,
      "tentative_matches": 219,
      "tentatives_dropped": 1,
      "tentatives_started": 110,
      "too_close_to_map": 42,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 141
+     "unpaired_in_gate": 182
     },
     "exploration": {
      "count": 247,
@@ -13740,8 +13716,8 @@
      "p99_us": 224.959
     },
     "perception": {
-     "cones_reported": 8109,
-     "count": 545,
+     "cones_reported": 10613,
+     "count": 623,
      "max_us": 765.208,
      "mean_us": 437.46835963302783,
      "p50_us": 419.666,
@@ -13754,11 +13730,11 @@
     },
     "realtime_factor": 19.88853925641845,
     "sim_tick": {
-     "count": 54581,
+     "count": 62441,
      "mean_us": 12.718601198220057
     },
     "stack_control": {
-     "count": 2729,
+     "count": 3122,
      "max_us": 22754.5,
      "mean_us": 601.8451271528025,
      "p50_us": 581.917,
@@ -13766,7 +13742,7 @@
      "p99_us": 1127.5
     },
     "stack_scan": {
-     "count": 545,
+     "count": 623,
      "max_us": 1770.583,
      "mean_us": 677.7790495412836,
      "p50_us": 617.333,
@@ -13774,13 +13750,13 @@
      "p99_us": 1574.4170000000001
     }
    },
-   "dnf_reason": "off the track by 5.0 m",
+   "dnf_reason": "stalled for 10 s",
    "error": "",
    "final_state": "racing",
    "lap1": 21.91676942623743,
    "laps": [
     21.91676942623743,
-    15.929706288966205
+    15.905116946644835
    ],
    "laps_target": 10,
    "map": {
@@ -13799,12 +13775,12 @@
     },
     "time": 23.78
    },
-   "max_lateral_true": 6.751551388674933,
+   "max_lateral_true": 3.960026716746033,
    "name": "grip-70/gen3/s1",
    "penalties": {
-    "cones_hit": 16,
+    "cones_hit": 14,
     "off_course": 1,
-    "seconds": 42.0
+    "seconds": 38.0
    },
    "phases": {
     "exploring": {
@@ -13844,21 +13820,21 @@
      }
     },
     "racing": {
-     "duration": 29.80200000001344,
+     "duration": 37.66200000000293,
      "lateral": {
-      "max": 2.920587351008319,
-      "rms": 0.6395002443162457,
-      "samples": 1491
+      "max": 2.1698248659809485,
+      "rms": 1.1703453169728701,
+      "samples": 1884
      },
      "position": {
-      "max": 11.648534341425684,
-      "rms": 3.138053480819445,
-      "samples": 1491
+      "max": 10.207310294843936,
+      "rms": 5.1526488748191435,
+      "samples": 1884
      },
      "yaw": {
-      "max": 0.1264201750242091,
-      "rms": 0.014865361948703923,
-      "samples": 1491
+      "max": 0.013086973669540036,
+      "rms": 0.002895604369528406,
+      "samples": 1884
      }
     },
     "staged": {
@@ -13880,13 +13856,13 @@
      }
     }
    },
-   "racing_best": 15.929706288966205,
-   "racing_mean": 15.929706288966205,
-   "score": 79.84647571520364,
+   "racing_best": 15.905116946644835,
+   "racing_mean": 15.905116946644835,
+   "score": 75.82188637288226,
    "seed": 1,
-   "sim_time": 54.581,
+   "sim_time": 62.441,
    "stopped": false,
-   "total_time": 37.84647571520364,
+   "total_time": 37.82188637288226,
    "track": {
     "length": 231.09807810599398,
     "name": "generated-3",
@@ -13922,25 +13898,25 @@
   "result": {
    "association": {
     "correct": 4496,
-    "matchable": 5115,
-    "matched": 4498,
-    "observations": 5445,
-    "precision": 0.9995553579368608,
-    "recall": 0.8789833822091887
+    "matchable": 13410,
+    "matched": 5473,
+    "observations": 13740,
+    "precision": 0.8214873012972775,
+    "recall": 0.3352721849366145
    },
    "completed": false,
    "compute": {
     "controller": {
-     "count": 1825,
+     "count": 3297,
      "max_us": 2082.5,
      "mean_us": 586.4977808219185,
      "p50_us": 564.0419999999999,
      "p90_us": 743.4590000000001,
      "p99_us": 1344.5,
-     "solver_failures": 16
+     "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 7399,
+     "count": 13285,
      "max_us": 1.334,
      "mean_us": 0.31099175564263876,
      "p50_us": 0.29200000000000004,
@@ -13948,27 +13924,27 @@
      "p99_us": 0.5
     },
     "estimation_update": {
-     "ambiguous": 198,
-     "associated": 4498,
-     "count": 369,
+     "ambiguous": 483,
+     "associated": 5473,
+     "count": 663,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 1155.2920000000001,
      "mean_us": 209.96974796747963,
      "new_landmarks": 109,
-     "observations": 5445,
+     "observations": 13740,
      "p50_us": 140.542,
      "p90_us": 443.709,
      "p99_us": 952.084,
-     "recoveries": 5,
-     "rejected": 947,
+     "recoveries": 20,
+     "rejected": 8267,
      "tentative_matches": 218,
      "tentatives_dropped": 0,
      "tentatives_started": 109,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 98
+     "unpaired_in_gate": 254
     },
     "exploration": {
      "count": 247,
@@ -13980,8 +13956,8 @@
      "p99_us": 228.542
     },
     "perception": {
-     "cones_reported": 5445,
-     "count": 369,
+     "cones_reported": 13740,
+     "count": 663,
      "max_us": 909.5,
      "mean_us": 436.1829241192408,
      "p50_us": 415.91700000000003,
@@ -13994,11 +13970,11 @@
     },
     "realtime_factor": 19.89314231141973,
     "sim_tick": {
-     "count": 36997,
+     "count": 66426,
      "mean_us": 12.701008973700128
     },
     "stack_control": {
-     "count": 1849,
+     "count": 3321,
      "max_us": 21120.0,
      "mean_us": 590.3231736073545,
      "p50_us": 563.167,
@@ -14006,7 +13982,7 @@
      "p99_us": 1345.666
     },
     "stack_scan": {
-     "count": 369,
+     "count": 663,
      "max_us": 1827.333,
      "mean_us": 738.6391002710022,
      "p50_us": 679.25,
@@ -14014,7 +13990,7 @@
      "p99_us": 1641.917
     }
    },
-   "dnf_reason": "off the track by 5.0 m",
+   "dnf_reason": "stalled for 10 s",
    "error": "",
    "final_state": "racing",
    "lap1": 21.982685812950063,
@@ -14038,7 +14014,7 @@
     },
     "time": 23.84
    },
-   "max_lateral_true": 6.751193107666696,
+   "max_lateral_true": 6.148800532600383,
    "name": "grip-70/gen3/s2",
    "penalties": {
     "cones_hit": 9,
@@ -14083,21 +14059,21 @@
      }
     },
     "racing": {
-     "duration": 12.157999999998701,
+     "duration": 41.58699999999378,
      "lateral": {
-      "max": 5.694289458476715,
-      "rms": 1.3100816401540352,
-      "samples": 608
+      "max": 7.428406325978497,
+      "rms": 2.684340240316639,
+      "samples": 2080
      },
      "position": {
-      "max": 7.536031083700773,
-      "rms": 1.2302183332363228,
-      "samples": 608
+      "max": 6.364644134154255,
+      "rms": 4.156272353084844,
+      "samples": 2080
      },
      "yaw": {
-      "max": 0.06922604928249232,
-      "rms": 0.009614356412901462,
-      "samples": 608
+      "max": 0.1076838912226541,
+      "rms": 0.0337763259001467,
+      "samples": 2080
      }
     },
     "staged": {
@@ -14123,7 +14099,7 @@
    "racing_mean": null,
    "score": 49.982685812950066,
    "seed": 2,
-   "sim_time": 36.997,
+   "sim_time": 66.426,
    "stopped": false,
    "total_time": 21.982685812950063,
    "track": {
@@ -14160,26 +14136,26 @@
  {
   "result": {
    "association": {
-    "correct": 22828,
-    "matchable": 29737,
-    "matched": 23132,
-    "observations": 30297,
-    "precision": 0.9868580321632371,
-    "recall": 0.7676631805494838
+    "correct": 38825,
+    "matchable": 46083,
+    "matched": 38836,
+    "observations": 46643,
+    "precision": 0.9997167576475435,
+    "recall": 0.8425015732482695
    },
-   "completed": false,
+   "completed": true,
    "compute": {
     "controller": {
-     "count": 8716,
+     "count": 13879,
      "max_us": 1977.6250000000002,
      "mean_us": 568.9116887333662,
      "p50_us": 555.125,
      "p90_us": 768.0,
      "p99_us": 1194.375,
-     "solver_failures": 22
+     "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 34961,
+     "count": 55614,
      "max_us": 12.791,
      "mean_us": 0.30575077944,
      "p50_us": 0.29200000000000004,
@@ -14187,27 +14163,27 @@
      "p99_us": 0.5
     },
     "estimation_update": {
-     "ambiguous": 869,
-     "associated": 23132,
-     "count": 1747,
+     "ambiguous": 1067,
+     "associated": 38836,
+     "count": 2780,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 1600.0420000000001,
      "mean_us": 277.8506565540934,
      "new_landmarks": 183,
-     "observations": 30297,
+     "observations": 46643,
      "p50_us": 200.958,
      "p90_us": 516.0,
      "p99_us": 1311.75,
-     "recoveries": 59,
-     "rejected": 7165,
+     "recoveries": 99,
+     "rejected": 7807,
      "tentative_matches": 368,
      "tentatives_dropped": 3,
      "tentatives_started": 186,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 595
+     "unpaired_in_gate": 646
     },
     "exploration": {
      "count": 414,
@@ -14219,8 +14195,8 @@
      "p99_us": 244.37500000000003
     },
     "perception": {
-     "cones_reported": 30297,
-     "count": 1747,
+     "cones_reported": 46643,
+     "count": 2780,
      "max_us": 1381.25,
      "mean_us": 439.34340812822023,
      "p50_us": 417.125,
@@ -14233,11 +14209,11 @@
     },
     "realtime_factor": 20.078007215274223,
     "sim_tick": {
-     "count": 174809,
+     "count": 278074,
      "mean_us": 12.798049076422807
     },
     "stack_control": {
-     "count": 8740,
+     "count": 13903,
      "max_us": 65692.95899999999,
      "mean_us": 575.058465102975,
      "p50_us": 554.833,
@@ -14245,7 +14221,7 @@
      "p99_us": 1196.5420000000001
     },
     "stack_scan": {
-     "count": 1747,
+     "count": 2780,
      "max_us": 2324.041,
      "mean_us": 755.3581614195745,
      "p50_us": 675.625,
@@ -14253,16 +14229,21 @@
      "p99_us": 1908.208
     }
    },
-   "dnf_reason": "stalled for 10 s",
+   "dnf_reason": "",
    "error": "",
-   "final_state": "racing",
+   "final_state": "stopping",
    "lap1": 38.680554062924784,
    "laps": [
     38.680554062924784,
-    26.339744181694847,
-    26.43715229020681,
-    25.88245989993007,
-    25.907714227448082
+    26.429322543533125,
+    26.53622004343815,
+    26.112013108353295,
+    26.79435153639679,
+    25.94041456081979,
+    25.861759383101088,
+    25.735034617126217,
+    25.784586580071533,
+    25.820082978804464
    ],
    "laps_target": 10,
    "map": {
@@ -14281,12 +14262,12 @@
     },
     "time": 40.54
    },
-   "max_lateral_true": 5.810850492566617,
+   "max_lateral_true": 4.658925956170514,
    "name": "grip-70/gen5/s1",
    "penalties": {
-    "cones_hit": 34,
+    "cones_hit": 30,
     "off_course": 2,
-    "seconds": 88.0
+    "seconds": 80.0
    },
    "phases": {
     "exploring": {
@@ -14326,21 +14307,21 @@
      }
     },
     "racing": {
-     "duration": 133.2700000002723,
+     "duration": 234.02000000075336,
      "lateral": {
-      "max": 5.041368074314103,
-      "rms": 1.1727297414910978,
-      "samples": 6664
+      "max": 4.087904470513467,
+      "rms": 0.5425776958631509,
+      "samples": 11701
      },
      "position": {
-      "max": 6.6664876268353765,
-      "rms": 1.4215503943667127,
-      "samples": 6664
+      "max": 1.7505109447604303,
+      "rms": 0.22517280158003602,
+      "samples": 11701
      },
      "yaw": {
-      "max": 0.02883725810124682,
-      "rms": 0.003935425453039962,
-      "samples": 6664
+      "max": 0.008234116503293532,
+      "rms": 0.0017754833202991633,
+      "samples": 11701
      }
     },
     "staged": {
@@ -14360,15 +14341,33 @@
       "rms": 0.00019969132479634745,
       "samples": 24
      }
+    },
+    "stopping": {
+     "duration": 2.514999999999834,
+     "lateral": {
+      "max": 3.6728706507523525,
+      "rms": 1.275429320083805,
+      "samples": 126
+     },
+     "position": {
+      "max": 6.845862280190737,
+      "rms": 2.3089616708709433,
+      "samples": 126
+     },
+     "yaw": {
+      "max": 0.00566572104491847,
+      "rms": 0.002447548340508502,
+      "samples": 126
+     }
     }
    },
-   "racing_best": 25.88245989993007,
-   "racing_mean": 26.141767649819954,
-   "score": 231.2476246622046,
+   "racing_best": 25.735034617126217,
+   "racing_mean": 26.112642816849384,
+   "score": 353.69433941456924,
    "seed": 1,
-   "sim_time": 174.809,
-   "stopped": false,
-   "total_time": 143.2476246622046,
+   "sim_time": 278.074,
+   "stopped": true,
+   "total_time": 273.69433941456924,
    "track": {
     "length": 394.5551480479347,
     "name": "generated-5",
@@ -14392,6 +14391,12 @@
      "reason": "raceline ready",
      "time": 41.54,
      "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "10 laps completed",
+     "time": 275.56,
+     "to": "stopping"
     }
    ],
    "wall_time": 8.706491542
@@ -14403,26 +14408,26 @@
  {
   "result": {
    "association": {
-    "correct": 8781,
-    "matchable": 12421,
-    "matched": 9036,
-    "observations": 12983,
-    "precision": 0.9717795484727756,
-    "recall": 0.7069479107962322
+    "correct": 8778,
+    "matchable": 9339,
+    "matched": 8778,
+    "observations": 9901,
+    "precision": 1.0,
+    "recall": 0.9399293286219081
    },
    "completed": false,
    "compute": {
     "controller": {
-     "count": 3513,
+     "count": 3004,
      "max_us": 1966.541,
      "mean_us": 502.57831255337226,
      "p50_us": 499.91700000000003,
      "p90_us": 733.25,
      "p99_us": 1120.792,
-     "solver_failures": 15
+     "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 14149,
+     "count": 12112,
      "max_us": 10.792,
      "mean_us": 0.31275461163329527,
      "p50_us": 0.29200000000000004,
@@ -14430,27 +14435,27 @@
      "p99_us": 0.5419999999999999
     },
     "estimation_update": {
-     "ambiguous": 205,
-     "associated": 9036,
-     "count": 706,
+     "ambiguous": 130,
+     "associated": 8778,
+     "count": 605,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 3128.375,
      "mean_us": 391.0429915014166,
      "new_landmarks": 183,
-     "observations": 12983,
+     "observations": 9901,
      "p50_us": 250.50000000000003,
      "p90_us": 930.9159999999999,
      "p99_us": 1512.834,
-     "recoveries": 17,
-     "rejected": 3947,
+     "recoveries": 5,
+     "rejected": 1123,
      "tentative_matches": 368,
      "tentatives_dropped": 3,
      "tentatives_started": 186,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 307
+     "unpaired_in_gate": 62
     },
     "exploration": {
      "count": 414,
@@ -14462,8 +14467,8 @@
      "p99_us": 243.791
     },
     "perception": {
-     "cones_reported": 12983,
-     "count": 706,
+     "cones_reported": 9901,
+     "count": 605,
      "max_us": 1192.125,
      "mean_us": 446.9384291784698,
      "p50_us": 420.125,
@@ -14476,11 +14481,11 @@
     },
     "realtime_factor": 20.49824633369472,
     "sim_tick": {
-     "count": 70747,
+     "count": 60564,
      "mean_us": 12.962766180895343
     },
     "stack_control": {
-     "count": 3537,
+     "count": 3028,
      "max_us": 65623.333,
      "mean_us": 517.8561608707946,
      "p50_us": 499.41700000000003,
@@ -14488,7 +14493,7 @@
      "p99_us": 1127.75
     },
     "stack_scan": {
-     "count": 706,
+     "count": 605,
      "max_us": 3557.333,
      "mean_us": 923.8178101983007,
      "p50_us": 779.958,
@@ -14496,7 +14501,7 @@
      "p99_us": 2228.917
     }
    },
-   "dnf_reason": "stalled for 10 s",
+   "dnf_reason": "off the track by 5.0 m",
    "error": "",
    "final_state": "racing",
    "lap1": 38.681144290868076,
@@ -14520,7 +14525,7 @@
     },
     "time": 40.54
    },
-   "max_lateral_true": 5.421309553679877,
+   "max_lateral_true": 6.750416263338342,
    "name": "grip-70/gen5/s2",
    "penalties": {
     "cones_hit": 12,
@@ -14565,21 +14570,21 @@
      }
     },
     "racing": {
-     "duration": 29.208000000012714,
+     "duration": 19.02500000000027,
      "lateral": {
-      "max": 5.196690619514732,
-      "rms": 2.090174579544351,
-      "samples": 1461
+      "max": 6.654995653592895,
+      "rms": 0.9899331236419562,
+      "samples": 952
      },
      "position": {
-      "max": 6.659628040662052,
-      "rms": 3.010771060491318,
-      "samples": 1461
+      "max": 1.2824480794594229,
+      "rms": 0.26679848821658214,
+      "samples": 952
      },
      "yaw": {
-      "max": 0.03360450886837596,
-      "rms": 0.00897440819190598,
-      "samples": 1461
+      "max": 0.010491300657992308,
+      "rms": 0.002677571044774951,
+      "samples": 952
      }
     },
     "staged": {
@@ -14605,7 +14610,7 @@
    "racing_mean": null,
    "score": 72.68114429086808,
    "seed": 2,
-   "sim_time": 70.747,
+   "sim_time": 60.564,
    "stopped": false,
    "total_time": 38.681144290868076,
    "track": {
@@ -14851,18 +14856,18 @@
     "stopping": {
      "duration": 3.0449999999997757,
      "lateral": {
-      "max": 2.750610247463337,
-      "rms": 1.1853215930265737,
+      "max": 2.7507239867454643,
+      "rms": 1.1853233181516005,
       "samples": 153
      },
      "position": {
-      "max": 4.953619044383262,
-      "rms": 1.5508955284732429,
+      "max": 4.95368243580693,
+      "rms": 1.5508968518445938,
       "samples": 153
      },
      "yaw": {
       "max": 0.109400037229483,
-      "rms": 0.03701074772674701,
+      "rms": 0.03701074904932242,
       "samples": 153
      }
     }
@@ -14914,26 +14919,26 @@
  {
   "result": {
    "association": {
-    "correct": 37388,
-    "matchable": 45644,
-    "matched": 37390,
-    "observations": 46106,
-    "precision": 0.9999465097619684,
-    "recall": 0.8191218999211287
+    "correct": 37501,
+    "matchable": 45519,
+    "matched": 37504,
+    "observations": 45985,
+    "precision": 0.9999200085324232,
+    "recall": 0.8238537753465586
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 12318,
+     "count": 12300,
      "max_us": 3469.167,
      "mean_us": 559.1182620555284,
      "p50_us": 498.792,
      "p90_us": 696.6659999999999,
      "p99_us": 848.542,
-     "solver_failures": 1
+     "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 49371,
+     "count": 49296,
      "max_us": 7.208,
      "mean_us": 0.29808486763491426,
      "p50_us": 0.291,
@@ -14941,30 +14946,30 @@
      "p99_us": 0.5
     },
     "estimation_update": {
-     "ambiguous": 1568,
-     "associated": 37390,
-     "count": 2468,
+     "ambiguous": 1760,
+     "associated": 37504,
+     "count": 2464,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 1493.625,
      "mean_us": 228.08283630470032,
      "new_landmarks": 152,
-     "observations": 46106,
+     "observations": 45985,
      "p50_us": 182.166,
      "p90_us": 371.542,
      "p99_us": 1073.083,
-     "recoveries": 68,
-     "rejected": 8716,
+     "recoveries": 61,
+     "rejected": 8481,
      "tentative_matches": 305,
-     "tentatives_dropped": 1,
-     "tentatives_started": 153,
-     "too_close_to_map": 43,
+     "tentatives_dropped": 2,
+     "tentatives_started": 154,
+     "too_close_to_map": 49,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 811
+     "unpaired_in_gate": 827
     },
     "exploration": {
-     "count": 348,
+     "count": 349,
      "failures": 2,
      "max_us": 270.208,
      "mean_us": 143.34362643678162,
@@ -14973,8 +14978,8 @@
      "p99_us": 250.0
     },
     "perception": {
-     "cones_reported": 46106,
-     "count": 2468,
+     "cones_reported": 45985,
+     "count": 2464,
      "max_us": 799.25,
      "mean_us": 434.9415749594812,
      "p50_us": 407.042,
@@ -14983,15 +14988,15 @@
     },
     "raceline": {
      "optimize_s": 0.028158417,
-     "predicted_lap_s": 22.266261915721145
+     "predicted_lap_s": 22.265945782794372
     },
     "realtime_factor": 20.820214210770963,
     "sim_tick": {
-     "count": 246859,
+     "count": 246482,
      "mean_us": 12.38483862042585
     },
     "stack_control": {
-     "count": 12342,
+     "count": 12324,
      "max_us": 39106.583,
      "mean_us": 561.6070804569787,
      "p50_us": 498.95799999999997,
@@ -14999,7 +15004,7 @@
      "p99_us": 849.0830000000001
     },
     "stack_scan": {
-     "count": 2468,
+     "count": 2464,
      "max_us": 2207.625,
      "mean_us": 688.174186385737,
      "p50_us": 624.709,
@@ -15010,18 +15015,18 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 32.05193755393941,
+   "lap1": 32.099768549710525,
    "laps": [
-    32.05193755393941,
-    23.92426747725097,
-    23.270755519093,
-    23.332318079913264,
-    23.31732173040929,
-    23.295036515671825,
-    23.27531994843079,
-    23.15636346854268,
-    23.154566438878618,
-    23.214762567067424
+    32.099768549710525,
+    23.952259829502232,
+    23.246965272190174,
+    23.148907990594225,
+    23.305084963611364,
+    23.25554346950618,
+    23.25345906196125,
+    23.125038241538874,
+    23.10750913250979,
+    23.10118931040816
    ],
    "laps_target": 10,
    "map": {
@@ -15034,72 +15039,72 @@
     "landmarks": 152,
     "matched": 152,
     "position": {
-     "max": 0.027388003212864376,
-     "rms": 0.015022324443368517,
+     "max": 0.02379577338722589,
+     "rms": 0.009806690355540909,
      "samples": 152
     },
-    "time": 33.9
+    "time": 33.96
    },
-   "max_lateral_true": 1.5467676088651192,
+   "max_lateral_true": 1.4026506177134976,
    "name": "grip-70/technical/s2",
    "penalties": {
-    "cones_hit": 29,
+    "cones_hit": 24,
     "off_course": 0,
-    "seconds": 58.0
+    "seconds": 48.0
    },
    "phases": {
     "exploring": {
-     "duration": 33.40000000001286,
+     "duration": 33.46000000001272,
      "lateral": {
-      "max": 0.09425551627249608,
-      "rms": 0.02912454875563405,
-      "samples": 1670
+      "max": 0.09395430761490965,
+      "rms": 0.02913268345815104,
+      "samples": 1673
      },
      "position": {
-      "max": 0.2865610521402881,
-      "rms": 0.040204740073316286,
-      "samples": 1670
+      "max": 0.29273916192654903,
+      "rms": 0.04034573995219794,
+      "samples": 1673
      },
      "yaw": {
-      "max": 0.0017852120055033005,
-      "rms": 0.0007423745427821092,
-      "samples": 1670
+      "max": 0.002103328407200067,
+      "rms": 0.0007088112569296553,
+      "samples": 1673
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.002741271594256057,
-      "rms": 0.0007370464995453748,
+      "max": 0.0030701447966853127,
+      "rms": 0.0007597790768216896,
       "samples": 50
      },
      "position": {
-      "max": 0.005045000252458924,
-      "rms": 0.002705375403529874,
+      "max": 0.006161202402055286,
+      "rms": 0.0033561914839143805,
       "samples": 50
      },
      "yaw": {
-      "max": 0.0005574592981109635,
-      "rms": 0.0004058136223695063,
+      "max": 0.0005346890323032294,
+      "rms": 0.00039102142422189266,
       "samples": 50
      }
     },
     "racing": {
-     "duration": 208.9600000006337,
+     "duration": 208.5000000006315,
      "lateral": {
-      "max": 0.8100859849912764,
-      "rms": 0.28386724977016675,
-      "samples": 10448
+      "max": 0.8232125648463957,
+      "rms": 0.2770918442666552,
+      "samples": 10425
      },
      "position": {
-      "max": 0.7547692173476784,
-      "rms": 0.14245322224602733,
-      "samples": 10448
+      "max": 0.8969177230816643,
+      "rms": 0.1335953918049686,
+      "samples": 10425
      },
      "yaw": {
-      "max": 0.014621568532033447,
-      "rms": 0.0024513354694170614,
-      "samples": 10448
+      "max": 0.012200687727731196,
+      "rms": 0.002327615554501121,
+      "samples": 10425
      }
     },
     "staged": {
@@ -15121,31 +15126,31 @@
      }
     },
     "stopping": {
-     "duration": 2.9999999999997806,
+     "duration": 3.022999999999778,
      "lateral": {
-      "max": 4.262952833952966,
-      "rms": 1.481872837797098,
-      "samples": 150
+      "max": 4.3093151950397415,
+      "rms": 1.5093615048833233,
+      "samples": 152
      },
      "position": {
-      "max": 6.712592999868166,
-      "rms": 2.0641496223793845,
-      "samples": 150
+      "max": 7.121886883900259,
+      "rms": 2.231596829612302,
+      "samples": 152
      },
      "yaw": {
-      "max": 0.07079119032826742,
-      "rms": 0.02211657775665264,
-      "samples": 150
+      "max": 0.07294527540359752,
+      "rms": 0.02399256759566145,
+      "samples": 152
      }
     }
    },
-   "racing_best": 23.154566438878618,
-   "racing_mean": 23.326745749473098,
-   "score": 299.9926492991973,
+   "racing_best": 23.10118931040816,
+   "racing_mean": 23.277328585758028,
+   "score": 289.59572582153277,
    "seed": 2,
-   "sim_time": 246.859,
+   "sim_time": 246.482,
    "stopped": true,
-   "total_time": 241.99264929919727,
+   "total_time": 241.59572582153277,
    "track": {
     "length": 314.9687196875479,
     "name": "technical",
@@ -15161,19 +15166,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 33.9,
+     "time": 33.96,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 34.9,
+     "time": 34.96,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "10 laps completed",
-     "time": 243.86,
+     "time": 243.46,
      "to": "stopping"
     }
    ],
@@ -15186,17 +15191,17 @@
  {
   "result": {
    "association": {
-    "correct": 27602,
-    "matchable": 33709,
-    "matched": 27608,
-    "observations": 34323,
-    "precision": 0.9997826716893654,
-    "recall": 0.8188317659972114
+    "correct": 27038,
+    "matchable": 33670,
+    "matched": 27045,
+    "observations": 34284,
+    "precision": 0.9997411721205398,
+    "recall": 0.8030294030294031
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 13664,
+     "count": 13668,
      "max_us": 5632.709,
      "mean_us": 565.6490873829024,
      "p50_us": 518.625,
@@ -15205,7 +15210,7 @@
      "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 54754,
+     "count": 54769,
      "max_us": 18.334,
      "mean_us": 0.28909097052277793,
      "p50_us": 0.25,
@@ -15213,8 +15218,8 @@
      "p99_us": 0.5
     },
     "estimation_update": {
-     "ambiguous": 1864,
-     "associated": 27608,
+     "ambiguous": 2034,
+     "associated": 27045,
      "count": 2737,
      "failed_updates": 0,
      "invalid_inputs": 0,
@@ -15222,18 +15227,18 @@
      "max_us": 1277.708,
      "mean_us": 211.3601563755939,
      "new_landmarks": 207,
-     "observations": 34323,
+     "observations": 34284,
      "p50_us": 171.958,
      "p90_us": 304.25,
      "p99_us": 855.333,
-     "recoveries": 86,
-     "rejected": 6715,
+     "recoveries": 82,
+     "rejected": 7239,
      "tentative_matches": 415,
      "tentatives_dropped": 1,
      "tentatives_started": 208,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 546
+     "unpaired_in_gate": 568
     },
     "exploration": {
      "count": 444,
@@ -15245,7 +15250,7 @@
      "p99_us": 217.417
     },
     "perception": {
-     "cones_reported": 34323,
+     "cones_reported": 34284,
      "count": 2737,
      "max_us": 1234.5,
      "mean_us": 396.00229338692037,
@@ -15259,11 +15264,11 @@
     },
     "realtime_factor": 20.97727666288916,
     "sim_tick": {
-     "count": 273772,
+     "count": 273847,
      "mean_us": 12.03985388570589
     },
     "stack_control": {
-     "count": 13688,
+     "count": 13692,
      "max_us": 105361.041,
      "mean_us": 572.6820199444774,
      "p50_us": 518.708,
@@ -15286,14 +15291,14 @@
    "laps": [
     41.65093946053044,
     25.885779647839968,
-    25.31071623990374,
-    25.18122489804378,
-    25.215278150781074,
-    25.29713880136424,
-    25.000207635563328,
-    25.07560875553446,
-    25.127321075377353,
-    25.12811341863275
+    25.32430720429781,
+    25.21600472260188,
+    25.12144012442208,
+    25.18610008210669,
+    25.08504377867746,
+    25.181892959656324,
+    25.33368819064023,
+    24.988156709210244
    ],
    "laps_target": 10,
    "map": {
@@ -15312,12 +15317,12 @@
     },
     "time": 43.52
    },
-   "max_lateral_true": 2.36464057016286,
+   "max_lateral_true": 2.34010737749782,
    "name": "grip-70/flowing/s1",
    "penalties": {
-    "cones_hit": 31,
+    "cones_hit": 32,
     "off_course": 0,
-    "seconds": 62.0
+    "seconds": 64.0
    },
    "phases": {
     "exploring": {
@@ -15357,21 +15362,21 @@
      }
     },
     "racing": {
-     "duration": 226.20000000071602,
+     "duration": 226.3000000007165,
      "lateral": {
-      "max": 1.400820212734347,
-      "rms": 0.4604579926513292,
-      "samples": 11310
+      "max": 1.5777215960581232,
+      "rms": 0.4733039972733613,
+      "samples": 11315
      },
      "position": {
-      "max": 1.7489947198993419,
-      "rms": 0.950786562185398,
-      "samples": 11310
+      "max": 1.8432230853592944,
+      "rms": 0.9585399829840824,
+      "samples": 11315
      },
      "yaw": {
-      "max": 0.0182133137069731,
-      "rms": 0.008468409586671614,
-      "samples": 11310
+      "max": 0.01912465543350539,
+      "rms": 0.008743896610264845,
+      "samples": 11315
      }
     },
     "staged": {
@@ -15393,31 +15398,31 @@
      }
     },
     "stopping": {
-     "duration": 3.052999999999775,
+     "duration": 3.0279999999997775,
      "lateral": {
-      "max": 5.813447074701433,
-      "rms": 2.2544264836982517,
-      "samples": 153
+      "max": 6.211323067319576,
+      "rms": 2.713286209448073,
+      "samples": 152
      },
      "position": {
-      "max": 6.301084135149511,
-      "rms": 2.452054588091758,
-      "samples": 153
+      "max": 9.182724858748479,
+      "rms": 3.343622081560412,
+      "samples": 152
      },
      "yaw": {
-      "max": 0.16902780620009183,
-      "rms": 0.06635009142891045,
-      "samples": 153
+      "max": 0.14403363723264317,
+      "rms": 0.026279635126529637,
+      "samples": 152
      }
     }
    },
-   "racing_best": 25.000207635563328,
-   "racing_mean": 25.246820958115634,
-   "score": 330.8723280835711,
+   "racing_best": 24.988156709210244,
+   "racing_mean": 25.258045935494742,
+   "score": 332.97335287998317,
    "seed": 1,
-   "sim_time": 273.772,
+   "sim_time": 273.847,
    "stopped": true,
-   "total_time": 268.8723280835711,
+   "total_time": 268.97335287998317,
    "track": {
     "length": 473.4724008555261,
     "name": "flowing",
@@ -15445,7 +15450,7 @@
     {
      "from": "racing",
      "reason": "10 laps completed",
-     "time": 270.72,
+     "time": 270.82,
      "to": "stopping"
     }
    ],
@@ -15458,17 +15463,17 @@
  {
   "result": {
    "association": {
-    "correct": 26393,
-    "matchable": 33960,
-    "matched": 26394,
-    "observations": 34575,
-    "precision": 0.9999621126013488,
-    "recall": 0.7771790341578327
+    "correct": 26438,
+    "matchable": 33849,
+    "matched": 26438,
+    "observations": 34464,
+    "precision": 1.0,
+    "recall": 0.7810570474755532
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 13678,
+     "count": 13658,
      "max_us": 1830.5,
      "mean_us": 563.957860652143,
      "p50_us": 521.042,
@@ -15477,7 +15482,7 @@
      "solver_failures": 0
     },
     "estimation_predict": {
-     "count": 54811,
+     "count": 54728,
      "max_us": 11.875,
      "mean_us": 0.2869351042674564,
      "p50_us": 0.25,
@@ -15485,27 +15490,27 @@
      "p99_us": 0.5
     },
     "estimation_update": {
-     "ambiguous": 1954,
-     "associated": 26394,
-     "count": 2740,
+     "ambiguous": 1964,
+     "associated": 26438,
+     "count": 2735,
      "failed_updates": 0,
      "invalid_inputs": 0,
      "late_dropped": 0,
      "max_us": 1425.916,
      "mean_us": 204.81692700729965,
      "new_landmarks": 201,
-     "observations": 34575,
+     "observations": 34464,
      "p50_us": 163.709,
      "p90_us": 298.792,
      "p99_us": 885.4590000000001,
-     "recoveries": 95,
-     "rejected": 8181,
+     "recoveries": 88,
+     "rejected": 8026,
      "tentative_matches": 403,
      "tentatives_dropped": 1,
      "tentatives_started": 202,
      "too_close_to_map": 0,
      "too_far_to_map": 0,
-     "unpaired_in_gate": 722
+     "unpaired_in_gate": 736
     },
     "exploration": {
      "count": 444,
@@ -15517,8 +15522,8 @@
      "p99_us": 229.583
     },
     "perception": {
-     "cones_reported": 34575,
-     "count": 2740,
+     "cones_reported": 34464,
+     "count": 2735,
      "max_us": 911.2080000000001,
      "mean_us": 395.9120817518244,
      "p50_us": 366.125,
@@ -15531,11 +15536,11 @@
     },
     "realtime_factor": 21.044441870635332,
     "sim_tick": {
-     "count": 274059,
+     "count": 273644,
      "mean_us": 12.065699064793822
     },
     "stack_control": {
-     "count": 13702,
+     "count": 13682,
      "max_us": 101405.75,
      "mean_us": 570.6958218508252,
      "p50_us": 521.083,
@@ -15543,7 +15548,7 @@
      "p99_us": 947.25
     },
     "stack_scan": {
-     "count": 2740,
+     "count": 2735,
      "max_us": 2153.791,
      "mean_us": 624.9841277372271,
      "p50_us": 550.792,
@@ -15560,12 +15565,12 @@
     25.958874436844297,
     25.03253504112169,
     25.1898142539966,
-    25.32025690283855,
-    25.289115392208373,
-    25.318224024267806,
-    25.164834080511127,
-    25.145072974228526,
-    25.352636834124127
+    25.299893999263347,
+    25.25663403385417,
+    24.977278401959296,
+    25.113905861074187,
+    25.090914504552046,
+    25.050916172543396
    ],
    "laps_target": 10,
    "map": {
@@ -15584,12 +15589,12 @@
     },
     "time": 43.480000000000004
    },
-   "max_lateral_true": 2.097249173101092,
+   "max_lateral_true": 1.8581647411536444,
    "name": "grip-70/flowing/s2",
    "penalties": {
-    "cones_hit": 33,
+    "cones_hit": 31,
     "off_course": 0,
-    "seconds": 66.0
+    "seconds": 62.0
    },
    "phases": {
     "exploring": {
@@ -15629,21 +15634,21 @@
      }
     },
     "racing": {
-     "duration": 226.7600000007187,
+     "duration": 225.96000000071487,
      "lateral": {
-      "max": 1.6773147089228604,
-      "rms": 0.47712125025197577,
-      "samples": 11338
+      "max": 1.3309439397656202,
+      "rms": 0.4546387201262071,
+      "samples": 11298
      },
      "position": {
       "max": 0.7139190862613454,
-      "rms": 0.17655944817303273,
-      "samples": 11338
+      "rms": 0.17434305027136932,
+      "samples": 11298
      },
      "yaw": {
-      "max": 0.011474881805687565,
-      "rms": 0.0031325161749104773,
-      "samples": 11338
+      "max": 0.011731746295526868,
+      "rms": 0.00320387200612866,
+      "samples": 11298
      }
     },
     "staged": {
@@ -15665,31 +15670,31 @@
      }
     },
     "stopping": {
-     "duration": 2.8199999999998004,
+     "duration": 3.204999999999758,
      "lateral": {
-      "max": 2.69168548534928,
-      "rms": 1.185209176734129,
-      "samples": 141
+      "max": 0.24875622163548383,
+      "rms": 0.1358125951230531,
+      "samples": 161
      },
      "position": {
-      "max": 4.022891251093245,
-      "rms": 1.2028312223061344,
-      "samples": 141
+      "max": 0.08662290852605506,
+      "rms": 0.03697413397550443,
+      "samples": 161
      },
      "yaw": {
-      "max": 0.10557661120858963,
-      "rms": 0.03418801231134281,
-      "samples": 141
+      "max": 0.001820050448953281,
+      "rms": 0.0009280511992520417,
+      "samples": 161
      }
     }
    },
-   "racing_best": 25.03253504112169,
-   "racing_mean": 25.307929326682345,
-   "score": 335.3890240095608,
+   "racing_best": 24.977278401959296,
+   "racing_mean": 25.21897407835656,
+   "score": 330.5884267746287,
    "seed": 2,
-   "sim_time": 274.059,
+   "sim_time": 273.644,
    "stopped": true,
-   "total_time": 269.3890240095608,
+   "total_time": 268.5884267746287,
    "track": {
     "length": 473.4724008555261,
     "name": "flowing",
@@ -15717,7 +15722,7 @@
     {
      "from": "racing",
      "reason": "10 laps completed",
-     "time": 271.24,
+     "time": 270.44,
      "to": "stopping"
     }
    ],
@@ -15940,17 +15945,17 @@
      "duration": 2.588999999999826,
      "lateral": {
       "max": 2.9042395190241432,
-      "rms": 1.00978666246577,
+      "rms": 1.0096376377095688,
       "samples": 130
      },
      "position": {
-      "max": 6.533825245140465,
-      "rms": 2.2341130393925845,
+      "max": 6.53413975148986,
+      "rms": 2.234129371689787,
       "samples": 130
      },
      "yaw": {
-      "max": 0.05426068034513509,
-      "rms": 0.01718362692484804,
+      "max": 0.054252565145145315,
+      "rms": 0.01718333018297608,
       "samples": 130
      }
     }
@@ -16211,18 +16216,18 @@
     "stopping": {
      "duration": 2.660999999999818,
      "lateral": {
-      "max": 4.400912820083078,
-      "rms": 1.7714633956779315,
+      "max": 4.370202879886639,
+      "rms": 1.7635380768300029,
       "samples": 134
      },
      "position": {
-      "max": 5.779063480197191,
-      "rms": 2.4838215181234657,
+      "max": 5.702890770588249,
+      "rms": 2.4508186831912937,
       "samples": 134
      },
      "yaw": {
-      "max": 0.10693848860443911,
-      "rms": 0.023286303424503118,
+      "max": 0.10627307393187646,
+      "rms": 0.023141296994907887,
       "samples": 134
      }
     }
