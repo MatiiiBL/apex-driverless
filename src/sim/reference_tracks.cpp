@@ -49,7 +49,7 @@ void close_heading_exactly(std::vector<Element>& elements) {
     last->angle += std::copysign(kTwoPi, total) - total;
 }
 
-// 315 m, clockwise: three hairpins, two chicanes, nothing longer than a 30 m straight.
+// 315 m, clockwise: three hairpins, two chicanes, nothing longer than a 41 m straight.
 std::vector<Element> technical() {
     return {start_after(16.4), turn(72.0, 19.8),  straight(15.3),    turn(-165.2, 6.7),
             straight(25.5),    turn(-53.5, 10.6), gap(4.0),          turn(50.9, 8.8),

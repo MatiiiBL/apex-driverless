@@ -43,7 +43,7 @@ rest (simple boundaries, cone spacing).
 | Centerline length | 200-500 m | arc length |
 | Track width | 3.5 m | cone line to cone line (`TrackBuildOptions::half_width` 1.75 m) |
 | Minimum radius | 6 m | smallest centerline radius of curvature |
-| Longest straight | 80 m | longest run with curvature below 0.02 1/m (a 50 m radius is flat out) |
+| Longest straight | 80 m | longest run with curvature below 0.02 1/m (a 50 m radius is flat out), through the timing line too |
 | Clearance | 4 m | smallest gap between the cone lines of two centerline points more than 20 m apart along the track |
 | Features | at least one hairpin, chicane and sweeper | turns are maximal runs of same-signed curvature; a *hairpin* turns 130 degrees or more at a radius of 10 m or less, a *chicane* is two opposite turns of 15-100 degrees within 10 m, a *sweeper* turns 30 degrees or more at a radius of 14 m or more throughout |
 
@@ -83,9 +83,9 @@ folds the track back onto itself.
 
 Rejection and retry keeps the generator simple and its output deterministic; a repair step
 (nudging a failing candidate until it passes) would be faster but would correlate the tracks
-with the repair. Over seeds 1-200 a track takes 14.0 candidates on average and every one of the
-200 passes `validate_track` and every rule (`TrackGenSeeds` test). A generated track is 379 m
-long on average, with 1.76 hairpins, 2.02 chicanes, 2.77 sweepers and 1.93 other corners.
+with the repair. Over seeds 1-200 a track takes 14.1 candidates on average and every one of the
+200 passes `validate_track` and every rule (`TrackGenSeeds` test). A generated track is 378 m
+long on average, with 1.76 hairpins, 2.03 chicanes, 2.73 sweepers and 1.95 other corners.
 Generation takes 4-5 ms per track (dev build, quiet machine).
 
 ### Reference layouts
@@ -96,7 +96,7 @@ to the generator never move them.
 
 | Name | Length | Min radius | Longest straight | Clearance | Hairpins | Chicanes | Sweepers | Corners |
 |---|---|---|---|---|---|---|---|---|
-| `technical` | 315 m | 6.42 m | 26.5 m | 8.35 m | 3 | 2 | 1 | 1 |
+| `technical` | 315 m | 6.42 m | 41.0 m | 8.35 m | 3 | 2 | 1 | 1 |
 | `flowing` | 473 m | 7.01 m | 61.0 m | 10.80 m | 1 | 1 | 8 | 2 |
 | `mixed` | 415 m | 6.83 m | 39.0 m | 10.47 m | 2 | 1 | 3 | 4 |
 

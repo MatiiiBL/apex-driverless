@@ -1,5 +1,6 @@
 #include "apex/sim/track_gen.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <iostream>
@@ -48,6 +49,36 @@ TEST(TrackRules, MeasuresTheOval) {
 TEST(TrackRules, ClassifiesHairpinsAndSweepers) {
     EXPECT_EQ(analyze_track(make_oval_track(60.0, 8.0)).hairpins, 2);
     EXPECT_EQ(analyze_track(make_oval_track(20.0, 20.0)).sweepers, 2);
+}
+
+// The longest stretch between two centerline points in a turn, around the loop: what
+// TrackStats::longest_straight measures, computed without its scan.
+double longest_gap_between_turns(const Track& track, double straight_curvature) {
+    std::vector<double> turning;
+    for (const TrajectoryPoint& p : track.centerline.points()) {
+        if (std::abs(p.curvature) >= straight_curvature) turning.push_back(p.s);
+    }
+    double longest = track.centerline.length() - turning.back() + turning.front();
+    for (std::size_t i = 1; i < turning.size(); ++i) {
+        longest = std::max(longest, turning[i] - turning[i - 1]);
+    }
+    return longest;
+}
+
+// The timing line is in the middle of the start straight, where the centerline's arc length
+// wraps: the straight through it counts whole, not as the two pieces on either side.
+TEST(TrackRules, TheStartStraightIsMeasuredThroughTheTimingLine) {
+    for (const std::string& name : reference_track_names()) {
+        SCOPED_TRACE(name);
+        const Track track = reference_track(name);
+        EXPECT_NEAR(analyze_track(track).longest_straight, longest_gap_between_turns(track, 0.02),
+                    1.0);
+    }
+    const Track technical = reference_track("technical");
+    EXPECT_NEAR(analyze_track(technical).longest_straight, 41.0, 0.5);
+    TrackRules rules;
+    rules.max_straight = 40.0;
+    EXPECT_NE(check_track_rules(technical, rules).value_or("").find("straight"), std::string::npos);
 }
 
 TEST(TrackRules, ReportsTheBrokenRule) {
@@ -211,6 +242,7 @@ TEST_P(TrackGenSeeds, MeetEveryRule) {
         const std::optional<std::string> broken = check_track_rules(track);
         EXPECT_FALSE(broken.has_value()) << *broken;
         const TrackStats stats = analyze_track(track);
+        EXPECT_NEAR(stats.longest_straight, longest_gap_between_turns(track, 0.02), 1.0);
         EXPECT_GE(stats.hairpins, 1);
         EXPECT_GE(stats.chicanes, 1);
         EXPECT_GE(stats.sweepers, 1);

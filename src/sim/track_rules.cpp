@@ -39,7 +39,7 @@ double sample_length(std::span<const ProfileSample> samples, double length, std:
     return 0.5 * (next - prev);
 }
 
-// Index of a straight sample to start cyclic scans from, so no run is split by the wrap.
+// Index of a straight sample: where the scan for turns starts, so no turn is split by the wrap.
 std::optional<std::size_t> straight_sample(std::span<const ProfileSample> samples,
                                            double threshold) {
     for (std::size_t i = 0; i < samples.size(); ++i) {
@@ -48,14 +48,17 @@ std::optional<std::size_t> straight_sample(std::span<const ProfileSample> sample
     return std::nullopt;
 }
 
+// The scan starts in a turn, so no straight is split by the wrap: s = 0 is the timing line, in the
+// middle of the start straight.
 double longest_straight(std::span<const ProfileSample> samples, double length, double threshold) {
-    const std::optional<std::size_t> start = straight_sample(samples, threshold);
-    if (!start) return 0.0;
     const std::size_t n = samples.size();
+    std::size_t start = 0;
+    while (start < n && std::abs(samples[start].curvature) < threshold) ++start;
+    if (start == n) return length;  // no turn at all: a loop wider than the threshold's radius
     double best = 0.0;
     double run = 0.0;
     for (std::size_t k = 0; k <= n; ++k) {
-        const std::size_t i = (*start + k) % n;
+        const std::size_t i = (start + k) % n;
         if (k < n && std::abs(samples[i].curvature) < threshold) {
             run += sample_length(samples, length, i);
         } else {

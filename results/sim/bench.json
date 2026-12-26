@@ -35,13 +35,13 @@
     "speedup_mean": 41.514292896628305
   },
   "track_generation": {
-    "mean_attempts": 14.035,
-    "mean_length_m": 378.9379981779775,
+    "mean_attempts": 14.085,
+    "mean_length_m": 378.22986999031,
     "per_track": {
-      "chicanes": 2.015,
-      "corners": 1.93,
+      "chicanes": 2.03,
+      "corners": 1.945,
       "hairpins": 1.76,
-      "sweepers": 2.77
+      "sweepers": 2.725
     },
     "seeds": 200,
     "time": {

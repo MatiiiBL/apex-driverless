@@ -27,7 +27,7 @@ validation numbers are deterministic.
 
 | Work | Result |
 |---|---|
-| Track generation, 200 seeds | 14.0 candidates per track; p50 18.8 ms per track under load (4-5 ms on a quiet machine, dev build) |
+| Track generation, 200 seeds | 14.1 candidates per track; p50 18.8 ms per track under load (4-5 ms on a quiet machine, dev build) |
 | LiDAR scan, 57,664 rays, 245 poses on three tracks | p50 1.54 ms, p90 2.70 ms; 41,700 returns (1,000 on cones) |
 | Same scans, every ray against every cone | p50 62 ms (culling: 42x faster on average) |
 | Camera frame, 611 poses | p50 15 us, p99 104 us; 9.7 detections |
