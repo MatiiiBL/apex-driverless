@@ -89,11 +89,14 @@ double GgvEnvelope::resistance(double v) const {
 // N0 + t F (t its load transfer in this direction), so its ellipse reads
 //   s^2 F^2 + Y^2 <= k^2 (N0 + t F)^2,   that is   a F^2 + b F + c >= 0 with
 //   a = k^2 t^2 - s^2,  b = 2 k^2 N0 t,  c = k^2 N0^2 - Y^2.
-// It holds at F = 0 when c >= 0. The largest F that keeps it is the root 2c / (sqrt(D) - b),
-// D = b^2 - 4ac, the form that stays accurate as a goes to zero: for a < 0 it is the positive
-// root, for a > 0 and b < 0 (an axle losing load) the smaller one; for a >= 0 and b >= 0 the
-// axle gains load faster than it uses grip and F is unbounded. Returns -1 when the axle is
-// saturated laterally already.
+// It holds at F = 0 when c >= 0. The largest F that keeps it is a root of the quadratic with
+// D = b^2 - 4ac, in the form that subtracts no two nearly equal numbers:
+//   b < 0 (an axle losing load): 2c / (sqrt(D) - b), which stays accurate as a goes to zero; for
+//     a < 0 it is the positive root, for a > 0 the smaller one;
+//   b >= 0 (an axle gaining load): (b + sqrt(D)) / (-2a) for a < 0, which stays accurate as c goes
+//     to zero (the lateral limit, where the other form is 0 / 0); for a >= 0 the axle gains load
+//     faster than it uses grip and F is unbounded.
+// Returns -1 when the axle is saturated laterally already.
 double GgvEnvelope::axle_force(const Axle& axle, double v, double curvature, bool braking) const {
     const double v2 = v * v;
     const double lateral = axle.yaw_share * mass_ * v2 * std::abs(curvature);
@@ -105,8 +108,13 @@ double GgvEnvelope::axle_force(const Axle& axle, double v, double curvature, boo
     if (c < 0.0) return -1.0;
     const double a = k * k * t * t - s * s;
     const double b = 2.0 * k * k * n0 * t;
-    const double denominator = std::sqrt(std::max(0.0, b * b - 4.0 * a * c)) - b;
-    double limit = denominator > 0.0 ? 2.0 * c / denominator : kInfinity;
+    const double root = std::sqrt(std::max(0.0, b * b - 4.0 * a * c));
+    double limit = kInfinity;
+    if (b < 0.0) {
+        limit = 2.0 * c / (root - b);
+    } else if (a < 0.0) {
+        limit = (b + root) / (-2.0 * a);
+    }
     if (t < 0.0) limit = std::min(limit, -n0 / t);  // the normal load stays positive
     return limit;
 }

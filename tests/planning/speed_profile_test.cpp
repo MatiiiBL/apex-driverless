@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include "apex/core/angles.hpp"
+#include "apex/core/rng.hpp"
 #include "apex/core/track.hpp"
 #include "apex/core/vehicle.hpp"
 #include "apex/planning/ggv.hpp"
@@ -133,6 +134,41 @@ TEST(SpeedProfile, CircleWithDragSitsOnTheFrictionEllipse) {
     Trajectory frictionless = circle(15.0);
     apply_speed_profile(frictionless, frictionless_air(), config);
     EXPECT_LT(v, frictionless[0].speed);
+}
+
+// The cornering speed starts from the pure lateral limit. For an axle that gains load under
+// drive, the force the ellipse still allows there must not be computed as 0 / 0, whose rounding
+// noise can make a speed the car cannot hold look feasible, whatever the car's balance.
+TEST(SpeedProfile, CorneringSpeedCanBeHeldByAnyCar) {
+    Rng rng(1);
+    int cornering = 0;
+    int too_fast = 0;
+    double worst = 0.0;
+    for (int i = 0; i < 200000; ++i) {
+        VehicleParams car;
+        car.mass = rng.uniform(180.0, 320.0);
+        car.lf = rng.uniform(0.6, 1.0);
+        car.lr = rng.uniform(0.6, 1.0);
+        car.cg_height = rng.uniform(0.2, 0.4);
+        car.drag_area = rng.uniform(0.5, 2.0);
+        car.downforce_area = rng.uniform(1.0, 5.0);
+        car.aero_balance_front = rng.uniform(0.3, 0.6);
+        car.drive_split_front = rng.uniform(0.0, 0.5);
+        const double grip = rng.uniform(0.5, 1.0);
+        const double curvature = std::pow(10.0, rng.uniform(-2.5, -0.5));
+        const GgvEnvelope envelope(car, {.grip_factor = grip, .max_speed = 40.0});
+        const double v = envelope.cornering_speed(curvature);
+        if (!(v > 0.0)) continue;
+        ++cornering;
+        const double resistance =
+            car.drag(v) +
+            car.rolling_resistance * (car.mass * kGravity + downforce_coefficient(car) * v * v);
+        const AxleUse use = axle_use(car, grip, v, car.mass * v * v * curvature, resistance);
+        worst = std::max({worst, use.front, use.rear});
+        if (std::max(use.front, use.rear) > 1.0 + 1e-6) ++too_fast;
+    }
+    EXPECT_GT(cornering, 190000);
+    EXPECT_EQ(too_fast, 0) << "worst axle at " << worst << " of its friction ellipse";
 }
 
 // Straight-line braking, tire-limited. Braking B moves h B / L of load from the rear to the
