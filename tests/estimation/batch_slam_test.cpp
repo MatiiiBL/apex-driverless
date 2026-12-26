@@ -119,6 +119,49 @@ TEST(BatchSlam, ConvergesToAMinimumWithTheChiSquareCost) {
     EXPECT_LT(after, 0.25 * before);
 }
 
+// Driving along +x from yaw 0, with covariances diagonal in the body axes: sin(yaw) is exactly 0
+// at the initial guess, so the normal equations have fewer nonzeros on the first step than on
+// the later ones. The factorization must follow the pattern, not write past the first one's.
+TEST(BatchSlam, TheSparsityPatternMayGrowBetweenSteps) {
+    Rng rng(4);
+    BatchProblem problem;
+    problem.prior_covariance = 1e-6 * Mat3::Identity();
+    std::vector<Pose2> poses = {Pose2{}};
+    for (int k = 0; k < 19; ++k) {
+        poses.push_back({poses.back().x + 1.0, 0.0, 0.0});
+        BatchOdometry o;
+        o.delta = {1.0 + rng.normal(0.0, 0.02), 0.0, 0.0};
+        o.covariance = Vec3(4e-4, 1e-4, 1e-5).asDiagonal();
+        problem.odometry.push_back(o);
+    }
+    std::vector<Vec2> landmarks;
+    for (int i = 0; i < 12; ++i) landmarks.push_back({2.0 * i, i % 2 == 0 ? 1.5 : -1.5});
+    for (std::size_t k = 0; k < poses.size(); ++k) {
+        for (std::size_t i = 0; i < landmarks.size(); ++i) {
+            const Vec2 z = poses[k].to_local(landmarks[i]);
+            if (z.norm() > 10.0) continue;
+            BatchObservation o;
+            o.pose = k;
+            o.landmark = static_cast<std::int32_t>(i);
+            o.z = z + Vec2{rng.normal(0.0, 0.02), rng.normal(0.0, 0.1)};
+            o.R = Vec2(4e-4, 1e-2).asDiagonal();
+            problem.observations.push_back(o);
+        }
+    }
+    const BatchSolution solution = solve_batch_slam(problem);
+    EXPECT_TRUE(solution.converged);
+    EXPECT_LT(solution.iterations, 10);
+    // The same problem a hair off yaw 0 has the full pattern from the start.
+    BatchProblem full = problem;
+    full.prior.yaw = 1e-9;
+    const BatchSolution reference = solve_batch_slam(full);
+    ASSERT_TRUE(reference.converged);
+    EXPECT_NEAR(solution.final_cost, reference.final_cost, 1e-6);
+    for (std::size_t i = 0; i < landmarks.size(); ++i) {
+        EXPECT_LT((solution.landmarks[i].second - landmarks[i]).norm(), 0.3);
+    }
+}
+
 TEST(BatchSlam, RejectsMalformedProblems) {
     Scenario s = circle(false);
     s.problem.observations.back().pose = s.poses.size();
