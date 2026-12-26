@@ -517,29 +517,28 @@ causes, each fixed and each checked by a test that reproduces it without the sta
    by default (`bound_open_references`); the raceline, built from the finished map, is.
 
 Apex runs on the default oval with the task's configuration (two laps, 150 s limit): with both
-oracles, 2 laps, lap 1 in 17.6 s, no cone, no excursion and no failed solve, lateral RMS
-2.8 cm; with neither oracle, lap 1 in 17.4 s, again clean, lateral RMS 3.0 cm. Over generated
+oracles, 2 laps, lap 1 in 15.8 s, no cone, no excursion and no failed solve, lateral RMS in
+lap 1 2.7 cm; with neither oracle, lap 1 in 15.6 s, again clean, 2.9 cm. Over generated
 tracks 1-8 and the oval, four laps each (results/control/stack*):
 
 | Configuration | Controller | Completed | Lap 1, mean (s) | Best lap (s) | Cones / run | Off course / run |
 |---|---|---|---|---|---|---|
-| both oracles | MPC | 9/9 | 37.43 | 10.24 | 0.00 | 0.00 |
-| both oracles | Stanley | 9/9 | 35.73 | 10.27 | 0.00 | 0.00 |
-| both oracles | pure pursuit | 9/9 | 38.48 | 10.29 | 0.67 | 0.11 |
-| full stack | MPC | 9/9 | 37.31 | 10.26 | 0.00 | 0.00 |
-| full stack | Stanley | 9/9 | 35.79 | 10.29 | 0.00 | 0.00 |
-| full stack | pure pursuit | 9/9 | 38.52 | 10.30 | 0.44 | 0.00 |
+| both oracles | MPC | 9/9 | 34.28 | 10.24 | 0.00 | 0.00 |
+| both oracles | Stanley | 9/9 | 33.86 | 10.27 | 0.00 | 0.00 |
+| both oracles | pure pursuit | 9/9 | 35.72 | 10.29 | 0.89 | 0.00 |
+| full stack | MPC | 9/9 | 34.13 | 10.25 | 0.00 | 0.00 |
+| full stack | Stanley | 9/9 | 33.67 | 10.29 | 0.00 | 0.00 |
+| full stack | pure pursuit | 9/9 | 35.52 | 10.31 | 0.67 | 0.00 |
 
 The MPC now runs all four laps of every track without a cone or an excursion, with or without
-the oracles; its lap 1 is 1.5-1.7 s slower on average than Stanley's (it brakes for the end of
-each short path the planner hands it; 0.2-0.3 s of that came with the steered rollout). Pure
-pursuit knocked 5-6 cones per run in lap 1 with a 1.5 m minimum lookahead, all at walking pace
-in tight corners; the 2 m minimum ("Pure pursuit") brings that to under one. Most of the gap to
-Stanley was the planner's: its paths stopped short of hairpins and began with a kink, and the
-MPC, which brakes ahead for the dips its horizon sees, slowed for both where Stanley, following
-the speed at the car, barely did. With both fixed (docs/planning.md, "Curvature against
-length" and "The free start") the MPC's lap 1 is 0.2 s behind Stanley's in the evaluation's
-controller ablation (35.93 against 35.73 s; docs/evaluation.md).
+the oracles; its lap 1 is 0.4-0.5 s slower on average than Stanley's. Pure pursuit knocked 5-6
+cones per run in lap 1 with a 1.5 m minimum lookahead, all at walking pace in tight corners. With
+the 2 m minimum ("Pure pursuit") its lap 1 is clean; the cones left in the table fall in its first
+racing lap, at 17-22 m/s, and in the stop. The MPC's gap to Stanley was 1.5-1.7 s until two faults
+of the planner's were fixed: its paths stopped short of hairpins and began with a kink, and the MPC, which brakes ahead for the dips its horizon sees,
+slowed for both where Stanley, following the speed at the car, barely did (docs/planning.md,
+"Curvature against length" and "The free start"). In the evaluation's controller ablation the gap
+is 0.2 s (35.93 against 35.73 s; docs/evaluation.md).
 
 ## The stop and the switch at speed
 
@@ -631,9 +630,9 @@ The benchmarks and sweeps are deterministic apart from their timings.
 - The rollout steers by Stanley's law, so the QP is linearized near the path rather than on
   its own plan: 0.7 cm more tracking RMS in the evaluation than a rollout that follows the
   plan's steering, the price of never linearizing around a plan gone wrong.
-- Pure pursuit still knocks a cone every two or three runs in the stack's lap 1, at walking
-  pace in tight corners; Stanley, which steers on the front axle's errors rather than a point
-  ahead, is the safer geometric controller there.
+- Pure pursuit still knocks 14 cones in the 18 stack runs, in the first racing lap and in the stop;
+  Stanley, which steers on the front axle's errors rather than a point ahead, knocks none and is the
+  safer geometric controller.
 - The MPC tracks a given path and speed profile. It does not trade path for time (a contouring
   formulation would) and leaves the friction estimate to the planner.
 - Each actuator is approximated as a pure delay of its dead time plus its lag time constant,

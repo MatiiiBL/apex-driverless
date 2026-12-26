@@ -2,17 +2,17 @@
  {
   "result": {
    "association": {
-    "correct": 24523,
-    "matchable": 24523,
-    "matched": 24523,
-    "observations": 24929,
+    "correct": 23976,
+    "matchable": 23976,
+    "matched": 23976,
+    "observations": 24382,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6698,
+     "count": 6529,
      "max_us": 1362.084,
      "mean_us": 348.5831052552997,
      "p50_us": 354.125,
@@ -21,7 +21,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 486,
+     "count": 451,
      "failures": 1,
      "max_us": 141.417,
      "mean_us": 68.95525720164608,
@@ -31,15 +31,15 @@
     },
     "raceline": {
      "optimize_s": 0.042048667,
-     "predicted_lap_s": 27.86429927688446
+     "predicted_lap_s": 27.861541291174213
     },
     "realtime_factor": 38.02010808492218,
     "sim_tick": {
-     "count": 134441,
+     "count": 131061,
      "mean_us": 7.955582538062997
     },
     "stack_control": {
-     "count": 6722,
+     "count": 6553,
      "max_us": 51612.709,
      "mean_us": 355.21155429931554,
      "p50_us": 354.16700000000003,
@@ -47,7 +47,7 @@
      "p99_us": 433.125
     },
     "stack_scan": {
-     "count": 1343,
+     "count": 1310,
      "max_us": 152.5,
      "mean_us": 32.57683544303802,
      "p50_us": 8.709000000000001,
@@ -58,12 +58,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 45.85255699155141,
+   "lap1": 42.33911297962229,
    "laps": [
-    45.85255699155141,
-    28.29234480619055,
-    27.89152567146631,
-    27.891511736833607
+    42.33911297962229,
+    28.26776181403438,
+    27.888548636689393,
+    27.888807745134798
    ],
    "laps_target": 4,
    "map": {
@@ -76,13 +76,13 @@
     "landmarks": 203,
     "matched": 203,
     "position": {
-     "max": 0.0038185893127085273,
-     "rms": 0.0016296462619370346,
+     "max": 0.005216832418491001,
+     "rms": 0.0017180932145829271,
      "samples": 203
     },
-    "time": 47.72
+    "time": 44.2
    },
-   "max_lateral_true": 0.6891843180981858,
+   "max_lateral_true": 0.7052681268650438,
    "name": "mpc/gen1/s1",
    "penalties": {
     "cones_hit": 0,
@@ -91,28 +91,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 47.21999999998065,
+     "duration": 43.699999999988854,
      "lateral": {
-      "max": 0.09394305910238675,
-      "rms": 0.028906307697244022,
-      "samples": 2361
+      "max": 0.08625784947692959,
+      "rms": 0.02838524940710991,
+      "samples": 2185
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2361
+      "samples": 2185
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2361
+      "samples": 2185
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.051263159591968914,
-      "rms": 0.017778525644474144,
+      "max": 0.05717360216082909,
+      "rms": 0.015176968805008531,
       "samples": 50
      },
      "position": {
@@ -127,21 +127,21 @@
      }
     },
     "racing": {
-     "duration": 83.08000000003264,
+     "duration": 83.04000000003245,
      "lateral": {
-      "max": 0.3528523516527968,
-      "rms": 0.032820097031324984,
-      "samples": 4154
+      "max": 0.552710659717345,
+      "rms": 0.04606585204672325,
+      "samples": 4152
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 4154
+      "samples": 4152
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 4154
+      "samples": 4152
      }
     },
     "staged": {
@@ -163,31 +163,31 @@
      }
     },
     "stopping": {
-     "duration": 2.64199999999982,
+     "duration": 2.8219999999998002,
      "lateral": {
-      "max": 0.03102945954835974,
-      "rms": 0.017036086086171135,
-      "samples": 133
+      "max": 0.044441895827514184,
+      "rms": 0.01826325524636572,
+      "samples": 142
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 133
+      "samples": 142
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 133
+      "samples": 142
      }
     }
    },
-   "racing_best": 27.891511736833607,
-   "racing_mean": 28.025127404830158,
-   "score": 129.92793920604188,
+   "racing_best": 27.888548636689393,
+   "racing_mean": 28.015039398619525,
+   "score": 126.38423117548086,
    "seed": 1,
-   "sim_time": 134.441,
+   "sim_time": 131.061,
    "stopped": true,
-   "total_time": 129.92793920604188,
+   "total_time": 126.38423117548086,
    "track": {
     "length": 431.4782339757064,
     "name": "generated-1",
@@ -203,19 +203,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 47.72,
+     "time": 44.2,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 48.72,
+     "time": 45.2,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 131.8,
+     "time": 128.24,
      "to": "stopping"
     }
    ],
@@ -228,26 +228,26 @@
  {
   "result": {
    "association": {
-    "correct": 22024,
-    "matchable": 22024,
-    "matched": 22024,
-    "observations": 22384,
+    "correct": 21545,
+    "matchable": 21545,
+    "matched": 21545,
+    "observations": 21905,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 5997,
+     "count": 5829,
      "max_us": 1111.9579999999999,
      "mean_us": 347.36583641820926,
      "p50_us": 353.875,
      "p90_us": 404.791,
      "p99_us": 451.125,
-     "solver_failures": 1
+     "solver_failures": 0
     },
     "exploration": {
-     "count": 440,
+     "count": 405,
      "failures": 1,
      "max_us": 126.33300000000001,
      "mean_us": 65.7353318181818,
@@ -257,15 +257,15 @@
     },
     "raceline": {
      "optimize_s": 0.032563166,
-     "predicted_lap_s": 24.75050192358533
+     "predicted_lap_s": 24.750947193134778
     },
     "realtime_factor": 38.25010372775581,
     "sim_tick": {
-     "count": 120433,
+     "count": 117072,
      "mean_us": 7.930443981299315
     },
     "stack_control": {
-     "count": 6021,
+     "count": 5853,
      "max_us": 40328.875,
      "mean_us": 352.9027784421183,
      "p50_us": 353.916,
@@ -273,7 +273,7 @@
      "p99_us": 451.20799999999997
     },
     "stack_scan": {
-     "count": 1203,
+     "count": 1170,
      "max_us": 138.833,
      "mean_us": 31.0654621778887,
      "p50_us": 8.292,
@@ -284,12 +284,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 41.27946424508152,
+   "lap1": 37.708951040208746,
    "laps": [
-    41.27946424508152,
-    25.152270250180663,
-    24.767726387769486,
-    24.768853916692066
+    37.708951040208746,
+    25.13586926808909,
+    24.76884716863455,
+    24.768326150824322
    ],
    "laps_target": 4,
    "map": {
@@ -302,13 +302,13 @@
     "landmarks": 180,
     "matched": 180,
     "position": {
-     "max": 0.00430789760750955,
-     "rms": 0.0017026333986612141,
+     "max": 0.004087993488595422,
+     "rms": 0.0016580803371226537,
      "samples": 180
     },
-    "time": 43.14
+    "time": 39.58
    },
-   "max_lateral_true": 0.7354196482373055,
+   "max_lateral_true": 0.7350720162483265,
    "name": "mpc/gen2/s1",
    "penalties": {
     "cones_hit": 0,
@@ -317,28 +317,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 42.639999999991325,
+     "duration": 39.07999999999962,
      "lateral": {
-      "max": 0.09060609757910255,
-      "rms": 0.027908951639438143,
-      "samples": 2132
+      "max": 0.08700151771281765,
+      "rms": 0.027172024327648515,
+      "samples": 1954
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2132
+      "samples": 1954
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2132
+      "samples": 1954
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.039604751868893305,
-      "rms": 0.013073523567422637,
+      "max": 0.043331679772912385,
+      "rms": 0.011980946443312511,
       "samples": 50
      },
      "position": {
@@ -353,21 +353,21 @@
      }
     },
     "racing": {
-     "duration": 73.69999999998785,
+     "duration": 73.65999999998766,
      "lateral": {
-      "max": 0.3220573191428428,
-      "rms": 0.03117719117125374,
-      "samples": 3685
+      "max": 0.48188159282555865,
+      "rms": 0.042999313833427304,
+      "samples": 3683
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 3685
+      "samples": 3683
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 3685
+      "samples": 3683
      }
     },
     "staged": {
@@ -389,31 +389,31 @@
      }
     },
     "stopping": {
-     "duration": 2.5939999999998253,
+     "duration": 2.832999999999799,
      "lateral": {
-      "max": 0.03095477182542602,
-      "rms": 0.01806541014409472,
-      "samples": 130
+      "max": 0.04252462343000981,
+      "rms": 0.017615489523220774,
+      "samples": 142
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 130
+      "samples": 142
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 130
+      "samples": 142
      }
     }
    },
-   "racing_best": 24.767726387769486,
-   "racing_mean": 24.896283518214073,
-   "score": 115.96831479972374,
+   "racing_best": 24.768326150824322,
+   "racing_mean": 24.891014195849323,
+   "score": 112.38199362775671,
    "seed": 1,
-   "sim_time": 120.433,
+   "sim_time": 117.072,
    "stopped": true,
-   "total_time": 115.96831479972374,
+   "total_time": 112.38199362775671,
    "track": {
     "length": 391.3894337024835,
     "name": "generated-2",
@@ -429,19 +429,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 43.14,
+     "time": 39.58,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 44.14,
+     "time": 40.58,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 117.84,
+     "time": 114.24000000000001,
      "to": "stopping"
     }
    ],
@@ -454,17 +454,17 @@
  {
   "result": {
    "association": {
-    "correct": 11294,
-    "matchable": 11294,
-    "matched": 11294,
-    "observations": 11512,
+    "correct": 11034,
+    "matchable": 11034,
+    "matched": 11034,
+    "observations": 11252,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 3594,
+     "count": 3502,
      "max_us": 1234.084,
      "mean_us": 338.2791093489153,
      "p50_us": 333.0,
@@ -473,7 +473,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 269,
+     "count": 248,
      "failures": 1,
      "max_us": 111.375,
      "mean_us": 65.03269516728624,
@@ -483,15 +483,15 @@
     },
     "raceline": {
      "optimize_s": 0.008615042,
-     "predicted_lap_s": 14.539377637309421
+     "predicted_lap_s": 14.539600740909702
     },
     "realtime_factor": 39.840506937871126,
     "sim_tick": {
-     "count": 72363,
+     "count": 70529,
      "mean_us": 7.593222544674297
     },
     "stack_control": {
-     "count": 3618,
+     "count": 3526,
      "max_us": 12747.375,
      "mean_us": 339.81850884466536,
      "p50_us": 332.791,
@@ -499,7 +499,7 @@
      "p99_us": 450.208
     },
     "stack_scan": {
-     "count": 723,
+     "count": 704,
      "max_us": 115.917,
      "mean_us": 28.898449515905956,
      "p50_us": 5.292000000000001,
@@ -510,12 +510,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 24.092346990095756,
+   "lap1": 22.081553351976535,
    "laps": [
-    24.092346990095756,
-    14.913487168102904,
-    14.55142009259773,
-    14.551883943209376
+    22.081553351976535,
+    14.911256962378655,
+    14.551765749368258,
+    14.551725240924625
    ],
    "laps_target": 4,
    "map": {
@@ -528,13 +528,13 @@
     "landmarks": 109,
     "matched": 109,
     "position": {
-     "max": 0.0033258112756329446,
-     "rms": 0.0015245904619928463,
+     "max": 0.0034896251904583406,
+     "rms": 0.0015651742073369017,
      "samples": 109
     },
-    "time": 25.96
+    "time": 23.94
    },
-   "max_lateral_true": 0.7624344996001816,
+   "max_lateral_true": 0.7640539619176561,
    "name": "mpc/gen3/s1",
    "penalties": {
     "cones_hit": 0,
@@ -543,28 +543,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 25.460000000008133,
+     "duration": 23.440000000005664,
      "lateral": {
-      "max": 0.08615611387079776,
-      "rms": 0.027135403651144432,
-      "samples": 1273
+      "max": 0.08948927413898243,
+      "rms": 0.027017394925838142,
+      "samples": 1172
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1273
+      "samples": 1172
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1273
+      "samples": 1172
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.06124211850248049,
-      "rms": 0.021389564304328985,
+      "max": 0.05795839726402575,
+      "rms": 0.018020800689267282,
       "samples": 50
      },
      "position": {
@@ -581,8 +581,8 @@
     "racing": {
      "duration": 43.01999999999044,
      "lateral": {
-      "max": 0.467736545487534,
-      "rms": 0.05042837553164413,
+      "max": 0.6242587272660797,
+      "rms": 0.06722191887236319,
       "samples": 2151
      },
      "position": {
@@ -615,31 +615,31 @@
      }
     },
     "stopping": {
-     "duration": 2.3839999999998485,
+     "duration": 2.569999999999828,
      "lateral": {
-      "max": 0.02916024292806783,
-      "rms": 0.01383477629090321,
-      "samples": 120
+      "max": 0.04208555746302181,
+      "rms": 0.01752503174455686,
+      "samples": 129
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 120
+      "samples": 129
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 120
+      "samples": 129
      }
     }
    },
-   "racing_best": 14.55142009259773,
-   "racing_mean": 14.67226373463667,
-   "score": 68.10913819400577,
+   "racing_best": 14.551725240924625,
+   "racing_mean": 14.671582650890514,
+   "score": 66.09630130464808,
    "seed": 1,
-   "sim_time": 72.363,
+   "sim_time": 70.529,
    "stopped": true,
-   "total_time": 68.10913819400577,
+   "total_time": 66.09630130464808,
    "track": {
     "length": 231.09807810599398,
     "name": "generated-3",
@@ -655,19 +655,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 25.96,
+     "time": 23.94,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 26.96,
+     "time": 24.94,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 69.98,
+     "time": 67.96000000000001,
      "to": "stopping"
     }
    ],
@@ -680,17 +680,17 @@
  {
   "result": {
    "association": {
-    "correct": 20345,
-    "matchable": 20345,
-    "matched": 20345,
-    "observations": 20717,
+    "correct": 19978,
+    "matchable": 19978,
+    "matched": 19978,
+    "observations": 20350,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6303,
+     "count": 6198,
      "max_us": 1084.209,
      "mean_us": 356.10000713945703,
      "p50_us": 354.084,
@@ -699,7 +699,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 454,
+     "count": 421,
      "failures": 1,
      "max_us": 137.375,
      "mean_us": 72.42301541850217,
@@ -709,15 +709,15 @@
     },
     "raceline": {
      "optimize_s": 0.03691625,
-     "predicted_lap_s": 26.260795669490353
+     "predicted_lap_s": 26.261632721682247
     },
     "realtime_factor": 37.24170804752267,
     "sim_tick": {
-     "count": 126551,
+     "count": 124459,
      "mean_us": 8.158383323718622
     },
     "stack_control": {
-     "count": 6327,
+     "count": 6222,
      "max_us": 45682.333,
      "mean_us": 362.3088865180964,
      "p50_us": 354.16700000000003,
@@ -725,7 +725,7 @@
      "p99_us": 457.292
     },
     "stack_scan": {
-     "count": 1265,
+     "count": 1244,
      "max_us": 145.0,
      "mean_us": 32.55093122529647,
      "p50_us": 7.417000000000001,
@@ -736,12 +736,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 42.60350145492826,
+   "lap1": 39.30343656638857,
    "laps": [
-    42.60350145492826,
-    27.03784563104545,
-    26.283891078789864,
-    26.28433414917437
+    39.30343656638857,
+    27.0388194266146,
+    26.284919123095378,
+    26.285078973993805
    ],
    "laps_target": 4,
    "map": {
@@ -754,13 +754,13 @@
     "landmarks": 186,
     "matched": 186,
     "position": {
-     "max": 0.0039333494555693314,
-     "rms": 0.0015581203835241281,
+     "max": 0.004481507820477868,
+     "rms": 0.0017266006253326635,
      "samples": 186
     },
-    "time": 44.46
+    "time": 41.160000000000004
    },
-   "max_lateral_true": 0.7278939442505024,
+   "max_lateral_true": 0.7274462925968969,
    "name": "mpc/gen4/s1",
    "penalties": {
     "cones_hit": 0,
@@ -769,28 +769,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 43.95999999998825,
+     "duration": 40.65999999999594,
      "lateral": {
-      "max": 0.0945120362275116,
-      "rms": 0.028381352800003583,
-      "samples": 2198
+      "max": 0.08769945145581096,
+      "rms": 0.02764856164249928,
+      "samples": 2033
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2198
+      "samples": 2033
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2198
+      "samples": 2033
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.00012503562872445857,
-      "rms": 6.041078183614021e-05,
+      "max": 0.00014438415343113133,
+      "rms": 5.0245909525457374e-05,
       "samples": 50
      },
      "position": {
@@ -807,8 +807,8 @@
     "racing": {
      "duration": 78.62000000001134,
      "lateral": {
-      "max": 0.4211035765084625,
-      "rms": 0.03462953665740081,
+      "max": 0.42130156211782166,
+      "rms": 0.03463986817710755,
       "samples": 3931
      },
      "position": {
@@ -841,31 +841,31 @@
      }
     },
     "stopping": {
-     "duration": 2.4719999999998388,
+     "duration": 3.6799999999997057,
      "lateral": {
-      "max": 0.03282482986901819,
-      "rms": 0.017476985284002884,
-      "samples": 124
+      "max": 0.04471791123921668,
+      "rms": 0.020954045130457996,
+      "samples": 184
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 124
+      "samples": 184
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 124
+      "samples": 184
      }
     }
    },
-   "racing_best": 26.283891078789864,
-   "racing_mean": 26.53535695300323,
-   "score": 122.20957231393794,
+   "racing_best": 26.284919123095378,
+   "racing_mean": 26.53627250790126,
+   "score": 118.91225409009235,
    "seed": 1,
-   "sim_time": 126.551,
+   "sim_time": 124.459,
    "stopped": true,
-   "total_time": 122.20957231393794,
+   "total_time": 118.91225409009235,
    "track": {
     "length": 407.43554687740397,
     "name": "generated-4",
@@ -881,19 +881,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 44.46,
+     "time": 41.160000000000004,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 45.46,
+     "time": 42.160000000000004,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 124.08,
+     "time": 120.78,
      "to": "stopping"
     }
    ],
@@ -906,17 +906,17 @@
  {
   "result": {
    "association": {
-    "correct": 20827,
-    "matchable": 20827,
-    "matched": 20827,
-    "observations": 21193,
+    "correct": 20296,
+    "matchable": 20296,
+    "matched": 20296,
+    "observations": 20662,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6047,
+     "count": 5885,
      "max_us": 1064.6670000000001,
      "mean_us": 358.71872267239996,
      "p50_us": 355.459,
@@ -925,7 +925,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 455,
+     "count": 417,
      "failures": 1,
      "max_us": 135.042,
      "mean_us": 67.76170329670329,
@@ -935,15 +935,15 @@
     },
     "raceline": {
      "optimize_s": 0.032906333,
-     "predicted_lap_s": 24.42198869643763
+     "predicted_lap_s": 24.425207888185092
     },
     "realtime_factor": 37.159548769038885,
     "sim_tick": {
-     "count": 121431,
+     "count": 118194,
      "mean_us": 8.11935755284849
     },
     "stack_control": {
-     "count": 6071,
+     "count": 5909,
      "max_us": 41035.708,
      "mean_us": 364.36720523801654,
      "p50_us": 355.5,
@@ -951,7 +951,7 @@
      "p99_us": 456.333
     },
     "stack_scan": {
-     "count": 1213,
+     "count": 1181,
      "max_us": 138.209,
      "mean_us": 32.07157708161586,
      "p50_us": 7.625,
@@ -962,12 +962,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 42.76523637728182,
+   "lap1": 38.89226804950173,
    "laps": [
-    42.76523637728182,
-    25.048908624773098,
-    24.445837507583576,
-    24.44606940371827
+    38.89226804950173,
+    25.050996009154936,
+    24.449333213070176,
+    24.448994291100846
    ],
    "laps_target": 4,
    "map": {
@@ -980,13 +980,13 @@
     "landmarks": 183,
     "matched": 183,
     "position": {
-     "max": 0.004578325999608395,
-     "rms": 0.0016581065229569248,
+     "max": 0.004694800626881675,
+     "rms": 0.0017006285960819527,
      "samples": 183
     },
-    "time": 44.64
+    "time": 40.76
    },
-   "max_lateral_true": 0.6775406422419958,
+   "max_lateral_true": 0.6778194579051509,
    "name": "mpc/gen5/s1",
    "penalties": {
     "cones_hit": 0,
@@ -995,28 +995,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 44.13999999998783,
+     "duration": 40.25999999999687,
      "lateral": {
-      "max": 0.08777832853200536,
-      "rms": 0.028794726880290337,
-      "samples": 2207
+      "max": 0.08722795998651635,
+      "rms": 0.028373344425474883,
+      "samples": 2013
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2207
+      "samples": 2013
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2207
+      "samples": 2013
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.0007076586806710508,
-      "rms": 0.00019306725348961938,
+      "max": 0.0007255135927489074,
+      "rms": 0.0001763319403670148,
       "samples": 50
      },
      "position": {
@@ -1033,8 +1033,8 @@
     "racing": {
      "duration": 72.93999999998422,
      "lateral": {
-      "max": 0.520778383725446,
-      "rms": 0.043690170842626004,
+      "max": 0.5258810072632076,
+      "rms": 0.04405774484577156,
       "samples": 3647
      },
      "position": {
@@ -1067,31 +1067,31 @@
      }
     },
     "stopping": {
-     "duration": 2.851999999999797,
+     "duration": 3.494999999999726,
      "lateral": {
-      "max": 0.06828954756232128,
-      "rms": 0.027809806509021925,
-      "samples": 143
+      "max": 0.03695217018294174,
+      "rms": 0.018408780534687808,
+      "samples": 175
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 143
+      "samples": 175
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 143
+      "samples": 175
      }
     }
    },
-   "racing_best": 24.445837507583576,
-   "racing_mean": 24.646938512024985,
-   "score": 116.70605191335676,
+   "racing_best": 24.448994291100846,
+   "racing_mean": 24.64977450444199,
+   "score": 112.84159156282769,
    "seed": 1,
-   "sim_time": 121.431,
+   "sim_time": 118.194,
    "stopped": true,
-   "total_time": 116.70605191335676,
+   "total_time": 112.84159156282769,
    "track": {
     "length": 394.5551480479347,
     "name": "generated-5",
@@ -1107,19 +1107,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 44.64,
+     "time": 40.76,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 45.64,
+     "time": 41.76,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 118.58,
+     "time": 114.7,
      "to": "stopping"
     }
    ],
@@ -1132,17 +1132,17 @@
  {
   "result": {
    "association": {
-    "correct": 19086,
-    "matchable": 19086,
-    "matched": 19086,
-    "observations": 19518,
+    "correct": 18759,
+    "matchable": 18759,
+    "matched": 18759,
+    "observations": 19191,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6784,
+     "count": 6662,
      "max_us": 1271.6660000000002,
      "mean_us": 359.1363497936339,
      "p50_us": 354.417,
@@ -1151,7 +1151,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 506,
+     "count": 474,
      "failures": 1,
      "max_us": 135.916,
      "mean_us": 71.77386166007905,
@@ -1161,15 +1161,15 @@
     },
     "raceline": {
      "optimize_s": 0.065251542,
-     "predicted_lap_s": 27.82218457777546
+     "predicted_lap_s": 27.82261447695825
     },
     "realtime_factor": 36.78180417626229,
     "sim_tick": {
-     "count": 136170,
+     "count": 133735,
      "mean_us": 8.15767605933365
     },
     "stack_control": {
-     "count": 6808,
+     "count": 6686,
      "max_us": 75956.209,
      "mean_us": 369.2330302585199,
      "p50_us": 354.5,
@@ -1177,7 +1177,7 @@
      "p99_us": 461.125
     },
     "stack_scan": {
-     "count": 1361,
+     "count": 1336,
      "max_us": 154.084,
      "mean_us": 33.2256377663484,
      "p50_us": 7.083,
@@ -1188,12 +1188,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 47.78669942551637,
+   "lap1": 44.60500588033696,
    "laps": [
-    47.78669942551637,
-    28.584457246050448,
-    27.84521391223305,
-    27.84515983746084
+    44.60500588033696,
+    28.58247611504506,
+    27.84586773644645,
+    27.845446801992523
    ],
    "laps_target": 4,
    "map": {
@@ -1206,13 +1206,13 @@
     "landmarks": 216,
     "matched": 216,
     "position": {
-     "max": 0.004040152386836619,
-     "rms": 0.0017959703049166727,
+     "max": 0.0040630612421317025,
+     "rms": 0.0018550981682628391,
      "samples": 216
     },
-    "time": 49.660000000000004
+    "time": 46.46
    },
-   "max_lateral_true": 0.7031766913309033,
+   "max_lateral_true": 0.7033951155892656,
    "name": "mpc/gen6/s1",
    "penalties": {
     "cones_hit": 0,
@@ -1221,2062 +1221,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 49.15999999997613,
+     "duration": 45.95999999998359,
      "lateral": {
-      "max": 0.08669455096350609,
-      "rms": 0.024282309379365163,
-      "samples": 2458
+      "max": 0.08888924740320057,
+      "rms": 0.023742879057933496,
+      "samples": 2298
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2458
+      "samples": 2298
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2458
+      "samples": 2298
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.02009514469660961,
-      "rms": 0.006273099480231457,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 83.2600000000335,
-     "lateral": {
-      "max": 0.12138309543922687,
-      "rms": 0.021353329624361445,
-      "samples": 4163
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4163
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4163
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.250999999999863,
-     "lateral": {
-      "max": 0.02460467680021517,
-      "rms": 0.012825862372524009,
-      "samples": 113
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 113
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 113
-     }
-    }
-   },
-   "racing_best": 27.84515983746084,
-   "racing_mean": 28.09161033191478,
-   "score": 132.0615304212607,
-   "seed": 1,
-   "sim_time": 136.17000000000002,
-   "stopped": true,
-   "total_time": 132.0615304212607,
-   "track": {
-    "length": 486.88187953833074,
-    "name": "generated-6",
-    "seed": 6
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 49.660000000000004,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 50.660000000000004,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 133.92000000000002,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 3.70210225
-  },
-  "seed": 1,
-  "track": "gen6",
-  "variant": "mpc"
- },
- {
-  "result": {
-   "association": {
-    "correct": 23661,
-    "matchable": 23661,
-    "matched": 23661,
-    "observations": 24051,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 6767,
-     "max_us": 1216.959,
-     "mean_us": 356.0297594207167,
-     "p50_us": 354.583,
-     "p90_us": 403.583,
-     "p99_us": 460.75,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 496,
-     "failures": 1,
-     "max_us": 151.25,
-     "mean_us": 72.71758870967741,
-     "p50_us": 69.75,
-     "p90_us": 103.20899999999999,
-     "p99_us": 132.166
-    },
-    "raceline": {
-     "optimize_s": 0.035071958,
-     "predicted_lap_s": 27.905998333069522
-    },
-    "realtime_factor": 37.32983564208692,
-    "sim_tick": {
-     "count": 135833,
-     "mean_us": 8.122284952845327
-    },
-    "stack_control": {
-     "count": 6791,
-     "max_us": 43996.833999999995,
-     "mean_us": 361.5069368281543,
-     "p50_us": 354.584,
-     "p90_us": 403.625,
-     "p99_us": 461.875
-    },
-    "stack_scan": {
-     "count": 1357,
-     "max_us": 154.916,
-     "mean_us": 33.54762564480472,
-     "p50_us": 7.917000000000001,
-     "p90_us": 89.5,
-     "p99_us": 124.0
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 46.82310220376459,
-   "laps": [
-    46.82310220376459,
-    28.848037785954716,
-    27.93991035852244,
-    27.939924277414136
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 195,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 195,
-    "matched": 195,
-    "position": {
-     "max": 0.004612814267522921,
-     "rms": 0.0016333456974561016,
-     "samples": 195
-    },
-    "time": 48.68
-   },
-   "max_lateral_true": 0.70487613977476,
-   "name": "mpc/gen7/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 48.17999999997841,
-     "lateral": {
-      "max": 0.09050545867804166,
-      "rms": 0.03150792564294989,
-      "samples": 2409
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2409
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2409
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.00025350971610559465,
-      "rms": 8.053543079564513e-05,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 83.74000000003579,
-     "lateral": {
-      "max": 0.5334458133724381,
-      "rms": 0.04353231701685739,
-      "samples": 4187
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4187
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4187
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.413999999999845,
-     "lateral": {
-      "max": 0.016486480907998834,
-      "rms": 0.008849609772516708,
-      "samples": 121
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 121
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 121
-     }
-    }
-   },
-   "racing_best": 27.93991035852244,
-   "racing_mean": 28.24262414063043,
-   "score": 131.5509746256559,
-   "seed": 1,
-   "sim_time": 135.833,
-   "stopped": true,
-   "total_time": 131.5509746256559,
-   "track": {
-    "length": 405.2352633764238,
-    "name": "generated-7",
-    "seed": 7
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 48.68,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 49.68,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 133.42000000000002,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 3.638724834
-  },
-  "seed": 1,
-  "track": "gen7",
-  "variant": "mpc"
- },
- {
-  "result": {
-   "association": {
-    "correct": 16797,
-    "matchable": 16797,
-    "matched": 16797,
-    "observations": 17039,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 4137,
-     "max_us": 1013.375,
-     "mean_us": 354.31324437998484,
-     "p50_us": 352.541,
-     "p90_us": 400.458,
-     "p99_us": 456.625,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 308,
-     "failures": 1,
-     "max_us": 149.25,
-     "mean_us": 72.23431168831164,
-     "p50_us": 69.584,
-     "p90_us": 104.625,
-     "p99_us": 139.083
-    },
-    "raceline": {
-     "optimize_s": 0.011502709,
-     "predicted_lap_s": 16.64718733439911
-    },
-    "realtime_factor": 37.85685609403764,
-    "sim_tick": {
-     "count": 83228,
-     "mean_us": 8.012500780987677
-    },
-    "stack_control": {
-     "count": 4161,
-     "max_us": 16383.083999999999,
-     "mean_us": 356.475271569335,
-     "p50_us": 352.5,
-     "p90_us": 400.58299999999997,
-     "p99_us": 459.25
-    },
-    "stack_scan": {
-     "count": 831,
-     "max_us": 152.458,
-     "mean_us": 32.69398676293621,
-     "p50_us": 6.292,
-     "p90_us": 87.459,
-     "p99_us": 132.083
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 28.0499744697244,
-   "laps": [
-    28.0499744697244,
-    17.05605646528852,
-    16.66136625648131,
-    16.66126421093667
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 121,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 121,
-    "matched": 121,
-    "position": {
-     "max": 0.004664282601731322,
-     "rms": 0.0017145897057214189,
-     "samples": 121
-    },
-    "time": 29.92
-   },
-   "max_lateral_true": 0.6517674776123429,
-   "name": "mpc/gen8/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 29.420000000012973,
-     "lateral": {
-      "max": 0.08623187221860606,
-      "rms": 0.02921592416984021,
-      "samples": 1471
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1471
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1471
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.031044395331028554,
-      "rms": 0.01152733573979822,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 49.37999999997562,
-     "lateral": {
-      "max": 0.45220559129204185,
-      "rms": 0.040947908487950734,
-      "samples": 2469
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2469
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2469
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.9289999999997884,
-     "lateral": {
-      "max": 0.07209230412607072,
-      "rms": 0.03181927138264335,
-      "samples": 147
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 147
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 147
-     }
-    }
-   },
-   "racing_best": 16.66126421093667,
-   "racing_mean": 16.7928956442355,
-   "score": 78.4286614024309,
-   "seed": 1,
-   "sim_time": 83.22800000000001,
-   "stopped": true,
-   "total_time": 78.4286614024309,
-   "track": {
-    "length": 253.37329879515966,
-    "name": "generated-8",
-    "seed": 8
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 29.92,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 30.92,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 80.3,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 2.198492125
-  },
-  "seed": 1,
-  "track": "gen8",
-  "variant": "mpc"
- },
- {
-  "result": {
-   "association": {
-    "correct": 9595,
-    "matchable": 9595,
-    "matched": 9595,
-    "observations": 9741,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 2629,
-     "max_us": 1106.2920000000001,
-     "mean_us": 349.38822556105004,
-     "p50_us": 350.0,
-     "p90_us": 389.875,
-     "p99_us": 463.70899999999995,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 204,
-     "failures": 1,
-     "max_us": 138.667,
-     "mean_us": 83.98265196078434,
-     "p50_us": 76.208,
-     "p90_us": 122.125,
-     "p99_us": 133.667
-    },
-    "raceline": {
-     "optimize_s": 0.003623125,
-     "predicted_lap_s": 10.235145705385
-    },
-    "realtime_factor": 38.62722832210829,
-    "sim_tick": {
-     "count": 53071,
-     "mean_us": 7.833573514725694
-    },
-    "stack_control": {
-     "count": 2653,
-     "max_us": 6537.583,
-     "mean_us": 349.0673437617786,
-     "p50_us": 348.79200000000003,
-     "p90_us": 389.20799999999997,
-     "p99_us": 464.459
-    },
-    "stack_scan": {
-     "count": 530,
-     "max_us": 143.542,
-     "mean_us": 36.5937471698113,
-     "p50_us": 4.625,
-     "p90_us": 102.542,
-     "p99_us": 136.209
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 17.58838031955863,
-   "laps": [
-    17.58838031955863,
-    10.894125539058269,
-    10.236504004509818,
-    10.236527085458818
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 73,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 73,
-    "matched": 73,
-    "position": {
-     "max": 0.0038713487128089834,
-     "rms": 0.0015299574588981582,
-     "samples": 73
-    },
-    "time": 19.46
-   },
-   "max_lateral_true": 0.555584296664341,
-   "name": "mpc/oval/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 18.96000000000019,
-     "lateral": {
-      "max": 0.0694183966053621,
-      "rms": 0.027995837228837386,
-      "samples": 948
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 948
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 948
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.0009794293936644214,
-      "rms": 0.00023949510743877903,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 30.36000000001412,
-     "lateral": {
-      "max": 0.5541536496620336,
-      "rms": 0.06195815529764081,
-      "samples": 1518
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1518
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1518
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.251999999999863,
-     "lateral": {
-      "max": 0.025299646137650005,
-      "rms": 0.012996304688840395,
-      "samples": 113
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 113
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 113
-     }
-    }
-   },
-   "racing_best": 10.236504004509818,
-   "racing_mean": 10.455718876342301,
-   "score": 48.95553694858553,
-   "seed": 1,
-   "sim_time": 53.071,
-   "stopped": true,
-   "total_time": 48.95553694858553,
-   "track": {
-    "length": 155.39094628522705,
-    "name": "oval",
-    "seed": 0
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 19.46,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 20.46,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 50.82,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 1.373927209
-  },
-  "seed": 1,
-  "track": "oval",
-  "variant": "mpc"
- },
- {
-  "result": {
-   "association": {
-    "correct": 24195,
-    "matchable": 24195,
-    "matched": 24195,
-    "observations": 24601,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 6620,
-     "max_us": 19.709,
-     "mean_us": 9.484404984894145,
-     "p50_us": 9.5,
-     "p90_us": 9.833,
-     "p99_us": 10.709,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 472,
-     "failures": 1,
-     "max_us": 152.125,
-     "mean_us": 72.70083474576276,
-     "p50_us": 70.584,
-     "p90_us": 95.75,
-     "p99_us": 137.25
-    },
-    "raceline": {
-     "optimize_s": 0.039548709,
-     "predicted_lap_s": 27.865525986904483
-    },
-    "realtime_factor": 102.90737279358198,
-    "sim_tick": {
-     "count": 132892,
-     "mean_us": 8.275828138635521
-    },
-    "stack_control": {
-     "count": 6644,
-     "max_us": 48122.333000000006,
-     "mean_us": 16.930510535822027,
-     "p50_us": 9.583,
-     "p90_us": 9.917,
-     "p99_us": 10.833
-    },
-    "stack_scan": {
-     "count": 1328,
-     "max_us": 161.542,
-     "mean_us": 33.46574096385544,
-     "p50_us": 8.625,
-     "p90_us": 91.375,
-     "p99_us": 124.166
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 44.609083614835995,
-   "laps": [
-    44.609083614835995,
-    28.236007265922368,
-    27.900473675773938,
-    27.90070573397601
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 203,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 203,
-    "matched": 203,
-    "position": {
-     "max": 0.004167588707930217,
-     "rms": 0.0016076317063258543,
-     "samples": 203
-    },
-    "time": 46.34
-   },
-   "max_lateral_true": 0.8193428473365362,
-   "name": "stanley/gen1/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 45.83999999998387,
-     "lateral": {
-      "max": 0.11485116013110327,
-      "rms": 0.028594483819881424,
-      "samples": 2292
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2292
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2292
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.05451597766295334,
-      "rms": 0.016615994253900722,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 83.02000000003235,
-     "lateral": {
-      "max": 0.43676036379705896,
-      "rms": 0.1039720410665135,
-      "samples": 4151
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4151
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4151
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.532999999999832,
-     "lateral": {
-      "max": 0.1316854771186887,
-      "rms": 0.09149508449221551,
-      "samples": 127
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 127
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 127
-     }
-    }
-   },
-   "racing_best": 27.900473675773938,
-   "racing_mean": 28.01239555855744,
-   "score": 128.6462702905083,
-   "seed": 1,
-   "sim_time": 132.892,
-   "stopped": true,
-   "total_time": 128.6462702905083,
-   "track": {
-    "length": 431.4782339757064,
-    "name": "generated-1",
-    "seed": 1
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 46.34,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 47.34,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 130.36,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 1.291374917
-  },
-  "seed": 1,
-  "track": "gen1",
-  "variant": "stanley"
- },
- {
-  "result": {
-   "association": {
-    "correct": 21701,
-    "matchable": 21701,
-    "matched": 21701,
-    "observations": 22061,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 5880,
-     "max_us": 23.0,
-     "mean_us": 9.440979761904625,
-     "p50_us": 9.458,
-     "p90_us": 9.791,
-     "p99_us": 10.708,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 417,
-     "failures": 1,
-     "max_us": 139.209,
-     "mean_us": 71.22923501199047,
-     "p50_us": 69.25,
-     "p90_us": 96.333,
-     "p99_us": 127.042
-    },
-    "raceline": {
-     "optimize_s": 0.032493458,
-     "predicted_lap_s": 24.74887103515596
-    },
-    "realtime_factor": 103.70201784804335,
-    "sim_tick": {
-     "count": 118094,
-     "mean_us": 8.229632775583605
-    },
-    "stack_control": {
-     "count": 5904,
-     "max_us": 40448.291999999994,
-     "mean_us": 16.57022544037956,
-     "p50_us": 9.541,
-     "p90_us": 9.875,
-     "p99_us": 10.792
-    },
-    "stack_scan": {
-     "count": 1180,
-     "max_us": 152.958,
-     "mean_us": 32.526454237288135,
-     "p50_us": 8.375,
-     "p90_us": 85.25,
-     "p99_us": 125.70800000000001
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 39.100420393121404,
-   "laps": [
-    39.100420393121404,
-    25.113641503526395,
-    24.80319246012438,
-    24.801849206392603
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 180,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 180,
-    "matched": 180,
-    "position": {
-     "max": 0.003957881415617381,
-     "rms": 0.001593115827697382,
-     "samples": 180
-    },
-    "time": 40.82
-   },
-   "max_lateral_true": 0.894860810808925,
-   "name": "stanley/gen2/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 40.31999999999673,
-     "lateral": {
-      "max": 0.13213174544406106,
-      "rms": 0.028063943884939106,
-      "samples": 2016
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2016
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2016
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.036886123778429473,
-      "rms": 0.012304995033768225,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 73.71999999998795,
-     "lateral": {
-      "max": 0.3642959582590945,
-      "rms": 0.0998556750696768,
-      "samples": 3686
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 3686
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 3686
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.5549999999998296,
-     "lateral": {
-      "max": 0.1323396884746854,
-      "rms": 0.08331085655456189,
-      "samples": 128
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 128
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 128
-     }
-    }
-   },
-   "racing_best": 24.801849206392603,
-   "racing_mean": 24.906227723347794,
-   "score": 113.81910356316477,
-   "seed": 1,
-   "sim_time": 118.09400000000001,
-   "stopped": true,
-   "total_time": 113.81910356316477,
-   "track": {
-    "length": 391.3894337024835,
-    "name": "generated-2",
-    "seed": 2
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 40.82,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 41.82,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 115.54,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 1.138782084
-  },
-  "seed": 1,
-  "track": "gen2",
-  "variant": "stanley"
- },
- {
-  "result": {
-   "association": {
-    "correct": 10973,
-    "matchable": 10973,
-    "matched": 10973,
-    "observations": 11191,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 3497,
-     "max_us": 21.166999999999998,
-     "mean_us": 9.36349356591361,
-     "p50_us": 9.417,
-     "p90_us": 9.707999999999998,
-     "p99_us": 9.959000000000001,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 251,
-     "failures": 1,
-     "max_us": 118.875,
-     "mean_us": 73.14343426294826,
-     "p50_us": 73.5,
-     "p90_us": 92.625,
-     "p99_us": 118.333
-    },
-    "raceline": {
-     "optimize_s": 0.009252042,
-     "predicted_lap_s": 14.539471218393965
-    },
-    "realtime_factor": 108.47912396049152,
-    "sim_tick": {
-     "count": 70429,
-     "mean_us": 8.00827278536281
-    },
-    "stack_control": {
-     "count": 3521,
-     "max_us": 13296.25,
-     "mean_us": 13.430103663731751,
-     "p50_us": 9.5,
-     "p90_us": 9.75,
-     "p99_us": 10.083
-    },
-    "stack_scan": {
-     "count": 703,
-     "max_us": 124.542,
-     "mean_us": 30.912529160739616,
-     "p50_us": 4.917,
-     "p90_us": 87.292,
-     "p99_us": 109.458
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 22.514205833540753,
-   "laps": [
-    22.514205833540753,
-    14.789410225011167,
-    14.560894495164476,
-    14.56110573529321
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 109,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 109,
-    "matched": 109,
-    "position": {
-     "max": 0.003648642150408563,
-     "rms": 0.001671761944999152,
-     "samples": 109
-    },
-    "time": 24.240000000000002
-   },
-   "max_lateral_true": 0.872843346722,
-   "name": "stanley/gen3/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 23.74000000000603,
-     "lateral": {
-      "max": 0.11416540427,
-      "rms": 0.027205676686175982,
-      "samples": 1187
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1187
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1187
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.05760750200450988,
-      "rms": 0.021039909973253144,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 42.89999999999072,
-     "lateral": {
-      "max": 0.5380478567275048,
-      "rms": 0.11515443703708149,
-      "samples": 2145
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2145
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2145
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.289999999999859,
-     "lateral": {
-      "max": 0.14060020208877408,
-      "rms": 0.08224511229660283,
-      "samples": 115
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 115
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 115
-     }
-    }
-   },
-   "racing_best": 14.560894495164476,
-   "racing_mean": 14.637136818489617,
-   "score": 66.42561628900961,
-   "seed": 1,
-   "sim_time": 70.429,
-   "stopped": true,
-   "total_time": 66.42561628900961,
-   "track": {
-    "length": 231.09807810599398,
-    "name": "generated-3",
-    "seed": 3
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 24.240000000000002,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 25.240000000000002,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 68.14,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 0.649240125
-  },
-  "seed": 1,
-  "track": "gen3",
-  "variant": "stanley"
- },
- {
-  "result": {
-   "association": {
-    "correct": 19954,
-    "matchable": 19954,
-    "matched": 19954,
-    "observations": 20326,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 6187,
-     "max_us": 20.5,
-     "mean_us": 9.594318409568256,
-     "p50_us": 9.584,
-     "p90_us": 9.875,
-     "p99_us": 11.125,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 430,
-     "failures": 1,
-     "max_us": 159.167,
-     "mean_us": 75.78868604651167,
-     "p50_us": 72.958,
-     "p90_us": 103.5,
-     "p99_us": 145.0
-    },
-    "raceline": {
-     "optimize_s": 0.037200708,
-     "predicted_lap_s": 26.262429612286855
-    },
-    "realtime_factor": 102.16235468619826,
-    "sim_tick": {
-     "count": 124236,
-     "mean_us": 8.343775016899645
-    },
-    "stack_control": {
-     "count": 6211,
-     "max_us": 45519.125,
-     "mean_us": 17.28006955401732,
-     "p50_us": 9.667000000000002,
-     "p90_us": 9.958,
-     "p99_us": 11.292
-    },
-    "stack_scan": {
-     "count": 1241,
-     "max_us": 175.417,
-     "mean_us": 32.92586946011291,
-     "p50_us": 7.333,
-     "p90_us": 87.958,
-     "p99_us": 142.75
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 40.42696276808214,
-   "laps": [
-    40.42696276808214,
-    27.10844927223232,
-    26.261279271333237,
-    26.262830154305846
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 186,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 186,
-    "matched": 186,
-    "position": {
-     "max": 0.004339747180087195,
-     "rms": 0.001724497323998068,
-     "samples": 186
-    },
-    "time": 42.14
-   },
-   "max_lateral_true": 0.83163387501424,
-   "name": "stanley/gen4/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 41.639999999993655,
-     "lateral": {
-      "max": 0.1281758450077888,
-      "rms": 0.028782853733729494,
-      "samples": 2082
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2082
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2082
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 8.373440775420476e-05,
-      "rms": 3.601684106380126e-05,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 78.64000000001144,
-     "lateral": {
-      "max": 0.4161410517049658,
-      "rms": 0.1002664498527697,
-      "samples": 3932
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 3932
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 3932
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.4569999999998404,
-     "lateral": {
-      "max": 0.11548488119374573,
-      "rms": 0.06542864683560035,
-      "samples": 123
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 123
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 123
-     }
-    }
-   },
-   "racing_best": 26.261279271333237,
-   "racing_mean": 26.5441862326238,
-   "score": 120.05952146595355,
-   "seed": 1,
-   "sim_time": 124.236,
-   "stopped": true,
-   "total_time": 120.05952146595355,
-   "track": {
-    "length": 407.43554687740397,
-    "name": "generated-4",
-    "seed": 4
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 42.14,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 43.14,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 121.78,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 1.216064375
-  },
-  "seed": 1,
-  "track": "gen4",
-  "variant": "stanley"
- },
- {
-  "result": {
-   "association": {
-    "correct": 20584,
-    "matchable": 20584,
-    "matched": 20584,
-    "observations": 20950,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 5991,
-     "max_us": 22.041,
-     "mean_us": 9.521290268736196,
-     "p50_us": 9.5,
-     "p90_us": 9.709,
-     "p99_us": 10.166,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 442,
-     "failures": 1,
-     "max_us": 144.583,
-     "mean_us": 68.23009728506786,
-     "p50_us": 69.5,
-     "p90_us": 91.75,
-     "p99_us": 124.292
-    },
-    "raceline": {
-     "optimize_s": 0.031932875,
-     "predicted_lap_s": 24.422829998441266
-    },
-    "realtime_factor": 103.77859783690715,
-    "sim_tick": {
-     "count": 120307,
-     "mean_us": 8.24385580223619
-    },
-    "stack_control": {
-     "count": 6015,
-     "max_us": 40012.833,
-     "mean_us": 16.508248545303534,
-     "p50_us": 9.584,
-     "p90_us": 9.792,
-     "p99_us": 10.209
-    },
-    "stack_scan": {
-     "count": 1202,
-     "max_us": 147.625,
-     "mean_us": 31.772866888519147,
-     "p50_us": 7.541,
-     "p90_us": 82.875,
-     "p99_us": 117.792
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 41.62515449276096,
-   "laps": [
-    41.62515449276096,
-    25.056931720137058,
-    24.458748965018074,
-    24.460020688412385
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 183,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 183,
-    "matched": 183,
-    "position": {
-     "max": 0.0038363309250182627,
-     "rms": 0.0015781045536412447,
-     "samples": 183
-    },
-    "time": 43.34
-   },
-   "max_lateral_true": 0.7945328390966867,
-   "name": "stanley/gen5/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 42.83999999999086,
-     "lateral": {
-      "max": 0.12348474832599415,
-      "rms": 0.028306308763757133,
-      "samples": 2142
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2142
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2142
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.00017407949274039902,
-      "rms": 5.0701112188547604e-05,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 72.97999999998441,
-     "lateral": {
-      "max": 0.5004973839864679,
-      "rms": 0.11183517560145158,
-      "samples": 3649
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 3649
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 3649
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.987999999999782,
-     "lateral": {
-      "max": 0.15558260868545357,
-      "rms": 0.11704325039861188,
-      "samples": 150
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 150
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 150
-     }
-    }
-   },
-   "racing_best": 24.458748965018074,
-   "racing_mean": 24.658567124522506,
-   "score": 115.60085586632847,
-   "seed": 1,
-   "sim_time": 120.307,
-   "stopped": true,
-   "total_time": 115.60085586632847,
-   "track": {
-    "length": 394.5551480479347,
-    "name": "generated-5",
-    "seed": 5
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 43.34,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 44.34,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 117.32000000000001,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 1.159266
-  },
-  "seed": 1,
-  "track": "gen5",
-  "variant": "stanley"
- },
- {
-  "result": {
-   "association": {
-    "correct": 18777,
-    "matchable": 18777,
-    "matched": 18777,
-    "observations": 19209,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 6675,
-     "max_us": 21.375,
-     "mean_us": 9.532597303370514,
-     "p50_us": 9.542,
-     "p90_us": 9.75,
-     "p99_us": 10.166,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 485,
-     "failures": 1,
-     "max_us": 121.708,
-     "mean_us": 70.62380618556699,
-     "p50_us": 67.958,
-     "p90_us": 89.375,
-     "p99_us": 115.791
-    },
-    "raceline": {
-     "optimize_s": 0.064100625,
-     "predicted_lap_s": 27.82390465644568
-    },
-    "realtime_factor": 101.56783298684218,
-    "sim_tick": {
-     "count": 133986,
-     "mean_us": 8.251757765731233
-    },
-    "stack_control": {
-     "count": 6699,
-     "max_us": 74322.833,
-     "mean_us": 20.875394685774115,
-     "p50_us": 9.625,
-     "p90_us": 9.792,
-     "p99_us": 10.25
-    },
-    "stack_scan": {
-     "count": 1339,
-     "max_us": 131.417,
-     "mean_us": 32.01946153846158,
-     "p50_us": 6.959,
-     "p90_us": 83.334,
-     "p99_us": 113.708
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 45.88455565290194,
-   "laps": [
-    45.88455565290194,
-    28.5269830412498,
-    27.86928129874397,
-    27.867763608606168
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 216,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 216,
-    "matched": 216,
-    "position": {
-     "max": 0.00473064323506515,
-     "rms": 0.0017610902201626128,
-     "samples": 216
-    },
-    "time": 47.6
-   },
-   "max_lateral_true": 0.878003949879933,
-   "name": "stanley/gen6/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 47.09999999998093,
-     "lateral": {
-      "max": 0.10779177388464779,
-      "rms": 0.024040609815992514,
-      "samples": 2355
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2355
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2355
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.02140947669378095,
-      "rms": 0.00533173640528837,
+      "max": 0.018349756814581304,
+      "rms": 0.005334348075963727,
       "samples": 50
      },
      "position": {
@@ -3293,8 +1259,8 @@
     "racing": {
      "duration": 83.2800000000336,
      "lateral": {
-      "max": 0.2213638980370696,
-      "rms": 0.09983718469188368,
+      "max": 0.1490567023946475,
+      "rms": 0.022056350331667356,
       "samples": 4164
      },
      "position": {
@@ -3327,31 +1293,31 @@
      }
     },
     "stopping": {
-     "duration": 2.106999999999879,
+     "duration": 2.995999999999781,
      "lateral": {
-      "max": 0.08024202612265033,
-      "rms": 0.04351826442806241,
-      "samples": 106
+      "max": 0.022705630907042817,
+      "rms": 0.00774078811383601,
+      "samples": 150
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 106
+      "samples": 150
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 106
+      "samples": 150
      }
     }
    },
-   "racing_best": 27.867763608606168,
-   "racing_mean": 28.088009316199976,
-   "score": 130.14858360150188,
+   "racing_best": 27.845446801992523,
+   "racing_mean": 28.091263551161347,
+   "score": 128.878796533821,
    "seed": 1,
-   "sim_time": 133.986,
+   "sim_time": 133.735,
    "stopped": true,
-   "total_time": 130.14858360150188,
+   "total_time": 128.878796533821,
    "track": {
     "length": 486.88187953833074,
     "name": "generated-6",
@@ -3367,93 +1333,93 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 47.6,
+     "time": 46.46,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 48.6,
+     "time": 47.46,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 131.88,
+     "time": 130.74,
      "to": "stopping"
     }
    ],
-   "wall_time": 1.3191775
+   "wall_time": 3.70210225
   },
   "seed": 1,
   "track": "gen6",
-  "variant": "stanley"
+  "variant": "mpc"
  },
  {
   "result": {
    "association": {
-    "correct": 23175,
-    "matchable": 23175,
-    "matched": 23175,
-    "observations": 23565,
+    "correct": 22995,
+    "matchable": 22995,
+    "matched": 22995,
+    "observations": 23385,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6643,
-     "max_us": 29.084,
-     "mean_us": 9.599592352852385,
-     "p50_us": 9.541,
-     "p90_us": 10.084,
-     "p99_us": 11.083,
+     "count": 6567,
+     "max_us": 1216.959,
+     "mean_us": 356.0297594207167,
+     "p50_us": 354.583,
+     "p90_us": 403.583,
+     "p99_us": 460.75,
      "solver_failures": 0
     },
     "exploration": {
-     "count": 475,
+     "count": 450,
      "failures": 1,
-     "max_us": 149.917,
-     "mean_us": 72.0527978947369,
+     "max_us": 151.25,
+     "mean_us": 72.71758870967741,
      "p50_us": 69.75,
-     "p90_us": 103.917,
-     "p99_us": 133.208
+     "p90_us": 103.20899999999999,
+     "p99_us": 132.166
     },
     "raceline": {
-     "optimize_s": 0.03494275,
-     "predicted_lap_s": 27.90711297666143
+     "optimize_s": 0.035071958,
+     "predicted_lap_s": 27.90403043589792
     },
-    "realtime_factor": 102.29027958228593,
+    "realtime_factor": 37.32983564208692,
     "sim_tick": {
-     "count": 133359,
-     "mean_us": 8.372089825205205
+     "count": 131823,
+     "mean_us": 8.122284952845327
     },
     "stack_control": {
-     "count": 6667,
-     "max_us": 43408.666,
-     "mean_us": 16.390039298035354,
-     "p50_us": 9.625,
-     "p90_us": 10.167,
-     "p99_us": 11.167
+     "count": 6591,
+     "max_us": 43996.833999999995,
+     "mean_us": 361.5069368281543,
+     "p50_us": 354.584,
+     "p90_us": 403.625,
+     "p99_us": 461.875
     },
     "stack_scan": {
-     "count": 1333,
-     "max_us": 153.5,
-     "mean_us": 32.74359039759952,
-     "p50_us": 8.083,
-     "p90_us": 87.667,
-     "p99_us": 125.08300000000001
+     "count": 1317,
+     "max_us": 154.916,
+     "mean_us": 33.54762564480472,
+     "p50_us": 7.917000000000001,
+     "p90_us": 89.5,
+     "p99_us": 124.0
     }
    },
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 44.85526143992095,
+   "lap1": 42.23154682783208,
    "laps": [
-    44.85526143992095,
-    28.79335819586756,
-    27.86631015017855,
-    27.868134867697464
+    42.23154682783208,
+    28.851176648652753,
+    27.938398580098436,
+    27.938209945365244
    ],
    "laps_target": 4,
    "map": {
@@ -3466,14 +1432,14 @@
     "landmarks": 195,
     "matched": 195,
     "position": {
-     "max": 0.005197655668190788,
-     "rms": 0.0015752687949148983,
+     "max": 0.0038721960383321812,
+     "rms": 0.001630653548666655,
      "samples": 195
     },
-    "time": 46.58
+    "time": 44.1
    },
-   "max_lateral_true": 0.836969428870271,
-   "name": "stanley/gen7/s1",
+   "max_lateral_true": 0.7050109674801428,
+   "name": "mpc/gen7/s1",
    "penalties": {
     "cones_hit": 0,
     "off_course": 0,
@@ -3481,28 +1447,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 46.07999999998331,
+     "duration": 43.59999999998909,
      "lateral": {
-      "max": 0.12507315422935003,
-      "rms": 0.031430968438596454,
-      "samples": 2304
+      "max": 0.09140962203395764,
+      "rms": 0.03098853078059078,
+      "samples": 2180
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2304
+      "samples": 2180
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2304
+      "samples": 2180
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 6.158886318537219e-05,
-      "rms": 2.0095274517666462e-05,
+      "max": 0.00020666001181322022,
+      "rms": 5.315707951207332e-05,
       "samples": 50
      },
      "position": {
@@ -3517,21 +1483,21 @@
      }
     },
     "racing": {
-     "duration": 83.52000000003474,
+     "duration": 83.7200000000357,
      "lateral": {
-      "max": 0.5301109104434943,
-      "rms": 0.12100226564595468,
-      "samples": 4176
+      "max": 0.5333863100152264,
+      "rms": 0.04353843374239985,
+      "samples": 4186
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 4176
+      "samples": 4186
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 4176
+      "samples": 4186
      }
     },
     "staged": {
@@ -3553,31 +1519,31 @@
      }
     },
     "stopping": {
-     "duration": 2.259999999999862,
+     "duration": 3.00399999999978,
      "lateral": {
-      "max": 0.04171392873511782,
-      "rms": 0.02484749761158111,
-      "samples": 113
+      "max": 0.008856591881303043,
+      "rms": 0.004805586248278981,
+      "samples": 151
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 113
+      "samples": 151
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 113
+      "samples": 151
      }
     }
    },
-   "racing_best": 27.86631015017855,
-   "racing_mean": 28.175934404581188,
-   "score": 129.38306465366452,
+   "racing_best": 27.938209945365244,
+   "racing_mean": 28.242595058038813,
+   "score": 126.95933200194851,
    "seed": 1,
-   "sim_time": 133.359,
+   "sim_time": 131.823,
    "stopped": true,
-   "total_time": 129.38306465366452,
+   "total_time": 126.95933200194851,
    "track": {
     "length": 405.2352633764238,
     "name": "generated-7",
@@ -3593,93 +1559,93 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 46.58,
+     "time": 44.1,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 47.58,
+     "time": 45.1,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 131.1,
+     "time": 128.82,
      "to": "stopping"
     }
    ],
-   "wall_time": 1.303730917
+   "wall_time": 3.638724834
   },
   "seed": 1,
   "track": "gen7",
-  "variant": "stanley"
+  "variant": "mpc"
  },
  {
   "result": {
    "association": {
-    "correct": 16571,
-    "matchable": 16571,
-    "matched": 16571,
-    "observations": 16813,
+    "correct": 16381,
+    "matchable": 16381,
+    "matched": 16381,
+    "observations": 16623,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 4075,
-     "max_us": 24.125,
-     "mean_us": 9.604915582822015,
-     "p50_us": 9.542,
-     "p90_us": 10.5,
-     "p99_us": 10.708,
+     "count": 4013,
+     "max_us": 1013.375,
+     "mean_us": 354.31324437998484,
+     "p50_us": 352.541,
+     "p90_us": 400.458,
+     "p99_us": 456.625,
      "solver_failures": 0
     },
     "exploration": {
-     "count": 296,
+     "count": 283,
      "failures": 1,
-     "max_us": 142.083,
-     "mean_us": 70.64722972972977,
-     "p50_us": 69.541,
-     "p90_us": 103.792,
-     "p99_us": 136.958
+     "max_us": 149.25,
+     "mean_us": 72.23431168831164,
+     "p50_us": 69.584,
+     "p90_us": 104.625,
+     "p99_us": 139.083
     },
     "raceline": {
-     "optimize_s": 0.011777542,
-     "predicted_lap_s": 16.64964691613155
+     "optimize_s": 0.011502709,
+     "predicted_lap_s": 16.64711075927148
     },
-    "realtime_factor": 105.00574807502323,
+    "realtime_factor": 37.85685609403764,
     "sim_tick": {
-     "count": 81989,
-     "mean_us": 8.260325897378618
+     "count": 80748,
+     "mean_us": 8.012500780987677
     },
     "stack_control": {
-     "count": 4099,
-     "max_us": 16291.125,
-     "mean_us": 13.867068797267386,
-     "p50_us": 9.625,
-     "p90_us": 10.583,
-     "p99_us": 10.792
+     "count": 4037,
+     "max_us": 16383.083999999999,
+     "mean_us": 356.475271569335,
+     "p50_us": 352.5,
+     "p90_us": 400.58299999999997,
+     "p99_us": 459.25
     },
     "stack_scan": {
-     "count": 819,
-     "max_us": 144.917,
-     "mean_us": 31.532813186813183,
-     "p50_us": 6.584,
-     "p90_us": 86.166,
-     "p99_us": 129.25
+     "count": 806,
+     "max_us": 152.458,
+     "mean_us": 32.69398676293621,
+     "p50_us": 6.292,
+     "p90_us": 87.459,
+     "p99_us": 132.083
     }
    },
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 26.996769434809533,
+   "lap1": 25.583659554546397,
    "laps": [
-    26.996769434809533,
-    17.047927714415838,
-    16.645713381206626,
-    16.644350165514098
+    25.583659554546397,
+    16.898010015944415,
+    16.66154268344075,
+    16.661307080624688
    ],
    "laps_target": 4,
    "map": {
@@ -3692,14 +1658,14 @@
     "landmarks": 121,
     "matched": 121,
     "position": {
-     "max": 0.004487211171335583,
-     "rms": 0.0017319782480479308,
+     "max": 0.0035366826831654346,
+     "rms": 0.0016418196783102347,
      "samples": 121
     },
-    "time": 28.72
+    "time": 27.44
    },
-   "max_lateral_true": 0.7915261196419564,
-   "name": "stanley/gen8/s1",
+   "max_lateral_true": 0.6508736323542518,
+   "name": "mpc/gen8/s1",
    "penalties": {
     "cones_hit": 0,
     "off_course": 0,
@@ -3707,28 +1673,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 28.220000000011506,
+     "duration": 26.94000000000994,
      "lateral": {
-      "max": 0.12112920774595967,
-      "rms": 0.029625422662211697,
-      "samples": 1411
+      "max": 0.0827910640531158,
+      "rms": 0.028623568583755726,
+      "samples": 1347
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1411
+      "samples": 1347
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1411
+      "samples": 1347
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.0362519253773612,
-      "rms": 0.011055961795809952,
+      "max": 0.04184155931017357,
+      "rms": 0.012676031424543741,
       "samples": 50
      },
      "position": {
@@ -3743,21 +1709,21 @@
      }
     },
     "racing": {
-     "duration": 49.33999999997571,
+     "duration": 49.21999999997599,
      "lateral": {
-      "max": 0.5454425958814321,
-      "rms": 0.11455568128679754,
-      "samples": 2467
+      "max": 0.3104030602053291,
+      "rms": 0.03008445851091837,
+      "samples": 2461
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2467
+      "samples": 2461
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2467
+      "samples": 2461
      }
     },
     "staged": {
@@ -3779,31 +1745,31 @@
      }
     },
     "stopping": {
-     "duration": 2.9299999999997883,
+     "duration": 3.088999999999771,
      "lateral": {
-      "max": 0.16287404441949446,
-      "rms": 0.1267950547581732,
-      "samples": 147
+      "max": 0.03596254831255841,
+      "rms": 0.020852006497030232,
+      "samples": 155
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 147
+      "samples": 155
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 147
+      "samples": 155
      }
     }
    },
-   "racing_best": 16.644350165514098,
-   "racing_mean": 16.779330420378855,
-   "score": 77.3347606959461,
+   "racing_best": 16.661307080624688,
+   "racing_mean": 16.740286593336617,
+   "score": 75.80451933455625,
    "seed": 1,
-   "sim_time": 81.989,
+   "sim_time": 80.748,
    "stopped": true,
-   "total_time": 77.3347606959461,
+   "total_time": 75.80451933455625,
    "track": {
     "length": 253.37329879515966,
     "name": "generated-8",
@@ -3819,93 +1785,93 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 28.72,
+     "time": 27.44,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 29.72,
+     "time": 28.44,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 79.06,
+     "time": 77.66,
      "to": "stopping"
     }
    ],
-   "wall_time": 0.780804875
+   "wall_time": 2.198492125
   },
   "seed": 1,
   "track": "gen8",
-  "variant": "stanley"
+  "variant": "mpc"
  },
  {
   "result": {
    "association": {
-    "correct": 9259,
-    "matchable": 9259,
-    "matched": 9259,
-    "observations": 9405,
+    "correct": 9418,
+    "matchable": 9418,
+    "matched": 9418,
+    "observations": 9564,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 2520,
-     "max_us": 17.625,
-     "mean_us": 9.708386507936485,
-     "p50_us": 9.584,
-     "p90_us": 10.542,
-     "p99_us": 10.875,
+     "count": 2582,
+     "max_us": 1106.2920000000001,
+     "mean_us": 349.38822556105004,
+     "p50_us": 350.0,
+     "p90_us": 389.875,
+     "p99_us": 463.70899999999995,
      "solver_failures": 0
     },
     "exploration": {
-     "count": 182,
+     "count": 186,
      "failures": 1,
-     "max_us": 160.25,
-     "mean_us": 87.6345989010989,
-     "p50_us": 78.75,
-     "p90_us": 126.83400000000002,
-     "p99_us": 152.125
+     "max_us": 138.667,
+     "mean_us": 83.98265196078434,
+     "p50_us": 76.208,
+     "p90_us": 122.125,
+     "p99_us": 133.667
     },
     "raceline": {
-     "optimize_s": 0.003934917,
-     "predicted_lap_s": 10.235153327829341
+     "optimize_s": 0.003623125,
+     "predicted_lap_s": 10.235365025649747
     },
-    "realtime_factor": 105.67029238925265,
+    "realtime_factor": 38.62722832210829,
     "sim_tick": {
-     "count": 50895,
-     "mean_us": 8.226176932900856
+     "count": 52127,
+     "mean_us": 7.833573514725694
     },
     "stack_control": {
-     "count": 2544,
-     "max_us": 6461.625,
-     "mean_us": 12.707937500000089,
-     "p50_us": 9.667000000000002,
-     "p90_us": 10.625,
-     "p99_us": 11.0
+     "count": 2606,
+     "max_us": 6537.583,
+     "mean_us": 349.0673437617786,
+     "p50_us": 348.79200000000003,
+     "p90_us": 389.20799999999997,
+     "p99_us": 464.459
     },
     "stack_scan": {
-     "count": 508,
-     "max_us": 173.333,
-     "mean_us": 35.89360039370086,
+     "count": 520,
+     "max_us": 143.542,
+     "mean_us": 36.5937471698113,
      "p50_us": 4.625,
-     "p90_us": 108.208,
-     "p99_us": 145.208
+     "p90_us": 102.542,
+     "p99_us": 136.209
     }
    },
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 15.570891901029555,
+   "lap1": 15.799479769306732,
    "laps": [
-    15.570891901029555,
-    10.97583120778853,
-    10.269644409218461,
-    10.27646716450019
+    15.799479769306732,
+    10.891524167841236,
+    10.236874783884225,
+    10.236755010606338
    ],
    "laps_target": 4,
    "map": {
@@ -3918,13 +1884,2047 @@
     "landmarks": 73,
     "matched": 73,
     "position": {
-     "max": 0.0038228705151606805,
-     "rms": 0.0017096258860638547,
+     "max": 0.0055767216656376056,
+     "rms": 0.0016208038354039783,
      "samples": 73
     },
-    "time": 17.3
+    "time": 17.66
    },
-   "max_lateral_true": 0.7284290424331958,
+   "max_lateral_true": 0.5568914823236226,
+   "name": "mpc/oval/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 17.15999999999799,
+     "lateral": {
+      "max": 0.06233203459071454,
+      "rms": 0.02695926868244711,
+      "samples": 858
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 858
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 858
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.0008926211443442458,
+      "rms": 0.0002318970972479274,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 30.36000000001412,
+     "lateral": {
+      "max": 0.5533135803789924,
+      "rms": 0.06205196623169561,
+      "samples": 1518
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1518
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1518
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 3.1079999999997687,
+     "lateral": {
+      "max": 0.018239981165207697,
+      "rms": 0.008961747685483482,
+      "samples": 156
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 156
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 156
+     }
+    }
+   },
+   "racing_best": 10.236755010606338,
+   "racing_mean": 10.455051320777267,
+   "score": 47.16463373163853,
+   "seed": 1,
+   "sim_time": 52.127,
+   "stopped": true,
+   "total_time": 47.16463373163853,
+   "track": {
+    "length": 155.39094628522705,
+    "name": "oval",
+    "seed": 0
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 17.66,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 18.66,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 49.02,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.373927209
+  },
+  "seed": 1,
+  "track": "oval",
+  "variant": "mpc"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 23880,
+    "matchable": 23880,
+    "matched": 23880,
+    "observations": 24286,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 6504,
+     "max_us": 19.709,
+     "mean_us": 9.484404984894145,
+     "p50_us": 9.5,
+     "p90_us": 9.833,
+     "p99_us": 10.709,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 447,
+     "failures": 1,
+     "max_us": 152.125,
+     "mean_us": 72.70083474576276,
+     "p50_us": 70.584,
+     "p90_us": 95.75,
+     "p99_us": 137.25
+    },
+    "raceline": {
+     "optimize_s": 0.039548709,
+     "predicted_lap_s": 27.869617613375038
+    },
+    "realtime_factor": 102.90737279358198,
+    "sim_tick": {
+     "count": 130578,
+     "mean_us": 8.275828138635521
+    },
+    "stack_control": {
+     "count": 6528,
+     "max_us": 48122.333000000006,
+     "mean_us": 16.930510535822027,
+     "p50_us": 9.583,
+     "p90_us": 9.917,
+     "p99_us": 10.833
+    },
+    "stack_scan": {
+     "count": 1305,
+     "max_us": 161.542,
+     "mean_us": 33.46574096385544,
+     "p50_us": 8.625,
+     "p90_us": 91.375,
+     "p99_us": 124.166
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 42.11339031156177,
+   "laps": [
+    42.11339031156177,
+    28.23928313617654,
+    27.902596240919166,
+    27.905125850852173
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 203,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 203,
+    "matched": 203,
+    "position": {
+     "max": 0.0037011163547613435,
+     "rms": 0.0016874688862528794,
+     "samples": 203
+    },
+    "time": 43.84
+   },
+   "max_lateral_true": 0.8187423310400023,
+   "name": "stanley/gen1/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 43.33999999998969,
+     "lateral": {
+      "max": 0.09252072282378808,
+      "rms": 0.028198636548931153,
+      "samples": 2167
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2167
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2167
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.051953077627844735,
+      "rms": 0.015039902105467526,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 83.04000000003245,
+     "lateral": {
+      "max": 0.3789507603351125,
+      "rms": 0.1023786154216586,
+      "samples": 4152
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4152
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4152
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 2.6989999999998138,
+     "lateral": {
+      "max": 0.13083818976286057,
+      "rms": 0.09120520816659106,
+      "samples": 135
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 135
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 135
+     }
+    }
+   },
+   "racing_best": 27.902596240919166,
+   "racing_mean": 28.01566840931596,
+   "score": 126.16039553950965,
+   "seed": 1,
+   "sim_time": 130.578,
+   "stopped": true,
+   "total_time": 126.16039553950965,
+   "track": {
+    "length": 431.4782339757064,
+    "name": "generated-1",
+    "seed": 1
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 43.84,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 44.84,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 127.88000000000001,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.291374917
+  },
+  "seed": 1,
+  "track": "gen1",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 21488,
+    "matchable": 21488,
+    "matched": 21488,
+    "observations": 21848,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 5804,
+     "max_us": 23.0,
+     "mean_us": 9.440979761904625,
+     "p50_us": 9.458,
+     "p90_us": 9.791,
+     "p99_us": 10.708,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 399,
+     "failures": 1,
+     "max_us": 139.209,
+     "mean_us": 71.22923501199047,
+     "p50_us": 69.25,
+     "p90_us": 96.333,
+     "p99_us": 127.042
+    },
+    "raceline": {
+     "optimize_s": 0.032493458,
+     "predicted_lap_s": 24.749624089278534
+    },
+    "realtime_factor": 103.70201784804335,
+    "sim_tick": {
+     "count": 116568,
+     "mean_us": 8.229632775583605
+    },
+    "stack_control": {
+     "count": 5828,
+     "max_us": 40448.291999999994,
+     "mean_us": 16.57022544037956,
+     "p50_us": 9.541,
+     "p90_us": 9.875,
+     "p99_us": 10.792
+    },
+    "stack_scan": {
+     "count": 1165,
+     "max_us": 152.958,
+     "mean_us": 32.526454237288135,
+     "p50_us": 8.375,
+     "p90_us": 85.25,
+     "p99_us": 125.70800000000001
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 37.31455425516896,
+   "laps": [
+    37.31455425516896,
+    25.18134542360162,
+    24.80311861435338,
+    24.802205444655968
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 180,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 180,
+    "matched": 180,
+    "position": {
+     "max": 0.00446584662357528,
+     "rms": 0.0016134845939695475,
+     "samples": 180
+    },
+    "time": 39.04
+   },
+   "max_lateral_true": 0.8230541083090819,
+   "name": "stanley/gen2/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 38.54000000000088,
+     "lateral": {
+      "max": 0.09279119157914142,
+      "rms": 0.026730636536298202,
+      "samples": 1927
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1927
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1927
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.035714247027551924,
+      "rms": 0.011056034570236122,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 73.77999999998823,
+     "lateral": {
+      "max": 0.2917324326932471,
+      "rms": 0.0982972673056568,
+      "samples": 3689
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3689
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3689
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 2.7489999999998083,
+     "lateral": {
+      "max": 0.13190278250753767,
+      "rms": 0.08340754886089836,
+      "samples": 138
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 138
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 138
+     }
+    }
+   },
+   "racing_best": 24.802205444655968,
+   "racing_mean": 24.928889827536988,
+   "score": 112.10122373777993,
+   "seed": 1,
+   "sim_time": 116.568,
+   "stopped": true,
+   "total_time": 112.10122373777993,
+   "track": {
+    "length": 391.3894337024835,
+    "name": "generated-2",
+    "seed": 2
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 39.04,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 40.04,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 113.82000000000001,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.138782084
+  },
+  "seed": 1,
+  "track": "gen2",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 10895,
+    "matchable": 10895,
+    "matched": 10895,
+    "observations": 11113,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 3460,
+     "max_us": 21.166999999999998,
+     "mean_us": 9.36349356591361,
+     "p50_us": 9.417,
+     "p90_us": 9.707999999999998,
+     "p99_us": 9.959000000000001,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 242,
+     "failures": 1,
+     "max_us": 118.875,
+     "mean_us": 73.14343426294826,
+     "p50_us": 73.5,
+     "p90_us": 92.625,
+     "p99_us": 118.333
+    },
+    "raceline": {
+     "optimize_s": 0.009252042,
+     "predicted_lap_s": 14.539805454211052
+    },
+    "realtime_factor": 108.47912396049152,
+    "sim_tick": {
+     "count": 69686,
+     "mean_us": 8.00827278536281
+    },
+    "stack_control": {
+     "count": 3484,
+     "max_us": 13296.25,
+     "mean_us": 13.430103663731751,
+     "p50_us": 9.5,
+     "p90_us": 9.75,
+     "p99_us": 10.083
+    },
+    "stack_scan": {
+     "count": 696,
+     "max_us": 124.542,
+     "mean_us": 30.912529160739616,
+     "p50_us": 4.917,
+     "p90_us": 87.292,
+     "p99_us": 109.458
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 21.612475115111017,
+   "laps": [
+    21.612475115111017,
+    14.894379101796957,
+    14.560994621595555,
+    14.56125682685255
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 109,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 109,
+    "matched": 109,
+    "position": {
+     "max": 0.0034341866506937277,
+     "rms": 0.0015682974838579832,
+     "samples": 109
+    },
+    "time": 23.34
+   },
+   "max_lateral_true": 0.8734054730079273,
+   "name": "stanley/gen3/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 22.84000000000493,
+     "lateral": {
+      "max": 0.09085665490493565,
+      "rms": 0.026596671843323365,
+      "samples": 1142
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1142
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1142
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.045219131983106134,
+      "rms": 0.015395072918207676,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 43.01999999999044,
+     "lateral": {
+      "max": 0.39780995408881537,
+      "rms": 0.10797712310208786,
+      "samples": 2151
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2151
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2151
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 2.3269999999998547,
+     "lateral": {
+      "max": 0.13615263280747336,
+      "rms": 0.0837448610922221,
+      "samples": 117
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 117
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 117
+     }
+    }
+   },
+   "racing_best": 14.560994621595555,
+   "racing_mean": 14.67221018341502,
+   "score": 65.62910566535608,
+   "seed": 1,
+   "sim_time": 69.686,
+   "stopped": true,
+   "total_time": 65.62910566535608,
+   "track": {
+    "length": 231.09807810599398,
+    "name": "generated-3",
+    "seed": 3
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 23.34,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 24.34,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 67.36,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 0.649240125
+  },
+  "seed": 1,
+  "track": "gen3",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 19923,
+    "matchable": 19923,
+    "matched": 19923,
+    "observations": 20295,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 6180,
+     "max_us": 20.5,
+     "mean_us": 9.594318409568256,
+     "p50_us": 9.584,
+     "p90_us": 9.875,
+     "p99_us": 11.125,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 415,
+     "failures": 1,
+     "max_us": 159.167,
+     "mean_us": 75.78868604651167,
+     "p50_us": 72.958,
+     "p90_us": 103.5,
+     "p99_us": 145.0
+    },
+    "raceline": {
+     "optimize_s": 0.037200708,
+     "predicted_lap_s": 26.26352843163148
+    },
+    "realtime_factor": 102.16235468619826,
+    "sim_tick": {
+     "count": 124093,
+     "mean_us": 8.343775016899645
+    },
+    "stack_control": {
+     "count": 6204,
+     "max_us": 45519.125,
+     "mean_us": 17.28006955401732,
+     "p50_us": 9.667000000000002,
+     "p90_us": 9.958,
+     "p99_us": 11.292
+    },
+    "stack_scan": {
+     "count": 1240,
+     "max_us": 175.417,
+     "mean_us": 32.92586946011291,
+     "p50_us": 7.333,
+     "p90_us": 87.958,
+     "p99_us": 142.75
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 38.9057123667992,
+   "laps": [
+    38.9057123667992,
+    27.113708669116278,
+    26.264156427838117,
+    26.264120458329828
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 186,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 186,
+    "matched": 186,
+    "position": {
+     "max": 0.0038411331755946656,
+     "rms": 0.0018354278972170309,
+     "samples": 186
+    },
+    "time": 40.62
+   },
+   "max_lateral_true": 0.831502194002833,
+   "name": "stanley/gen4/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 40.1199999999972,
+     "lateral": {
+      "max": 0.10241531297428799,
+      "rms": 0.02741917955806149,
+      "samples": 2006
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2006
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2006
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 5.227497510571896e-05,
+      "rms": 1.8407257681737295e-05,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 78.66000000001154,
+     "lateral": {
+      "max": 0.41298646230454467,
+      "rms": 0.10013139452054279,
+      "samples": 3933
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3933
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3933
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 3.813999999999691,
+     "lateral": {
+      "max": 0.15053931362091622,
+      "rms": 0.10716388027529807,
+      "samples": 191
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 191
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 191
+     }
+    }
+   },
+   "racing_best": 26.264120458329828,
+   "racing_mean": 26.547328518428074,
+   "score": 118.54769792208343,
+   "seed": 1,
+   "sim_time": 124.093,
+   "stopped": true,
+   "total_time": 118.54769792208343,
+   "track": {
+    "length": 407.43554687740397,
+    "name": "generated-4",
+    "seed": 4
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 40.62,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 41.62,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 120.28,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.216064375
+  },
+  "seed": 1,
+  "track": "gen4",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 20193,
+    "matchable": 20193,
+    "matched": 20193,
+    "observations": 20559,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 5860,
+     "max_us": 22.041,
+     "mean_us": 9.521290268736196,
+     "p50_us": 9.5,
+     "p90_us": 9.709,
+     "p99_us": 10.166,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 411,
+     "failures": 1,
+     "max_us": 144.583,
+     "mean_us": 68.23009728506786,
+     "p50_us": 69.5,
+     "p90_us": 91.75,
+     "p99_us": 124.292
+    },
+    "raceline": {
+     "optimize_s": 0.031932875,
+     "predicted_lap_s": 24.420694115491013
+    },
+    "realtime_factor": 103.77859783690715,
+    "sim_tick": {
+     "count": 117691,
+     "mean_us": 8.24385580223619
+    },
+    "stack_control": {
+     "count": 5884,
+     "max_us": 40012.833,
+     "mean_us": 16.508248545303534,
+     "p50_us": 9.584,
+     "p90_us": 9.792,
+     "p99_us": 10.209
+    },
+    "stack_scan": {
+     "count": 1176,
+     "max_us": 147.625,
+     "mean_us": 31.772866888519147,
+     "p50_us": 7.541,
+     "p90_us": 82.875,
+     "p99_us": 117.792
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 38.447154476088606,
+   "laps": [
+    38.447154476088606,
+    25.028629257030566,
+    24.457019688289407,
+    24.45631119922129
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 183,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 183,
+    "matched": 183,
+    "position": {
+     "max": 0.004150401787499542,
+     "rms": 0.0017401516285349046,
+     "samples": 183
+    },
+    "time": 40.18
+   },
+   "max_lateral_true": 0.7953476685811338,
+   "name": "stanley/gen5/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 39.67999999999822,
+     "lateral": {
+      "max": 0.09060917205792773,
+      "rms": 0.027644184724016644,
+      "samples": 1984
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1984
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1984
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.00021132650076040657,
+      "rms": 5.833312458895901e-05,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 72.93999999998422,
+     "lateral": {
+      "max": 0.5100667779800705,
+      "rms": 0.11222347281235255,
+      "samples": 3647
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3647
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3647
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 3.5719999999997176,
+     "lateral": {
+      "max": 0.14594622556691297,
+      "rms": 0.11108706783236971,
+      "samples": 179
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 179
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 179
+     }
+    }
+   },
+   "racing_best": 24.45631119922129,
+   "racing_mean": 24.647320048180422,
+   "score": 112.38911462062987,
+   "seed": 1,
+   "sim_time": 117.691,
+   "stopped": true,
+   "total_time": 112.38911462062987,
+   "track": {
+    "length": 394.5551480479347,
+    "name": "generated-5",
+    "seed": 5
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 40.18,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 41.18,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 114.12,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.159266
+  },
+  "seed": 1,
+  "track": "gen5",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 18696,
+    "matchable": 18696,
+    "matched": 18696,
+    "observations": 19128,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 6646,
+     "max_us": 21.375,
+     "mean_us": 9.532597303370514,
+     "p50_us": 9.542,
+     "p90_us": 9.75,
+     "p99_us": 10.166,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 469,
+     "failures": 1,
+     "max_us": 121.708,
+     "mean_us": 70.62380618556699,
+     "p50_us": 67.958,
+     "p90_us": 89.375,
+     "p99_us": 115.791
+    },
+    "raceline": {
+     "optimize_s": 0.064100625,
+     "predicted_lap_s": 27.826295969011237
+    },
+    "realtime_factor": 101.56783298684218,
+    "sim_tick": {
+     "count": 133408,
+     "mean_us": 8.251757765731233
+    },
+    "stack_control": {
+     "count": 6670,
+     "max_us": 74322.833,
+     "mean_us": 20.875394685774115,
+     "p50_us": 9.625,
+     "p90_us": 9.792,
+     "p99_us": 10.25
+    },
+    "stack_scan": {
+     "count": 1333,
+     "max_us": 131.417,
+     "mean_us": 32.01946153846158,
+     "p50_us": 6.959,
+     "p90_us": 83.334,
+     "p99_us": 113.708
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 44.27365966488413,
+   "laps": [
+    44.27365966488413,
+    28.5324574898913,
+    27.869583415265666,
+    27.87032885767981
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 216,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 216,
+    "matched": 216,
+    "position": {
+     "max": 0.00436189853431795,
+     "rms": 0.0018453921381501796,
+     "samples": 216
+    },
+    "time": 46.0
+   },
+   "max_lateral_true": 0.8150706443411571,
+   "name": "stanley/gen6/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 45.49999999998466,
+     "lateral": {
+      "max": 0.10287308887961202,
+      "rms": 0.023349740487210856,
+      "samples": 2275
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2275
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2275
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.01598643649972118,
+      "rms": 0.004101860048215715,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 83.2600000000335,
+     "lateral": {
+      "max": 0.22181406190916897,
+      "rms": 0.09997098160831838,
+      "samples": 4163
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4163
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4163
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 3.148999999999764,
+     "lateral": {
+      "max": 0.08474148855381408,
+      "rms": 0.055935383925986105,
+      "samples": 158
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 158
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 158
+     }
+    }
+   },
+   "racing_best": 27.869583415265666,
+   "racing_mean": 28.090789920945593,
+   "score": 128.5460294277209,
+   "seed": 1,
+   "sim_time": 133.40800000000002,
+   "stopped": true,
+   "total_time": 128.5460294277209,
+   "track": {
+    "length": 486.88187953833074,
+    "name": "generated-6",
+    "seed": 6
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 46.0,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 47.0,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 130.26,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.3191775
+  },
+  "seed": 1,
+  "track": "gen6",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 22905,
+    "matchable": 22905,
+    "matched": 22905,
+    "observations": 23295,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 6532,
+     "max_us": 29.084,
+     "mean_us": 9.599592352852385,
+     "p50_us": 9.541,
+     "p90_us": 10.084,
+     "p99_us": 11.083,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 444,
+     "failures": 1,
+     "max_us": 149.917,
+     "mean_us": 72.0527978947369,
+     "p50_us": 69.75,
+     "p90_us": 103.917,
+     "p99_us": 133.208
+    },
+    "raceline": {
+     "optimize_s": 0.03494275,
+     "predicted_lap_s": 27.907643410438876
+    },
+    "realtime_factor": 102.29027958228593,
+    "sim_tick": {
+     "count": 131122,
+     "mean_us": 8.372089825205205
+    },
+    "stack_control": {
+     "count": 6556,
+     "max_us": 43408.666,
+     "mean_us": 16.390039298035354,
+     "p50_us": 9.625,
+     "p90_us": 10.167,
+     "p99_us": 11.167
+    },
+    "stack_scan": {
+     "count": 1310,
+     "max_us": 153.5,
+     "mean_us": 32.74359039759952,
+     "p50_us": 8.083,
+     "p90_us": 87.667,
+     "p99_us": 125.08300000000001
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 41.729886245383675,
+   "laps": [
+    41.729886245383675,
+    28.806587687175615,
+    27.868531130511954,
+    27.868403678711914
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 195,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 195,
+    "matched": 195,
+    "position": {
+     "max": 0.004892612959500288,
+     "rms": 0.0017764492935524675,
+     "samples": 195
+    },
+    "time": 43.46
+   },
+   "max_lateral_true": 0.8197695500040599,
+   "name": "stanley/gen7/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 42.95999999999058,
+     "lateral": {
+      "max": 0.09391916194578272,
+      "rms": 0.03053392039063738,
+      "samples": 2148
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2148
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2148
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 4.4617416582585786e-05,
+      "rms": 1.3569649203986552e-05,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 83.54000000003484,
+     "lateral": {
+      "max": 0.5294433099757958,
+      "rms": 0.12092171575116564,
+      "samples": 4177
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4177
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4177
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 3.122999999999767,
+     "lateral": {
+      "max": 0.06111629268910764,
+      "rms": 0.03948042246312601,
+      "samples": 157
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 157
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 157
+     }
+    }
+   },
+   "racing_best": 27.868403678711914,
+   "racing_mean": 28.18117416546649,
+   "score": 126.27340874178316,
+   "seed": 1,
+   "sim_time": 131.122,
+   "stopped": true,
+   "total_time": 126.27340874178316,
+   "track": {
+    "length": 405.2352633764238,
+    "name": "generated-7",
+    "seed": 7
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 43.46,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 44.46,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 128.0,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.303730917
+  },
+  "seed": 1,
+  "track": "gen7",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 16296,
+    "matchable": 16296,
+    "matched": 16296,
+    "observations": 16538,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 3987,
+     "max_us": 24.125,
+     "mean_us": 9.604915582822015,
+     "p50_us": 9.542,
+     "p90_us": 10.5,
+     "p99_us": 10.708,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 279,
+     "failures": 1,
+     "max_us": 142.083,
+     "mean_us": 70.64722972972977,
+     "p50_us": 69.541,
+     "p90_us": 103.792,
+     "p99_us": 136.958
+    },
+    "raceline": {
+     "optimize_s": 0.011777542,
+     "predicted_lap_s": 16.647815163112035
+    },
+    "realtime_factor": 105.00574807502323,
+    "sim_tick": {
+     "count": 80232,
+     "mean_us": 8.260325897378618
+    },
+    "stack_control": {
+     "count": 4011,
+     "max_us": 16291.125,
+     "mean_us": 13.867068797267386,
+     "p50_us": 9.625,
+     "p90_us": 10.583,
+     "p99_us": 10.792
+    },
+    "stack_scan": {
+     "count": 801,
+     "max_us": 144.917,
+     "mean_us": 31.532813186813183,
+     "p50_us": 6.584,
+     "p90_us": 86.166,
+     "p99_us": 129.25
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 25.32650385855384,
+   "laps": [
+    25.32650385855384,
+    16.908618911304288,
+    16.64350261978791,
+    16.643351421239508
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 121,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 121,
+    "matched": 121,
+    "position": {
+     "max": 0.005037146458100635,
+     "rms": 0.001490304351230689,
+     "samples": 121
+    },
+    "time": 27.04
+   },
+   "max_lateral_true": 0.7923110636175027,
+   "name": "stanley/gen8/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 26.540000000009453,
+     "lateral": {
+      "max": 0.08551889243676589,
+      "rms": 0.028441075904092117,
+      "samples": 1327
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1327
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 1327
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.040849028165644036,
+      "rms": 0.01204496665761394,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 49.199999999976036,
+     "lateral": {
+      "max": 0.4194355837428615,
+      "rms": 0.10854831477468992,
+      "samples": 2460
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2460
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2460
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 2.9929999999997814,
+     "lateral": {
+      "max": 0.15840319647596598,
+      "rms": 0.12948331492735177,
+      "samples": 150
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 150
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 150
+     }
+    }
+   },
+   "racing_best": 16.643351421239508,
+   "racing_mean": 16.731824317443902,
+   "score": 75.52197681088555,
+   "seed": 1,
+   "sim_time": 80.232,
+   "stopped": true,
+   "total_time": 75.52197681088555,
+   "track": {
+    "length": 253.37329879515966,
+    "name": "generated-8",
+    "seed": 8
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 27.04,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 28.04,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 77.24,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 0.780804875
+  },
+  "seed": 1,
+  "track": "gen8",
+  "variant": "stanley"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 9407,
+    "matchable": 9407,
+    "matched": 9407,
+    "observations": 9553,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 2577,
+     "max_us": 17.625,
+     "mean_us": 9.708386507936485,
+     "p50_us": 9.584,
+     "p90_us": 10.542,
+     "p99_us": 10.875,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 176,
+     "failures": 1,
+     "max_us": 160.25,
+     "mean_us": 87.6345989010989,
+     "p50_us": 78.75,
+     "p90_us": 126.83400000000002,
+     "p99_us": 152.125
+    },
+    "raceline": {
+     "optimize_s": 0.003934917,
+     "predicted_lap_s": 10.235426016478012
+    },
+    "realtime_factor": 105.67029238925265,
+    "sim_tick": {
+     "count": 52028,
+     "mean_us": 8.226176932900856
+    },
+    "stack_control": {
+     "count": 2601,
+     "max_us": 6461.625,
+     "mean_us": 12.707937500000089,
+     "p50_us": 9.667000000000002,
+     "p90_us": 10.625,
+     "p99_us": 11.0
+    },
+    "stack_scan": {
+     "count": 519,
+     "max_us": 173.333,
+     "mean_us": 35.89360039370086,
+     "p50_us": 4.625,
+     "p90_us": 108.208,
+     "p99_us": 145.208
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 14.992502390340768,
+   "laps": [
+    14.992502390340768,
+    10.971777332533701,
+    10.26988690948886,
+    10.276175979638808
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 73,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 73,
+    "matched": 73,
+    "position": {
+     "max": 0.003817306132353995,
+     "rms": 0.001562167614784355,
+     "samples": 73
+    },
+    "time": 16.72
+   },
+   "max_lateral_true": 0.7278617049557964,
    "name": "stanley/oval/s1",
    "penalties": {
     "cones_hit": 0,
@@ -3933,28 +3933,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 16.79999999999755,
+     "duration": 16.21999999999684,
      "lateral": {
-      "max": 0.09377253564203364,
-      "rms": 0.027941475193845645,
-      "samples": 840
+      "max": 0.06964927380686671,
+      "rms": 0.02655211757619394,
+      "samples": 811
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 840
+      "samples": 811
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 840
+      "samples": 811
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.0001292082447733043,
-      "rms": 5.337039020965148e-05,
+      "max": 0.00027330528864267026,
+      "rms": 6.99215339172085e-05,
       "samples": 50
      },
      "position": {
@@ -3971,8 +3971,8 @@
     "racing": {
      "duration": 30.520000000014317,
      "lateral": {
-      "max": 0.5485999113244666,
-      "rms": 0.10740136112151014,
+      "max": 0.5482612589264331,
+      "rms": 0.10735233178929768,
       "samples": 1526
      },
      "position": {
@@ -4005,31 +4005,31 @@
      }
     },
     "stopping": {
-     "duration": 2.0759999999998824,
+     "duration": 3.7889999999996937,
      "lateral": {
-      "max": 0.06461925761385635,
-      "rms": 0.04016779485940461,
-      "samples": 104
+      "max": 0.10670337953582841,
+      "rms": 0.07763656107064547,
+      "samples": 190
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 104
+      "samples": 190
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 104
+      "samples": 190
      }
     }
    },
-   "racing_best": 10.269644409218461,
-   "racing_mean": 10.507314260502394,
-   "score": 47.09283468253673,
+   "racing_best": 10.26988690948886,
+   "racing_mean": 10.50594674055379,
+   "score": 46.510342612002134,
    "seed": 1,
-   "sim_time": 50.895,
+   "sim_time": 52.028,
    "stopped": true,
-   "total_time": 47.09283468253673,
+   "total_time": 46.510342612002134,
    "track": {
     "length": 155.39094628522705,
     "name": "oval",
@@ -4045,19 +4045,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 17.3,
+     "time": 16.72,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 18.3,
+     "time": 17.72,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 48.82,
+     "time": 48.24,
      "to": "stopping"
     }
    ],
@@ -4070,17 +4070,17 @@
  {
   "result": {
    "association": {
-    "correct": 24715,
-    "matchable": 24715,
-    "matched": 24715,
-    "observations": 25121,
+    "correct": 24230,
+    "matchable": 24230,
+    "matched": 24230,
+    "observations": 24636,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6804,
+     "count": 6634,
      "max_us": 38.334,
      "mean_us": 18.957430335097012,
      "p50_us": 18.541999999999998,
@@ -4089,7 +4089,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 507,
+     "count": 471,
      "failures": 1,
      "max_us": 149.042,
      "mean_us": 75.28196844181457,
@@ -4099,15 +4099,15 @@
     },
     "raceline": {
      "optimize_s": 0.040637459,
-     "predicted_lap_s": 27.860512974001914
+     "predicted_lap_s": 27.863407609814228
     },
     "realtime_factor": 95.16346727584386,
     "sim_tick": {
-     "count": 136580,
+     "count": 133179,
      "mean_us": 8.557037106449705
     },
     "stack_control": {
-     "count": 6829,
+     "count": 6658,
      "max_us": 49689.5,
      "mean_us": 26.410438424367204,
      "p50_us": 18.625,
@@ -4115,7 +4115,7 @@
      "p99_us": 24.416
     },
     "stack_scan": {
-     "count": 1365,
+     "count": 1331,
      "max_us": 158.334,
      "mean_us": 35.921595604395556,
      "p50_us": 9.415999999999999,
@@ -4125,13 +4125,13 @@
    },
    "dnf_reason": "",
    "error": "",
-   "final_state": "finished",
-   "lap1": 48.12192304687131,
+   "final_state": "stopping",
+   "lap1": 44.49558629711552,
    "laps": [
-    48.12192304687131,
-    28.255691388647676,
-    27.969273634205095,
-    27.969902933317968
+    44.49558629711552,
+    28.300253379378596,
+    27.972533632908778,
+    27.97277789114017
    ],
    "laps_target": 4,
    "map": {
@@ -4144,61 +4144,43 @@
     "landmarks": 203,
     "matched": 203,
     "position": {
-     "max": 0.0037237736051753535,
-     "rms": 0.0016193570800426321,
+     "max": 0.005611544639320789,
+     "rms": 0.0016360731854692008,
      "samples": 203
     },
-    "time": 49.84
+    "time": 46.22
    },
-   "max_lateral_true": 0.8501978266464291,
+   "max_lateral_true": 1.0659494838880863,
    "name": "pure_pursuit/gen1/s1",
    "penalties": {
-    "cones_hit": 0,
+    "cones_hit": 1,
     "off_course": 0,
-    "seconds": 0.0
+    "seconds": 2.0
    },
    "phases": {
     "exploring": {
-     "duration": 49.33999999997571,
+     "duration": 45.71999999998415,
      "lateral": {
-      "max": 0.09771043417783636,
-      "rms": 0.027892835568739244,
-      "samples": 2467
+      "max": 0.08762548840834683,
+      "rms": 0.027716081660015247,
+      "samples": 2286
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2467
+      "samples": 2286
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2467
-     }
-    },
-    "finished": {
-     "duration": 0.001,
-     "lateral": {
-      "max": 0.009896610164365906,
-      "rms": 0.009896610164365906,
-      "samples": 1
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 1
+      "samples": 2286
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.04900459607488151,
-      "rms": 0.015821888421079285,
+      "max": 0.043659360280788505,
+      "rms": 0.012648611158549022,
       "samples": 50
      },
      "position": {
@@ -4213,21 +4195,21 @@
      }
     },
     "racing": {
-     "duration": 83.20000000003321,
+     "duration": 83.2400000000334,
      "lateral": {
-      "max": 0.5270824979642762,
-      "rms": 0.11036195045328913,
-      "samples": 4160
+      "max": 0.3912956640815695,
+      "rms": 0.1080320934975854,
+      "samples": 4162
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 4160
+      "samples": 4162
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 4160
+      "samples": 4162
      }
     },
     "staged": {
@@ -4249,31 +4231,31 @@
      }
     },
     "stopping": {
-     "duration": 2.5399999999998313,
+     "duration": 2.7199999999998115,
      "lateral": {
-      "max": 0.2535505136081741,
-      "rms": 0.10499987984714648,
-      "samples": 127
+      "max": 0.41865007346029504,
+      "rms": 0.17134791701577853,
+      "samples": 136
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 127
+      "samples": 136
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 127
+      "samples": 136
      }
     }
    },
-   "racing_best": 27.969273634205095,
-   "racing_mean": 28.064955985390245,
-   "score": 132.31679100304206,
+   "racing_best": 27.972533632908778,
+   "racing_mean": 28.081854967809182,
+   "score": 130.74115120054307,
    "seed": 1,
-   "sim_time": 136.58,
+   "sim_time": 133.179,
    "stopped": true,
-   "total_time": 132.31679100304206,
+   "total_time": 128.74115120054307,
    "track": {
     "length": 431.4782339757064,
     "name": "generated-1",
@@ -4289,26 +4271,20 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 49.84,
+     "time": 46.22,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 50.84,
+     "time": 47.22,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 134.04,
+     "time": 130.46,
      "to": "stopping"
-    },
-    {
-     "from": "stopping",
-     "reason": "stopped",
-     "time": 136.58,
-     "to": "finished"
     }
    ],
    "wall_time": 1.435214625
@@ -4320,17 +4296,17 @@
  {
   "result": {
    "association": {
-    "correct": 22077,
-    "matchable": 22077,
-    "matched": 22077,
-    "observations": 22437,
+    "correct": 21778,
+    "matchable": 21778,
+    "matched": 21778,
+    "observations": 22138,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6022,
+     "count": 5910,
      "max_us": 41.583,
      "mean_us": 18.821804882098938,
      "p50_us": 18.5,
@@ -4339,7 +4315,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 444,
+     "count": 419,
      "failures": 1,
      "max_us": 141.958,
      "mean_us": 73.3746936936937,
@@ -4349,15 +4325,15 @@
     },
     "raceline": {
      "optimize_s": 0.033550583,
-     "predicted_lap_s": 24.749981970460013
+     "predicted_lap_s": 24.750874541559547
     },
     "realtime_factor": 95.96414557823738,
     "sim_tick": {
-     "count": 120924,
+     "count": 118699,
      "mean_us": 8.5047335185723
     },
     "stack_control": {
-     "count": 6046,
+     "count": 5934,
      "max_us": 41479.666,
      "mean_us": 25.96898809130039,
      "p50_us": 18.541999999999998,
@@ -4365,7 +4341,7 @@
      "p99_us": 24.833000000000002
     },
     "stack_scan": {
-     "count": 1208,
+     "count": 1186,
      "max_us": 154.75,
      "mean_us": 34.4938261589404,
      "p50_us": 8.833,
@@ -4376,12 +4352,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 41.80357835741172,
+   "lap1": 39.274363817512565,
    "laps": [
-    41.80357835741172,
-    25.126918557524995,
-    24.85450048298263,
-    24.853842151439636
+    39.274363817512565,
+    25.21844968675377,
+    24.855127095776183,
+    24.855229932177508
    ],
    "laps_target": 4,
    "map": {
@@ -4394,43 +4370,43 @@
     "landmarks": 180,
     "matched": 180,
     "position": {
-     "max": 0.003532730129073629,
-     "rms": 0.0014835878320367405,
+     "max": 0.003843840214240437,
+     "rms": 0.0015635462277406777,
      "samples": 180
     },
-    "time": 43.52
+    "time": 41.0
    },
-   "max_lateral_true": 0.8425401639007649,
+   "max_lateral_true": 1.1545220725296912,
    "name": "pure_pursuit/gen2/s1",
    "penalties": {
-    "cones_hit": 0,
+    "cones_hit": 2,
     "off_course": 0,
-    "seconds": 0.0
+    "seconds": 4.0
    },
    "phases": {
     "exploring": {
-     "duration": 43.01999999999044,
+     "duration": 40.49999999999631,
      "lateral": {
-      "max": 0.107645797413426,
-      "rms": 0.027242181886123363,
-      "samples": 2151
+      "max": 0.0907279994161253,
+      "rms": 0.0265921735437465,
+      "samples": 2025
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2151
+      "samples": 2025
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2151
+      "samples": 2025
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.038544713863184775,
-      "rms": 0.01270513150567251,
+      "max": 0.040736454513963155,
+      "rms": 0.010876474059690215,
       "samples": 50
      },
      "position": {
@@ -4445,21 +4421,21 @@
      }
     },
     "racing": {
-     "duration": 73.83999999998852,
+     "duration": 73.9199999999889,
      "lateral": {
-      "max": 0.5144009713100061,
-      "rms": 0.11013791952863466,
-      "samples": 3692
+      "max": 0.32918914789228715,
+      "rms": 0.10610555684806543,
+      "samples": 3696
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 3692
+      "samples": 3696
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 3692
+      "samples": 3696
      }
     },
     "staged": {
@@ -4481,31 +4457,31 @@
      }
     },
     "stopping": {
-     "duration": 2.5649999999998285,
+     "duration": 2.779999999999805,
      "lateral": {
-      "max": 0.27935654251748626,
-      "rms": 0.11449182149564736,
-      "samples": 129
+      "max": 0.5453839580938862,
+      "rms": 0.22802209568451995,
+      "samples": 139
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 129
+      "samples": 139
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 129
+      "samples": 139
      }
     }
    },
-   "racing_best": 24.853842151439636,
-   "racing_mean": 24.945087063982424,
-   "score": 116.63883954935899,
+   "racing_best": 24.855127095776183,
+   "racing_mean": 24.976268904902486,
+   "score": 118.20317053222003,
    "seed": 1,
-   "sim_time": 120.924,
+   "sim_time": 118.699,
    "stopped": true,
-   "total_time": 116.63883954935899,
+   "total_time": 114.20317053222003,
    "track": {
     "length": 391.3894337024835,
     "name": "generated-2",
@@ -4521,19 +4497,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 43.52,
+     "time": 41.0,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 44.52,
+     "time": 42.0,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 118.36,
+     "time": 115.92,
      "to": "stopping"
     }
    ],
@@ -4546,17 +4522,17 @@
  {
   "result": {
    "association": {
-    "correct": 11208,
-    "matchable": 11208,
-    "matched": 11208,
-    "observations": 11426,
+    "correct": 11046,
+    "matchable": 11046,
+    "matched": 11046,
+    "observations": 11264,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 3566,
+     "count": 3505,
      "max_us": 27.625,
      "mean_us": 18.377540100953645,
      "p50_us": 18.375,
@@ -4565,7 +4541,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 265,
+     "count": 250,
      "failures": 1,
      "max_us": 120.875,
      "mean_us": 74.58289433962263,
@@ -4575,15 +4551,15 @@
     },
     "raceline": {
      "optimize_s": 0.009194125,
-     "predicted_lap_s": 14.540658013522965
+     "predicted_lap_s": 14.539733168585965
     },
     "realtime_factor": 102.32235276987716,
     "sim_tick": {
-     "count": 71809,
+     "count": 70588,
      "mean_us": 8.102555933103844
     },
     "stack_control": {
-     "count": 3590,
+     "count": 3529,
      "max_us": 13252.708,
      "mean_us": 22.292601114206185,
      "p50_us": 18.459,
@@ -4591,7 +4567,7 @@
      "p99_us": 22.041
     },
     "stack_scan": {
-     "count": 717,
+     "count": 705,
      "max_us": 126.625,
      "mean_us": 32.45281032078104,
      "p50_us": 4.917,
@@ -4602,12 +4578,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 23.847282865455504,
+   "lap1": 22.418390643022573,
    "laps": [
-    23.847282865455504,
-    14.801207558954431,
-    14.59179518318549,
-    14.592428107238511
+    22.418390643022573,
+    14.92297451505079,
+    14.591853223794374,
+    14.5919278916395
    ],
    "laps_target": 4,
    "map": {
@@ -4620,13 +4596,13 @@
     "landmarks": 109,
     "matched": 109,
     "position": {
-     "max": 0.0035144129468493756,
-     "rms": 0.0017073633225653053,
+     "max": 0.0031641923998072252,
+     "rms": 0.0016175185940985844,
      "samples": 109
     },
-    "time": 25.580000000000002
+    "time": 24.14
    },
-   "max_lateral_true": 0.8754608691979194,
+   "max_lateral_true": 0.935881943671872,
    "name": "pure_pursuit/gen3/s1",
    "penalties": {
     "cones_hit": 0,
@@ -4635,28 +4611,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 25.08000000000767,
+     "duration": 23.64000000000591,
      "lateral": {
-      "max": 0.0939839708957304,
-      "rms": 0.02638549348817569,
-      "samples": 1254
+      "max": 0.08911902898506646,
+      "rms": 0.026485467272678,
+      "samples": 1182
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1254
+      "samples": 1182
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1254
+      "samples": 1182
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.05776164822079282,
-      "rms": 0.020465899067724978,
+      "max": 0.04537513318101465,
+      "rms": 0.014908262463412968,
       "samples": 50
      },
      "position": {
@@ -4671,21 +4647,21 @@
      }
     },
     "racing": {
-     "duration": 42.97999999999053,
+     "duration": 43.09999999999025,
      "lateral": {
-      "max": 0.638634885532909,
-      "rms": 0.11014112455800065,
-      "samples": 2149
+      "max": 0.42355409195563226,
+      "rms": 0.10056499736422143,
+      "samples": 2155
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2149
+      "samples": 2155
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2149
+      "samples": 2155
      }
     },
     "staged": {
@@ -4707,31 +4683,31 @@
      }
     },
     "stopping": {
-     "duration": 2.249999999999863,
+     "duration": 2.3489999999998523,
      "lateral": {
-      "max": 0.23606692480340766,
-      "rms": 0.1064155944896868,
-      "samples": 113
+      "max": 0.295773037041649,
+      "rms": 0.13174601460433155,
+      "samples": 118
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 113
+      "samples": 118
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 113
+      "samples": 118
      }
     }
    },
-   "racing_best": 14.59179518318549,
-   "racing_mean": 14.661810283126144,
-   "score": 67.83271371483394,
+   "racing_best": 14.591853223794374,
+   "racing_mean": 14.702251876828221,
+   "score": 66.52514627350723,
    "seed": 1,
-   "sim_time": 71.809,
+   "sim_time": 70.58800000000001,
    "stopped": true,
-   "total_time": 67.83271371483394,
+   "total_time": 66.52514627350723,
    "track": {
     "length": 231.09807810599398,
     "name": "generated-3",
@@ -4747,19 +4723,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 25.580000000000002,
+     "time": 24.14,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 26.580000000000002,
+     "time": 25.14,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 69.56,
+     "time": 68.24,
      "to": "stopping"
     }
    ],
@@ -4772,17 +4748,17 @@
  {
   "result": {
    "association": {
-    "correct": 20390,
-    "matchable": 20390,
-    "matched": 20390,
-    "observations": 20762,
+    "correct": 20190,
+    "matchable": 20190,
+    "matched": 20190,
+    "observations": 20562,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6352,
+     "count": 6285,
      "max_us": 43.541999999999994,
      "mean_us": 21.258238664987253,
      "p50_us": 20.417,
@@ -4791,7 +4767,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 461,
+     "count": 434,
      "failures": 1,
      "max_us": 155.75,
      "mean_us": 84.82149674620395,
@@ -4801,15 +4777,15 @@
     },
     "raceline": {
      "optimize_s": 0.04606375,
-     "predicted_lap_s": 26.262629496905685
+     "predicted_lap_s": 26.264254258773484
     },
     "realtime_factor": 84.45669108701351,
     "sim_tick": {
-     "count": 127532,
+     "count": 126188,
      "mean_us": 9.642174089635423
     },
     "stack_control": {
-     "count": 6376,
+     "count": 6309,
      "max_us": 55446.625,
      "mean_us": 30.305120922208378,
      "p50_us": 20.5,
@@ -4817,7 +4793,7 @@
      "p99_us": 29.458000000000002
     },
     "stack_scan": {
-     "count": 1274,
+     "count": 1261,
      "max_us": 189.667,
      "mean_us": 38.66613108320264,
      "p50_us": 9.084,
@@ -4828,12 +4804,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 43.48490952686734,
+   "lap1": 40.76835741889787,
    "laps": [
-    43.48490952686734,
-    27.165289024480494,
-    26.328890127311894,
-    26.3289203206251
+    40.76835741889787,
+    27.17929961913714,
+    26.331712013196594,
+    26.33056252734329
    ],
    "laps_target": 4,
    "map": {
@@ -4846,13 +4822,13 @@
     "landmarks": 186,
     "matched": 186,
     "position": {
-     "max": 0.005090733368055868,
-     "rms": 0.0017331799510623147,
+     "max": 0.004002510162925684,
+     "rms": 0.0017272766617713923,
      "samples": 186
     },
-    "time": 45.2
+    "time": 42.5
    },
-   "max_lateral_true": 0.8765815508846877,
+   "max_lateral_true": 0.8782487756427848,
    "name": "pure_pursuit/gen4/s1",
    "penalties": {
     "cones_hit": 0,
@@ -4861,28 +4837,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 44.699999999986524,
+     "duration": 41.999999999992816,
      "lateral": {
-      "max": 0.10166397812160807,
-      "rms": 0.027802640136138444,
-      "samples": 2235
+      "max": 0.09795577453708834,
+      "rms": 0.027115776359441943,
+      "samples": 2100
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2235
+      "samples": 2100
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2235
+      "samples": 2100
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 5.808976338247764e-05,
-      "rms": 2.7535058600986337e-05,
+      "max": 3.3484341270291276e-05,
+      "rms": 1.566704915408386e-05,
       "samples": 50
      },
      "position": {
@@ -4899,8 +4875,8 @@
     "racing": {
      "duration": 78.8400000000124,
      "lateral": {
-      "max": 0.4170763314404667,
-      "rms": 0.1047906251921585,
+      "max": 0.4158421445283187,
+      "rms": 0.10482679427919753,
       "samples": 3942
      },
      "position": {
@@ -4933,31 +4909,31 @@
      }
     },
     "stopping": {
-     "duration": 2.4929999999998365,
+     "duration": 3.848999999999687,
      "lateral": {
-      "max": 0.1030330049845692,
-      "rms": 0.06057694261096811,
-      "samples": 125
+      "max": 0.11055718107225579,
+      "rms": 0.04843667570527299,
+      "samples": 193
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 125
+      "samples": 193
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 125
+      "samples": 193
      }
     }
    },
-   "racing_best": 26.328890127311894,
-   "racing_mean": 26.60769982413916,
-   "score": 123.30800899928484,
+   "racing_best": 26.33056252734329,
+   "racing_mean": 26.613858053225673,
+   "score": 120.60993157857489,
    "seed": 1,
-   "sim_time": 127.532,
+   "sim_time": 126.188,
    "stopped": true,
-   "total_time": 123.30800899928484,
+   "total_time": 120.60993157857489,
    "track": {
     "length": 407.43554687740397,
     "name": "generated-4",
@@ -4973,19 +4949,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 45.2,
+     "time": 42.5,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 46.2,
+     "time": 43.5,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 125.04,
+     "time": 122.34,
      "to": "stopping"
     }
    ],
@@ -4998,17 +4974,17 @@
  {
   "result": {
    "association": {
-    "correct": 21196,
-    "matchable": 21196,
-    "matched": 21196,
-    "observations": 21562,
+    "correct": 20606,
+    "matchable": 20606,
+    "matched": 20606,
+    "observations": 20972,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 6178,
+     "count": 5986,
      "max_us": 53.875,
      "mean_us": 21.418388960828636,
      "p50_us": 20.625,
@@ -5017,7 +4993,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 475,
+     "count": 434,
      "failures": 1,
      "max_us": 179.33399999999997,
      "mean_us": 85.44831157894738,
@@ -5027,15 +5003,15 @@
     },
     "raceline": {
      "optimize_s": 0.044092667,
-     "predicted_lap_s": 24.425392524613873
+     "predicted_lap_s": 24.424688883118208
     },
     "realtime_factor": 83.72432519409065,
     "sim_tick": {
-     "count": 124053,
+     "count": 120212,
      "mean_us": 9.70699824268437
     },
     "stack_control": {
-     "count": 6202,
+     "count": 6010,
      "max_us": 53958.875,
      "mean_us": 30.531135601419006,
      "p50_us": 20.708,
@@ -5043,7 +5019,7 @@
      "p99_us": 30.292
     },
     "stack_scan": {
-     "count": 1240,
+     "count": 1201,
      "max_us": 186.667,
      "mean_us": 40.933765322580584,
      "p50_us": 9.125,
@@ -5054,12 +5030,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 44.865743547254475,
+   "lap1": 40.73787745349809,
    "laps": [
-    44.865743547254475,
-    25.157643714120447,
-    24.511506880780928,
-    24.513709057461284
+    40.73787745349809,
+    25.14215644950491,
+    24.5113466278861,
+    24.50952261395966
    ],
    "laps_target": 4,
    "map": {
@@ -5072,13 +5048,13 @@
     "landmarks": 183,
     "matched": 183,
     "position": {
-     "max": 0.003653936957847555,
-     "rms": 0.001650073784709716,
+     "max": 0.003923767109204749,
+     "rms": 0.0016732814150990964,
      "samples": 183
     },
-    "time": 46.58
+    "time": 42.46
    },
-   "max_lateral_true": 1.1511051750924957,
+   "max_lateral_true": 1.1480987802229905,
    "name": "pure_pursuit/gen5/s1",
    "penalties": {
     "cones_hit": 3,
@@ -5087,10 +5063,462 @@
    },
    "phases": {
     "exploring": {
+     "duration": 41.95999999999291,
+     "lateral": {
+      "max": 0.08675015400219964,
+      "rms": 0.02740529609429255,
+      "samples": 2098
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2098
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2098
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.00015229318540479594,
+      "rms": 4.250619152234063e-05,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 73.15999999998527,
+     "lateral": {
+      "max": 0.5042062333123108,
+      "rms": 0.15299871777154347,
+      "samples": 3658
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3658
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 3658
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 3.5929999999997153,
+     "lateral": {
+      "max": 0.2219956401978947,
+      "rms": 0.0904335063849596,
+      "samples": 180
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 180
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 180
+     }
+    }
+   },
+   "racing_best": 24.50952261395966,
+   "racing_mean": 24.721008563783556,
+   "score": 120.90090314484877,
+   "seed": 1,
+   "sim_time": 120.212,
+   "stopped": true,
+   "total_time": 114.90090314484877,
+   "track": {
+    "length": 394.5551480479347,
+    "name": "generated-5",
+    "seed": 5
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 42.46,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 43.46,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 116.62,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.481684083
+  },
+  "seed": 1,
+  "track": "gen5",
+  "variant": "pure_pursuit"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 19035,
+    "matchable": 19035,
+    "matched": 19035,
+    "observations": 19467,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 6764,
+     "max_us": 40.625,
+     "mean_us": 21.09962700781797,
+     "p50_us": 20.5,
+     "p90_us": 22.666,
+     "p99_us": 24.375,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 488,
+     "failures": 1,
+     "max_us": 545.5,
+     "mean_us": 88.3909489194498,
+     "p50_us": 84.5,
+     "p90_us": 114.625,
+     "p99_us": 160.041
+    },
+    "raceline": {
+     "optimize_s": 0.07414725,
+     "predicted_lap_s": 27.82508662847449
+    },
+    "realtime_factor": 84.16076501993535,
+    "sim_tick": {
+     "count": 135766,
+     "mean_us": 9.545735618658286
+    },
+    "stack_control": {
+     "count": 6788,
+     "max_us": 85617.708,
+     "mean_us": 33.45662289276142,
+     "p50_us": 20.583,
+     "p90_us": 22.75,
+     "p99_us": 24.625
+    },
+    "stack_scan": {
+     "count": 1357,
+     "max_us": 564.7080000000001,
+     "mean_us": 39.510998582565556,
+     "p50_us": 8.0,
+     "p90_us": 102.792,
+     "p99_us": 154.125
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 46.17949786504536,
+   "laps": [
+    46.17949786504536,
+    28.58003475123671,
+    27.91451889409636,
+    27.91374821355501
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 216,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 216,
+    "matched": 216,
+    "position": {
+     "max": 0.004041849057990649,
+     "rms": 0.0018235191758482808,
+     "samples": 216
+    },
+    "time": 47.9
+   },
+   "max_lateral_true": 1.0057203871807836,
+   "name": "pure_pursuit/gen6/s1",
+   "penalties": {
+    "cones_hit": 2,
+    "off_course": 0,
+    "seconds": 4.0
+   },
+   "phases": {
+    "exploring": {
+     "duration": 47.39999999998023,
+     "lateral": {
+      "max": 0.09370567811388261,
+      "rms": 0.02345163776580816,
+      "samples": 2370
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2370
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 2370
+     }
+    },
+    "map_finalized": {
+     "duration": 1.0000000000000007,
+     "lateral": {
+      "max": 0.013502357899053985,
+      "rms": 0.0038216275421726945,
+      "samples": 50
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 50
+     }
+    },
+    "racing": {
+     "duration": 83.42000000003426,
+     "lateral": {
+      "max": 0.40477297657631295,
+      "rms": 0.11968385011569192,
+      "samples": 4171
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4171
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 4171
+     }
+    },
+    "staged": {
+     "duration": 0.4990000000000004,
+     "lateral": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 12
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 24
+     }
+    },
+    "stopping": {
+     "duration": 3.4469999999997314,
+     "lateral": {
+      "max": 0.11946502760322364,
+      "rms": 0.055657680303213414,
+      "samples": 173
+     },
+     "position": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 173
+     },
+     "yaw": {
+      "max": 0.0,
+      "rms": 0.0,
+      "samples": 173
+     }
+    }
+   },
+   "racing_best": 27.91374821355501,
+   "racing_mean": 28.13610061962936,
+   "score": 134.58779972393344,
+   "seed": 1,
+   "sim_time": 135.766,
+   "stopped": true,
+   "total_time": 130.58779972393344,
+   "track": {
+    "length": 486.88187953833074,
+    "name": "generated-6",
+    "seed": 6
+   },
+   "transitions": [
+    {
+     "from": "staged",
+     "reason": "go",
+     "time": 0.5,
+     "to": "exploring"
+    },
+    {
+     "from": "exploring",
+     "reason": "lap 1 closed, track model built",
+     "time": 47.9,
+     "to": "map_finalized"
+    },
+    {
+     "from": "map_finalized",
+     "reason": "raceline ready",
+     "time": 48.9,
+     "to": "racing"
+    },
+    {
+     "from": "racing",
+     "reason": "4 laps completed",
+     "time": 132.32,
+     "to": "stopping"
+    }
+   ],
+   "wall_time": 1.677622583
+  },
+  "seed": 1,
+  "track": "gen6",
+  "variant": "pure_pursuit"
+ },
+ {
+  "result": {
+   "association": {
+    "correct": 23439,
+    "matchable": 23439,
+    "matched": 23439,
+    "observations": 23829,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "completed": true,
+   "compute": {
+    "controller": {
+     "count": 6706,
+     "max_us": 37.375,
+     "mean_us": 18.678118329466365,
+     "p50_us": 18.666,
+     "p90_us": 20.375,
+     "p99_us": 23.125,
+     "solver_failures": 0
+    },
+    "exploration": {
+     "count": 475,
+     "failures": 1,
+     "max_us": 193.417,
+     "mean_us": 83.64112643678169,
+     "p50_us": 79.459,
+     "p90_us": 118.792,
+     "p99_us": 165.208
+    },
+    "raceline": {
+     "optimize_s": 0.038923958,
+     "predicted_lap_s": 27.90123209084646
+    },
+    "realtime_factor": 96.82073129339976,
+    "sim_tick": {
+     "count": 134601,
+     "mean_us": 8.393740584746418
+    },
+    "stack_control": {
+     "count": 6730,
+     "max_us": 48178.291999999994,
+     "mean_us": 25.83523612716749,
+     "p50_us": 18.709,
+     "p90_us": 20.459,
+     "p99_us": 23.25
+    },
+    "stack_scan": {
+     "count": 1345,
+     "max_us": 208.708,
+     "mean_us": 38.701733911786036,
+     "p50_us": 7.832999999999999,
+     "p90_us": 103.04100000000001,
+     "p99_us": 151.209
+    }
+   },
+   "dnf_reason": "",
+   "error": "",
+   "final_state": "stopping",
+   "lap1": 44.86626892890677,
+   "laps": [
+    44.86626892890677,
+    28.90859595780502,
+    27.976954304404856,
+    27.97635529689839
+   ],
+   "laps_target": 4,
+   "map": {
+    "color_accuracy": 1.0,
+    "cones": 195,
+    "coverage": 1.0,
+    "duplicates": 0,
+    "false_landmarks": 0,
+    "finalized": true,
+    "landmarks": 195,
+    "matched": 195,
+    "position": {
+     "max": 0.004680953408964347,
+     "rms": 0.001620437421371036,
+     "samples": 195
+    },
+    "time": 46.58
+   },
+   "max_lateral_true": 0.8185227495126489,
+   "name": "pure_pursuit/gen7/s1",
+   "penalties": {
+    "cones_hit": 0,
+    "off_course": 0,
+    "seconds": 0.0
+   },
+   "phases": {
+    "exploring": {
      "duration": 46.07999999998331,
      "lateral": {
-      "max": 0.10104650219944483,
-      "rms": 0.027272791945412083,
+      "max": 0.08885808657510466,
+      "rms": 0.029916572417098015,
       "samples": 2304
      },
      "position": {
@@ -5107,8 +5535,8 @@
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.00018376961444931507,
-      "rms": 4.829708361119863e-05,
+      "max": 5.769113047610014e-05,
+      "rms": 1.7866890483393015e-05,
       "samples": 50
      },
      "position": {
@@ -5123,21 +5551,21 @@
      }
     },
     "racing": {
-     "duration": 73.19999999998547,
+     "duration": 83.88000000003646,
      "lateral": {
-      "max": 0.49887366084154444,
-      "rms": 0.15219691567584268,
-      "samples": 3660
+      "max": 0.5287604563263958,
+      "rms": 0.12003431459038352,
+      "samples": 4194
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 3660
+      "samples": 4194
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 3660
+      "samples": 4194
      }
     },
     "staged": {
@@ -5159,35 +5587,35 @@
      }
     },
     "stopping": {
-     "duration": 3.2739999999997504,
+     "duration": 3.141999999999765,
      "lateral": {
-      "max": 0.14503335519213933,
-      "rms": 0.0749715256942206,
-      "samples": 164
+      "max": 0.0722603886165235,
+      "rms": 0.0368987957184314,
+      "samples": 158
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 164
+      "samples": 158
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 164
+      "samples": 158
      }
     }
    },
-   "racing_best": 24.511506880780928,
-   "racing_mean": 24.727619884120884,
-   "score": 125.04860319961713,
+   "racing_best": 27.97635529689839,
+   "racing_mean": 28.287301853036087,
+   "score": 129.72817448801504,
    "seed": 1,
-   "sim_time": 124.053,
+   "sim_time": 134.601,
    "stopped": true,
-   "total_time": 119.04860319961713,
+   "total_time": 129.72817448801504,
    "track": {
-    "length": 394.5551480479347,
-    "name": "generated-5",
-    "seed": 5
+    "length": 405.2352633764238,
+    "name": "generated-7",
+    "seed": 7
    },
    "transitions": [
     {
@@ -5211,459 +5639,7 @@
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 120.78,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 1.481684083
-  },
-  "seed": 1,
-  "track": "gen5",
-  "variant": "pure_pursuit"
- },
- {
-  "result": {
-   "association": {
-    "correct": 19576,
-    "matchable": 19576,
-    "matched": 19576,
-    "observations": 20008,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 7035,
-     "max_us": 40.625,
-     "mean_us": 21.09962700781797,
-     "p50_us": 20.5,
-     "p90_us": 22.666,
-     "p99_us": 24.375,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 509,
-     "failures": 1,
-     "max_us": 545.5,
-     "mean_us": 88.3909489194498,
-     "p50_us": 84.5,
-     "p90_us": 114.625,
-     "p99_us": 160.041
-    },
-    "raceline": {
-     "optimize_s": 0.07414725,
-     "predicted_lap_s": 27.82460837206666
-    },
-    "realtime_factor": 84.16076501993535,
-    "sim_tick": {
-     "count": 141190,
-     "mean_us": 9.545735618658286
-    },
-    "stack_control": {
-     "count": 7059,
-     "max_us": 85617.708,
-     "mean_us": 33.45662289276142,
-     "p50_us": 20.583,
-     "p90_us": 22.75,
-     "p99_us": 24.625
-    },
-    "stack_scan": {
-     "count": 1411,
-     "max_us": 564.7080000000001,
-     "mean_us": 39.510998582565556,
-     "p50_us": 8.0,
-     "p90_us": 102.792,
-     "p99_us": 154.125
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 48.227464212449775,
-   "laps": [
-    48.227464212449775,
-    28.582254574856954,
-    27.911563287229797,
-    27.912804129003774
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 216,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 216,
-    "matched": 216,
-    "position": {
-     "max": 0.004363375456239464,
-     "rms": 0.0017641834118714082,
-     "samples": 216
-    },
-    "time": 49.96
-   },
-   "max_lateral_true": 5.551227633610935,
-   "name": "pure_pursuit/gen6/s1",
-   "penalties": {
-    "cones_hit": 3,
-    "off_course": 1,
-    "seconds": 16.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 49.45999999997543,
-     "lateral": {
-      "max": 0.08699875190108372,
-      "rms": 0.023974318813021627,
-      "samples": 2473
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2473
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2473
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 0.014613610897821105,
-      "rms": 0.004911482606979292,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 83.40000000003417,
-     "lateral": {
-      "max": 0.40371887188927585,
-      "rms": 0.1196491301117349,
-      "samples": 4170
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4170
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4170
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 6.831000000000616,
-     "lateral": {
-      "max": 5.627904867013473,
-      "rms": 3.1226796862427606,
-      "samples": 342
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 342
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 342
-     }
-    }
-   },
-   "racing_best": 27.911563287229797,
-   "racing_mean": 28.135540663696844,
-   "score": 148.6340862035403,
-   "seed": 1,
-   "sim_time": 141.19,
-   "stopped": true,
-   "total_time": 132.6340862035403,
-   "track": {
-    "length": 486.88187953833074,
-    "name": "generated-6",
-    "seed": 6
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 49.96,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 50.96,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 134.36,
-     "to": "stopping"
-    }
-   ],
-   "wall_time": 1.677622583
-  },
-  "seed": 1,
-  "track": "gen6",
-  "variant": "pure_pursuit"
- },
- {
-  "result": {
-   "association": {
-    "correct": 23951,
-    "matchable": 23951,
-    "matched": 23951,
-    "observations": 24341,
-    "precision": 1.0,
-    "recall": 1.0
-   },
-   "completed": true,
-   "compute": {
-    "controller": {
-     "count": 6896,
-     "max_us": 37.375,
-     "mean_us": 18.678118329466365,
-     "p50_us": 18.666,
-     "p90_us": 20.375,
-     "p99_us": 23.125,
-     "solver_failures": 0
-    },
-    "exploration": {
-     "count": 522,
-     "failures": 1,
-     "max_us": 193.417,
-     "mean_us": 83.64112643678169,
-     "p50_us": 79.459,
-     "p90_us": 118.792,
-     "p99_us": 165.208
-    },
-    "raceline": {
-     "optimize_s": 0.038923958,
-     "predicted_lap_s": 27.9004762360231
-    },
-    "realtime_factor": 96.82073129339976,
-    "sim_tick": {
-     "count": 138419,
-     "mean_us": 8.393740584746418
-    },
-    "stack_control": {
-     "count": 6920,
-     "max_us": 48178.291999999994,
-     "mean_us": 25.83523612716749,
-     "p50_us": 18.709,
-     "p90_us": 20.459,
-     "p99_us": 23.25
-    },
-    "stack_scan": {
-     "count": 1383,
-     "max_us": 208.708,
-     "mean_us": 38.701733911786036,
-     "p50_us": 7.832999999999999,
-     "p90_us": 103.04100000000001,
-     "p99_us": 151.209
-    }
-   },
-   "dnf_reason": "",
-   "error": "",
-   "final_state": "stopping",
-   "lap1": 49.59929807875817,
-   "laps": [
-    49.59929807875817,
-    28.883822566470137,
-    27.977320386105944,
-    27.977769729511905
-   ],
-   "laps_target": 4,
-   "map": {
-    "color_accuracy": 1.0,
-    "cones": 195,
-    "coverage": 1.0,
-    "duplicates": 0,
-    "false_landmarks": 0,
-    "finalized": true,
-    "landmarks": 195,
-    "matched": 195,
-    "position": {
-     "max": 0.0037865432729443705,
-     "rms": 0.00153065770962274,
-     "samples": 195
-    },
-    "time": 51.32
-   },
-   "max_lateral_true": 0.8207708709312932,
-   "name": "pure_pursuit/gen7/s1",
-   "penalties": {
-    "cones_hit": 0,
-    "off_course": 0,
-    "seconds": 0.0
-   },
-   "phases": {
-    "exploring": {
-     "duration": 50.81999999997226,
-     "lateral": {
-      "max": 0.0953878853859142,
-      "rms": 0.02967073826989691,
-      "samples": 2541
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2541
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 2541
-     }
-    },
-    "map_finalized": {
-     "duration": 1.0000000000000007,
-     "lateral": {
-      "max": 3.1132012527439724e-05,
-      "rms": 1.2943271479403464e-05,
-      "samples": 50
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 50
-     }
-    },
-    "racing": {
-     "duration": 83.84000000003627,
-     "lateral": {
-      "max": 0.5328273078663917,
-      "rms": 0.12019037004172593,
-      "samples": 4192
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4192
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 4192
-     }
-    },
-    "staged": {
-     "duration": 0.4990000000000004,
-     "lateral": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 12
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 24
-     }
-    },
-    "stopping": {
-     "duration": 2.259999999999862,
-     "lateral": {
-      "max": 0.13111763957943676,
-      "rms": 0.0669269455327396,
-      "samples": 113
-     },
-     "position": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 113
-     },
-     "yaw": {
-      "max": 0.0,
-      "rms": 0.0,
-      "samples": 113
-     }
-    }
-   },
-   "racing_best": 27.977320386105944,
-   "racing_mean": 28.279637560696,
-   "score": 134.43821076084615,
-   "seed": 1,
-   "sim_time": 138.419,
-   "stopped": true,
-   "total_time": 134.43821076084615,
-   "track": {
-    "length": 405.2352633764238,
-    "name": "generated-7",
-    "seed": 7
-   },
-   "transitions": [
-    {
-     "from": "staged",
-     "reason": "go",
-     "time": 0.5,
-     "to": "exploring"
-    },
-    {
-     "from": "exploring",
-     "reason": "lap 1 closed, track model built",
-     "time": 51.32,
-     "to": "map_finalized"
-    },
-    {
-     "from": "map_finalized",
-     "reason": "raceline ready",
-     "time": 52.32,
-     "to": "racing"
-    },
-    {
-     "from": "racing",
-     "reason": "4 laps completed",
-     "time": 136.16,
+     "time": 131.46,
      "to": "stopping"
     }
    ],
@@ -5676,17 +5652,17 @@
  {
   "result": {
    "association": {
-    "correct": 16927,
-    "matchable": 16927,
-    "matched": 16927,
-    "observations": 17169,
+    "correct": 16602,
+    "matchable": 16602,
+    "matched": 16602,
+    "observations": 16844,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 4197,
+     "count": 4072,
      "max_us": 40.208,
      "mean_us": 19.329054324517646,
      "p50_us": 18.834,
@@ -5695,7 +5671,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 319,
+     "count": 294,
      "failures": 1,
      "max_us": 152.334,
      "mean_us": 78.76936050156738,
@@ -5705,15 +5681,15 @@
     },
     "raceline": {
      "optimize_s": 0.012916916,
-     "predicted_lap_s": 16.64832577901805
+     "predicted_lap_s": 16.64623968104128
     },
     "realtime_factor": 96.5790786710939,
     "sim_tick": {
-     "count": 84435,
+     "count": 81936,
      "mean_us": 8.544489666605683
     },
     "stack_control": {
-     "count": 4221,
+     "count": 4096,
      "max_us": 17897.791,
      "mean_us": 23.797576877517173,
      "p50_us": 18.875,
@@ -5721,7 +5697,7 @@
      "p99_us": 22.458000000000002
     },
     "stack_scan": {
-     "count": 843,
+     "count": 818,
      "max_us": 155.334,
      "mean_us": 36.031931198101994,
      "p50_us": 6.584,
@@ -5732,12 +5708,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 29.264993687556043,
+   "lap1": 26.800841678468398,
    "laps": [
-    29.264993687556043,
-    17.101997889143394,
-    16.693973699853558,
-    16.695264655749668
+    26.800841678468398,
+    16.981062497312415,
+    16.69189090395139,
+    16.6942336313315
    ],
    "laps_target": 4,
    "map": {
@@ -5750,13 +5726,13 @@
     "landmarks": 121,
     "matched": 121,
     "position": {
-     "max": 0.004081297911117866,
-     "rms": 0.001479259138280498,
+     "max": 0.004304622487242898,
+     "rms": 0.0016323908894457886,
      "samples": 121
     },
-    "time": 30.98
+    "time": 28.52
    },
-   "max_lateral_true": 0.837548926537168,
+   "max_lateral_true": 0.8293890897690172,
    "name": "pure_pursuit/gen8/s1",
    "penalties": {
     "cones_hit": 0,
@@ -5765,28 +5741,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 30.480000000014268,
+     "duration": 28.02000000001126,
      "lateral": {
-      "max": 0.09714692484485152,
-      "rms": 0.02808494997460135,
-      "samples": 1524
+      "max": 0.08445238656559027,
+      "rms": 0.028093012340457958,
+      "samples": 1401
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1524
+      "samples": 1401
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 1524
+      "samples": 1401
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 0.024234844202363288,
-      "rms": 0.00828603527020507,
+      "max": 0.04106702596333612,
+      "rms": 0.011014922311918354,
       "samples": 50
      },
      "position": {
@@ -5801,21 +5777,21 @@
      }
     },
     "racing": {
-     "duration": 49.49999999997534,
+     "duration": 49.37999999997562,
      "lateral": {
-      "max": 0.5318039873183745,
-      "rms": 0.1168049452075052,
-      "samples": 2475
+      "max": 0.4309124494538646,
+      "rms": 0.11410737949136496,
+      "samples": 2469
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2475
+      "samples": 2469
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 2475
+      "samples": 2469
      }
     },
     "staged": {
@@ -5837,31 +5813,31 @@
      }
     },
     "stopping": {
-     "duration": 2.9559999999997855,
+     "duration": 3.0369999999997765,
      "lateral": {
-      "max": 0.23469729261768674,
-      "rms": 0.09673510463827502,
-      "samples": 148
+      "max": 0.3362004762762905,
+      "rms": 0.13460335277770868,
+      "samples": 152
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 148
+      "samples": 152
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 148
+      "samples": 152
      }
     }
    },
-   "racing_best": 16.693973699853558,
-   "racing_mean": 16.830412081582207,
-   "score": 79.75622993230266,
+   "racing_best": 16.69189090395139,
+   "racing_mean": 16.789062344198435,
+   "score": 77.1680287110637,
    "seed": 1,
-   "sim_time": 84.435,
+   "sim_time": 81.936,
    "stopped": true,
-   "total_time": 79.75622993230266,
+   "total_time": 77.1680287110637,
    "track": {
     "length": 253.37329879515966,
     "name": "generated-8",
@@ -5877,19 +5853,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 30.98,
+     "time": 28.52,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 31.98,
+     "time": 29.52,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 81.48,
+     "time": 78.9,
      "to": "stopping"
     }
    ],
@@ -5902,17 +5878,17 @@
  {
   "result": {
    "association": {
-    "correct": 9466,
-    "matchable": 9466,
-    "matched": 9466,
-    "observations": 9612,
+    "correct": 9558,
+    "matchable": 9558,
+    "matched": 9558,
+    "observations": 9704,
     "precision": 1.0,
     "recall": 1.0
    },
    "completed": true,
    "compute": {
     "controller": {
-     "count": 2601,
+     "count": 2627,
      "max_us": 27.125,
      "mean_us": 18.719542483660252,
      "p50_us": 18.541999999999998,
@@ -5921,7 +5897,7 @@
      "solver_failures": 0
     },
     "exploration": {
-     "count": 197,
+     "count": 185,
      "failures": 1,
      "max_us": 149.375,
      "mean_us": 87.68829949238575,
@@ -5931,15 +5907,15 @@
     },
     "raceline": {
      "optimize_s": 0.003864125,
-     "predicted_lap_s": 10.23507941676079
+     "predicted_lap_s": 10.234894426201667
     },
     "realtime_factor": 101.34243578748686,
     "sim_tick": {
-     "count": 52504,
+     "count": 53023,
      "mean_us": 8.178110563004939
     },
     "stack_control": {
-     "count": 2625,
+     "count": 2651,
      "max_us": 6409.5,
      "mean_us": 21.52494552380947,
      "p50_us": 18.625,
@@ -5947,7 +5923,7 @@
      "p99_us": 20.75
     },
     "stack_scan": {
-     "count": 524,
+     "count": 529,
      "max_us": 153.584,
      "mean_us": 37.330715648854984,
      "p50_us": 4.5,
@@ -5958,12 +5934,12 @@
    "dnf_reason": "",
    "error": "",
    "final_state": "stopping",
-   "lap1": 17.124043868685213,
+   "lap1": 15.91032331748182,
    "laps": [
-    17.124043868685213,
-    10.979837394609895,
-    10.288302880499018,
-    10.295491451687248
+    15.91032331748182,
+    10.993722807586426,
+    10.288156145693964,
+    10.295319577333672
    ],
    "laps_target": 4,
    "map": {
@@ -5976,13 +5952,13 @@
     "landmarks": 73,
     "matched": 73,
     "position": {
-     "max": 0.0043109970095805165,
-     "rms": 0.001697558882996209,
+     "max": 0.004355027820084154,
+     "rms": 0.0017097618191218862,
      "samples": 73
     },
-    "time": 18.84
+    "time": 17.64
    },
-   "max_lateral_true": 0.7062411777556241,
+   "max_lateral_true": 0.7065710490769382,
    "name": "pure_pursuit/oval/s1",
    "penalties": {
     "cones_hit": 0,
@@ -5991,28 +5967,28 @@
    },
    "phases": {
     "exploring": {
-     "duration": 18.33999999999943,
+     "duration": 17.139999999997965,
      "lateral": {
-      "max": 0.07735131563918715,
-      "rms": 0.02746147628077086,
-      "samples": 917
+      "max": 0.06522721519308992,
+      "rms": 0.026438646311894697,
+      "samples": 857
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 917
+      "samples": 857
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 917
+      "samples": 857
      }
     },
     "map_finalized": {
      "duration": 1.0000000000000007,
      "lateral": {
-      "max": 9.651670778640492e-05,
-      "rms": 3.357238156127757e-05,
+      "max": 0.0002463007780582958,
+      "rms": 8.546244759415945e-05,
       "samples": 50
      },
      "position": {
@@ -6029,8 +6005,8 @@
     "racing": {
      "duration": 30.58000000001439,
      "lateral": {
-      "max": 0.5482806963638668,
-      "rms": 0.09430171096828323,
+      "max": 0.5486129400118757,
+      "rms": 0.09431019146022353,
       "samples": 1529
      },
      "position": {
@@ -6063,31 +6039,31 @@
      }
     },
     "stopping": {
-     "duration": 2.0849999999998814,
+     "duration": 3.803999999999692,
      "lateral": {
-      "max": 0.1353396197040018,
-      "rms": 0.07975982722248944,
-      "samples": 105
+      "max": 0.10887739760712369,
+      "rms": 0.04726651676084091,
+      "samples": 191
      },
      "position": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 105
+      "samples": 191
      },
      "yaw": {
       "max": 0.0,
       "rms": 0.0,
-      "samples": 105
+      "samples": 191
      }
     }
    },
-   "racing_best": 10.288302880499018,
-   "racing_mean": 10.52121057559872,
-   "score": 48.68767559548137,
+   "racing_best": 10.288156145693964,
+   "racing_mean": 10.525732843538021,
+   "score": 47.48752184809588,
    "seed": 1,
-   "sim_time": 52.504,
+   "sim_time": 53.023,
    "stopped": true,
-   "total_time": 48.68767559548137,
+   "total_time": 47.48752184809588,
    "track": {
     "length": 155.39094628522705,
     "name": "oval",
@@ -6103,19 +6079,19 @@
     {
      "from": "exploring",
      "reason": "lap 1 closed, track model built",
-     "time": 18.84,
+     "time": 17.64,
      "to": "map_finalized"
     },
     {
      "from": "map_finalized",
      "reason": "raceline ready",
-     "time": 19.84,
+     "time": 18.64,
      "to": "racing"
     },
     {
      "from": "racing",
      "reason": "4 laps completed",
-     "time": 50.42,
+     "time": 49.22,
      "to": "stopping"
     }
    ],
