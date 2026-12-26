@@ -88,7 +88,8 @@ distance), so the first crossing is counted even with a late detection. A crossi
 the estimated position moves across the line in the driving direction within the line's span
 extended by 1.5 m at each end (localization error near a cone must not make the car pass
 beside it), and at least 30 m of driving after the previous one (the line moves a little as the
-map refines it, and a move just as the car passes must not count twice). The first crossing
+map refines it, and a move just as the car passes must not count twice). A line the map moves
+back past the car between two control steps counts as crossed too. The first crossing
 starts lap 1 and starts recording the driven path; the second closes it.
 
 The driven path, poses every 0.5 m from the first crossing on, is what `build_track_model`
