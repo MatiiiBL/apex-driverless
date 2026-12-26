@@ -22,8 +22,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.3
       - run: make format-check
 
-  # The viewer export's tests (tools/tests) and a syntax check of the viewer's script: no build,
-  # no dependencies beyond the runner image's python3 and node.
+  # The Python tools' tests (tools/tests), the viewer's playback tests and a syntax check of its
+  # page script: no build, no dependencies beyond the runner image's python3 and node.
   python:
     name: tools and viewer
     runs-on: ubuntu-24.04
@@ -31,6 +31,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: python3 -m unittest discover tools/tests
       - run: node --check viewer/app.js
+      - run: node --test viewer/tests/*.test.js
 
   linux:
     name: Linux x86-64 · ${{ matrix.compiler.cxx }} · ${{ matrix.preset }}

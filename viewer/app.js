@@ -3,6 +3,7 @@
 // simulator is a rotation about +y here.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { lastAtOrBefore, poseAt } from "./playback.js";
 
 const CONE_COLORS = { blue: 0x2a78d6, yellow: 0xeda100, orange: 0xeb6834, big_orange: 0xeb6834,
                       unknown: 0x8e8d88 };
@@ -42,16 +43,6 @@ function flatPoints(flat) {
   const pts = [];
   for (let i = 0; i + 1 < flat.length; i += 2) pts.push([flat[i], flat[i + 1]]);
   return pts;
-}
-
-// Last index i with times[i] <= t, or -1.
-function lastAtOrBefore(times, t) {
-  let lo = 0, hi = times.length - 1, best = -1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    if (times[mid] <= t) { best = mid; lo = mid + 1; } else hi = mid - 1;
-  }
-  return best;
 }
 
 // A flat ribbon along a polyline, `width` meters wide, `h` above the ground.
@@ -433,23 +424,7 @@ $("stratmin").onclick = () => {
 window.addEventListener("resize", () => { if (run?.strat) { drawStrip(); update(0); } });
 
 // ---------------------------------------------------------------- per-frame update
-function pose(t) {
-  const F = run.frames;
-  const i = Math.max(0, lastAtOrBefore(F.t, t));
-  const j = Math.min(i + 1, F.t.length - 1);
-  const u = j > i ? Math.min(1, Math.max(0, (t - F.t[i]) / (F.t[j] - F.t[i]))) : 0;
-  let dyaw = F.yaw[j] - F.yaw[i];
-  dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-  return {
-    i,
-    x: F.x[i] + u * (F.x[j] - F.x[i]),
-    y: F.y[i] + u * (F.y[j] - F.y[i]),
-    yaw: F.yaw[i] + u * dyaw,
-    speed: F.speed[i] + u * (F.speed[j] - F.speed[i]),
-    state: run.states[F.state[i]],
-    est: [F.est[3 * i], F.est[3 * i + 1], F.est[3 * i + 2]],
-  };
-}
+const pose = (t) => poseAt(run, t);
 
 function showMap(t) {
   const k = lastAtOrBefore(run.mapTimes, t);
