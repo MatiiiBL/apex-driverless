@@ -23,6 +23,13 @@ TEST(Trackdrive, HandComputedExamples) {
     EXPECT_DOUBLE_EQ(trackdrive_points(0.0, 200.0, 3), 15.0);
 }
 
+// Tmin is the fastest time of the field, the team's own included: a reference slower than the car
+// (scoring.reference_time) gives the event's maximum, not more.
+TEST(Trackdrive, FasterThanTheReferenceScoresTheMaximum) {
+    EXPECT_DOUBLE_EQ(trackdrive_points(250.0, 300.0, 10), 200.0);
+    EXPECT_DOUBLE_EQ(trackdrive_points_slope(250.0, 300.0), 0.0);
+}
+
 TEST(Trackdrive, SlopeMatchesTheDerivative) {
     // At Tteam = Tmin: -0.75 Pmax 2 Tmin / Tmin^2 = -300 / Tmin.
     EXPECT_DOUBLE_EQ(trackdrive_points_slope(200.0, 200.0), -1.5);

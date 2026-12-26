@@ -28,12 +28,12 @@ def trackdrive_points(t_team, t_min, laps, p_max=200.0):
     if t_team <= 0 or t_min <= 0:
         return pts
     t_max = 2.0 * t_min
-    return 0.75 * p_max * (t_max / min(t_team, t_max) - 1.0) + pts
+    return 0.75 * p_max * (t_max / min(max(t_team, t_min), t_max) - 1.0) + pts
 
 
 def trackdrive_slope(t_team, t_min, p_max=200.0):
     t_max = 2.0 * t_min
-    return 0.0 if t_team >= t_max else -0.75 * p_max * t_max / t_team ** 2
+    return -0.75 * p_max * t_max / t_team ** 2 if t_min <= t_team < t_max else 0.0
 
 
 def efficiency_points(ef, ef_min, p_max=75.0):
