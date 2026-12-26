@@ -133,8 +133,10 @@ A sweep (`SweepConfig`, JSON) is a base run crossed with tracks, seeds and *vari
 is a name and a JSON merge patch (RFC 7386) applied to the base's JSON before it is parsed, so
 `{"stack": {"controller": {"kind": "stanley"}}}` changes the controller and nothing else, and a
 patched true car still carries the nominal model along unless the patch sets `nominal` too.
+A patch may not set the track or the seed, which come from the sweep's own lists.
 `expand_sweep` validates every run before any starts and names it
-`<variant>/<track>/s<seed>`; an error names the variant or run at fault.
+`<variant>/<track>/s<seed>`, with a different label for every track (`oval80x20` for an oval of
+another size, `-2` after a repeated file name); an error names the variant or run at fault.
 
 `run_parallel` runs the configs on a pool of worker threads, each taking the next run not yet
 taken from an atomic counter and writing its result into that run's own slot. Runs share no

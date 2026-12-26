@@ -120,6 +120,35 @@ TEST(ExpandSweep, ErrorsNameTheCulprit) {
     EXPECT_THROW((void)expand_sweep(config), std::invalid_argument);
 }
 
+// Tracks and seeds are the sweep's own lists: a variant's patch of either used to be dropped
+// without a word, and its results tabulated under the variant's name.
+TEST(ExpandSweep, RejectsAPatchOfTheTrackOrTheSeed) {
+    for (const json& patch : {json{{"track", {{"layout", "technical"}}}}, json{{"seed", 5}}}) {
+        SweepConfig config;
+        config.variants = {{"base", json::object()}, {"other", patch}};
+        try {
+            (void)expand_sweep(config);
+            FAIL() << "expected a throw for " << patch;
+        } catch (const std::invalid_argument& e) {
+            EXPECT_NE(std::string(e.what()).find("'other'"), std::string::npos) << e.what();
+        }
+    }
+}
+
+// Labels name the runs and pair them with the oracle's: two tracks must not share one.
+TEST(ExpandSweep, EveryTrackHasItsOwnLabel) {
+    SweepConfig config;
+    config.tracks = {TrackSpec{}, json{{"oval", {{"straight", 80.0}, {"radius", 20.5}}}},
+                     json{{"file", "a/track.json"}}, json{{"file", "b/track.json"}}};
+    const std::vector<SweepRun> runs = expand_sweep(config);
+    ASSERT_EQ(runs.size(), 4U);
+    EXPECT_EQ(runs[0].track, "oval");
+    EXPECT_EQ(runs[1].track, "oval80x20.5");
+    EXPECT_EQ(runs[2].track, "track");
+    EXPECT_EQ(runs[3].track, "track-2");
+    EXPECT_EQ(runs[3].config.name, "base/track-2/s1");
+}
+
 TEST(TrackLabel, EachSource) {
     EXPECT_EQ(track_label(json({{"seed", 12}}).get<TrackSpec>()), "gen12");
     EXPECT_EQ(track_label(json({{"layout", "mixed"}}).get<TrackSpec>()), "mixed");
