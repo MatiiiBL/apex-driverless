@@ -1,7 +1,8 @@
 include(FetchContent)
 
-# Every dependency is pinned by version and checksum: the build downloads exactly this code,
-# every time. SYSTEM keeps their headers out of apex's warning flags.
+# Every dependency here is pinned by version and checksum: the build downloads exactly this code,
+# every time. The one exception is inside OSQP (tests and benches only), whose own build clones
+# QDLDL by tag. SYSTEM keeps their headers out of apex's warning flags.
 
 # Eigen is header-only. SOURCE_SUBDIR points at a directory that does not exist, so
 # FetchContent only downloads it and never runs Eigen's own CMake project (tests, docs, BLAS).

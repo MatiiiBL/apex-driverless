@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -13,6 +14,7 @@ namespace apex::strategy {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+constexpr double kSecondsPerHour = 3600.0;
 
 double mean_temperature(const PowertrainState& s) {
     return 0.5 * (s.t_tyre[0] + s.t_tyre[1]);
@@ -28,12 +30,29 @@ double energy_cap(const StrategyConfig& config) {
     return config.energy_budget_wh.value_or(kInf);
 }
 
+// Whether a lap satisfies the constraints on the tyres: their peak temperature, the mean one it
+// ends at and the share of their grip it uses. Every comparison is written so that a prediction
+// that is not a number fails.
+bool tyres_feasible(const StrategyConfig& config, double max_t, double t_end, double utilisation) {
+    return max_t <= config.t_max && std::isfinite(t_end) &&
+           utilisation <= config.grip_utilisation_max + 1e-12;
+}
+
 // Whether the state after a lap whose tyres peaked at `lap_max_t` satisfies the constraints.
 bool lap_feasible(const StrategyConfig& config, const LapOutcome& outcome) {
-    if (outcome.max_t_tyre > config.t_max) return false;
-    if (outcome.utilisation > config.grip_utilisation_max + 1e-12) return false;
-    if (config.models.battery.enabled && outcome.end.soc < config.soc_floor) return false;
+    if (!tyres_feasible(config, outcome.max_t_tyre, mean_temperature(outcome.end),
+                        outcome.utilisation)) {
+        return false;
+    }
+    if (config.models.battery.enabled && !(outcome.end.soc >= config.soc_floor)) return false;
     return outcome.end.e_meter_wh <= energy_cap(config) * (1.0 + 1e-12);
+}
+
+// The cells' open-circuit energy (Wh) between two states of charge: V_oc is linear in SoC.
+double cell_energy(const BatteryParams& battery, double soc_high, double soc_low) {
+    const double mean_voltage =
+        0.5 * (open_circuit_voltage(battery, soc_high) + open_circuit_voltage(battery, soc_low));
+    return battery_charge(battery) * mean_voltage * (soc_high - soc_low) / kSecondsPerHour;
 }
 
 // The value function of one stage on the (energy, temperature) grid.
@@ -215,7 +234,7 @@ namespace {
 // Lap predictions on the temperature nodes, shared by every lambda.
 struct LapTable {
     struct Entry {
-        double time, energy, t_end, max_t, utilisation, dsoc;
+        double time, energy, t_end, max_t, utilisation, cells;
     };
     std::vector<LapAction> actions;
     std::vector<Entry> entries;  // [temperature node][action]
@@ -243,7 +262,7 @@ LapTable build_table(const LapFunction& lap, const StrategyConfig& config, const
             const LapOutcome o = lap(s, table.actions[a]);
             table.entries[it * table.actions.size() + a] = {
                 o.time,       o.energy_wh,   mean_temperature(o.end),
-                o.max_t_tyre, o.utilisation, s.soc - o.end.soc};
+                o.max_t_tyre, o.utilisation, o.end.e_cell_wh - s.e_cell_wh};
         }
     }
     return table;
@@ -261,42 +280,45 @@ Plan solve_on_table(const LapTable& lap_table, const LapFunction& lap, const Str
     const std::size_t t_nodes = lap_table.t_nodes;
 
     // The resource axis. Two constraints use up something lap by lap: the meter budget (Wh) and
-    // the SoC above the floor. The axis tracks whichever the planned laps could exhaust sooner,
-    // exactly; the other is converted into it with the largest ratio between the two of any
-    // prediction (conservative; it matters only when both are nearly binding). Without either,
-    // or when the planned laps cannot exhaust it, the axis has a single node and the value ignores
-    // it.
+    // the cells' energy above the SoC floor (Wh at open-circuit voltage; a lap takes nearly the
+    // same from a full pack as from an empty one, whereas its SoC falls faster as the voltage
+    // drops). The axis tracks whichever the planned laps could exhaust sooner, exactly; the other
+    // is converted into it with the largest ratio between the two of any prediction (conservative;
+    // it matters only when both are nearly binding). Without either, or when the planned laps
+    // cannot exhaust it, the axis has a single node and the value ignores it.
     const bool battery = config.models.battery.enabled;
     double max_energy = 0.0;
-    double max_dsoc = 0.0;
-    double soc_per_wh = 0.0;
-    double wh_per_soc = 0.0;
+    double max_cells = 0.0;
+    double cells_per_wh = 0.0;
+    double wh_per_cells = 0.0;
     for (const Entry& e : table) {
         max_energy = std::max(max_energy, e.energy);
-        max_dsoc = std::max(max_dsoc, e.dsoc);
-        if (e.energy > 0.0) soc_per_wh = std::max(soc_per_wh, e.dsoc / e.energy);
-        if (e.dsoc > 0.0) wh_per_soc = std::max(wh_per_soc, e.energy / e.dsoc);
+        max_cells = std::max(max_cells, e.cells);
+        if (e.energy > 0.0) cells_per_wh = std::max(cells_per_wh, e.cells / e.energy);
+        if (e.cells > 0.0) wh_per_cells = std::max(wh_per_cells, e.energy / e.cells);
     }
     const auto n_stages = static_cast<double>(stages);
     const double energy_left = energy_cap(config) - start.state.e_meter_wh;
-    const double soc_left = battery ? start.state.soc - config.soc_floor : kInf;
+    const double cells_left =
+        battery ? cell_energy(config.models.battery, start.state.soc, config.soc_floor) : kInf;
     // Share of the planned laps' largest use each constraint allows; the smaller binds sooner.
     const double energy_room = max_energy > 0.0 ? energy_left / (n_stages * max_energy) : kInf;
-    const double soc_room = max_dsoc > 0.0 ? soc_left / (n_stages * max_dsoc) : kInf;
-    const bool by_soc = soc_room < energy_room;
-    const auto use = [by_soc](const Entry& e) { return by_soc ? e.dsoc : e.energy; };
-    const auto used = [by_soc, &start](const PowertrainState& s) {
-        return by_soc ? start.state.soc - s.soc : s.e_meter_wh - start.state.e_meter_wh;
+    const double cells_room = max_cells > 0.0 ? cells_left / (n_stages * max_cells) : kInf;
+    const bool by_cells = cells_room < energy_room;
+    const auto use = [by_cells](const Entry& e) { return by_cells ? e.cells : e.energy; };
+    const auto used = [by_cells, &start](const PowertrainState& s) {
+        return by_cells ? s.e_cell_wh - start.state.e_cell_wh
+                        : s.e_meter_wh - start.state.e_meter_wh;
     };
-    double r_cap = by_soc ? soc_left : energy_left;
-    if (by_soc && std::isfinite(energy_left) && wh_per_soc > 0.0) {
-        r_cap = std::min(r_cap, energy_left / wh_per_soc);
+    double r_cap = by_cells ? cells_left : energy_left;
+    if (by_cells && std::isfinite(energy_left) && wh_per_cells > 0.0) {
+        r_cap = std::min(r_cap, energy_left / wh_per_cells);
     }
-    if (!by_soc && std::isfinite(soc_left) && soc_per_wh > 0.0) {
-        r_cap = std::min(r_cap, soc_left / soc_per_wh);
+    if (!by_cells && std::isfinite(cells_left) && cells_per_wh > 0.0) {
+        r_cap = std::min(r_cap, cells_left / cells_per_wh);
     }
     r_cap = std::max(r_cap, 0.0);
-    const bool binds = r_cap < n_stages * (by_soc ? max_dsoc : max_energy);
+    const bool binds = r_cap < n_stages * (by_cells ? max_cells : max_energy);
     const std::size_t e_nodes =
         binds && r_cap > 0.0 ? std::max<std::size_t>(config.grid.energy_bins, 2) : 1;
     const double e_step = e_nodes > 1 ? r_cap / static_cast<double>(e_nodes - 1) : 0.0;
@@ -312,8 +334,7 @@ Plan solve_on_table(const LapTable& lap_table, const LapFunction& lap, const Str
                 double best = kInf;
                 for (std::size_t a = 0; a < actions.size(); ++a) {
                     const Entry& x = table[it * actions.size() + a];
-                    if (x.max_t > config.t_max) continue;
-                    if (x.utilisation > config.grip_utilisation_max + 1e-12) continue;
+                    if (!tyres_feasible(config, x.max_t, x.t_end, x.utilisation)) continue;
                     const double v = next(e + use(x), x.t_end);
                     best = std::min(best, x.time + lambda * x.energy + v);
                 }
@@ -324,36 +345,46 @@ Plan solve_on_table(const LapTable& lap_table, const LapFunction& lap, const Str
 
     // Forward extraction from the true state, predicting every candidate exactly. Preference:
     // a feasible lap with a finite value after it (least stage cost plus value), then a
-    // feasible lap (least resource used), then any lap (least energy).
+    // feasible lap (least resource used), then any lap (least energy). Equal uses (all of them,
+    // with the battery model off) go to the lap that asks least of the tyres.
     std::vector<LapAction> chosen;
     PowertrainState state = start.state;
     for (std::size_t k = 0; k < stages; ++k) {
         struct Best {
-            double score = kInf;
+            std::array<double, 3> score{kInf, kInf, kInf};  // compared in order
             std::size_t action = 0;
-            void offer(double s, std::size_t a) {
+            void offer(const std::array<double, 3>& s, std::size_t a) {
                 if (s < score) {
                     score = s;
                     action = a;
                 }
             }
+            [[nodiscard]] bool found() const { return std::isfinite(score[0]); }
         } valued, feasible, any;
         for (std::size_t a = 0; a < actions.size(); ++a) {
             const LapOutcome o = lap(state, actions[a]);
-            any.offer(o.end.e_meter_wh + 1e-6 * o.time, a);
+            any.offer({o.end.e_meter_wh, o.utilisation, o.time}, a);
             if (!lap_feasible(config, o)) continue;
-            feasible.offer(used(o.end) + 1e-9 * o.time, a);
-            valued.offer(
-                o.time + lambda * o.energy_wh + values[k + 1](used(o.end), mean_temperature(o.end)),
-                a);
+            feasible.offer({used(o.end), o.utilisation, o.time}, a);
+            valued.offer({o.time + lambda * o.energy_wh +
+                              values[k + 1](used(o.end), mean_temperature(o.end)),
+                          0.0, 0.0},
+                         a);
         }
-        const std::size_t a = std::isfinite(valued.score)     ? valued.action
-                              : std::isfinite(feasible.score) ? feasible.action
-                                                              : any.action;
+        const std::size_t a = valued.found()     ? valued.action
+                              : feasible.found() ? feasible.action
+                                                 : any.action;
         chosen.push_back(actions[a]);
         state = lap(state, actions[a]).end;
     }
-    return rollout(lap, config, start, chosen, lambda);
+    Plan plan = rollout(lap, config, start, chosen, lambda);
+    if (!plan.feasible) {
+        // The table's approximations can still spend too much early. A constant action that
+        // finishes is then the plan.
+        Plan constant = constant_baseline(lap, config, start, lambda);
+        if (constant.feasible) return constant;
+    }
+    return plan;
 }
 
 }  // namespace
@@ -368,11 +399,24 @@ Plan constant_baseline(const LapFunction& lap, const StrategyConfig& config, con
     const std::size_t stages = planned_laps(start);
     std::optional<Plan> best;
     std::optional<Plan> least_energy;
+    double least_utilisation = kInf;
     for (const LapAction& action : grid_actions(config.grid)) {
         const std::vector<LapAction> sequence(stages, action);
         Plan p = rollout(lap, config, start, sequence, lambda);
         if (p.feasible && (!best || p.cost < best->cost)) best = p;
-        if (!least_energy || p.energy_wh < least_energy->energy_wh) least_energy = std::move(p);
+        // Equal energies (all of them, with the battery model off) go to the action that asks
+        // least of the tyres, as in the DP.
+        double utilisation = 0.0;
+        for (const PlannedLap& l : p.laps) {
+            const double used = l.predicted.utilisation;
+            utilisation = std::isfinite(used) ? std::max(utilisation, used) : kInf;
+        }
+        if (!least_energy || !std::isfinite(least_energy->energy_wh) ||
+            p.energy_wh < least_energy->energy_wh ||
+            (p.energy_wh == least_energy->energy_wh && utilisation < least_utilisation)) {
+            least_energy = std::move(p);
+            least_utilisation = utilisation;
+        }
     }
     if (best) return *best;
     if (least_energy) return *least_energy;

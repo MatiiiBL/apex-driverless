@@ -1,7 +1,7 @@
 [
   {
     "association_precision": 1.0,
-    "association_recall": 0.9936964342226786,
+    "association_recall": 0.9937479951172359,
     "completed": 12,
     "compute": {
       "controller": {
@@ -40,19 +40,19 @@
     "gap_to_oracle": null,
     "lap1": 37.52220188860807,
     "localization_lap1": 0.04402927845394256,
-    "localization_racing": 0.022441312702641127,
+    "localization_racing": 0.0224303863686089,
     "map_coverage": 1.0,
     "map_rms": 0.01738582251041851,
     "max_lateral_true": 1.0804319612961457,
     "off_course": 0.0,
     "penalty_seconds": 2.3333333333333335,
     "racing_best": 14.595339907556138,
-    "racing_mean": 23.061968545012007,
+    "racing_mean": 23.06215695198141,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.11578313178835496,
+    "tracking_racing": 0.11578617102153321,
     "variant": "pure_pursuit",
-    "yaw_racing": 0.00039215494248318766
+    "yaw_racing": 0.00039262650754308474
   },
   {
     "association_precision": 1.0,
@@ -111,7 +111,7 @@
   },
   {
     "association_precision": 1.0,
-    "association_recall": 0.9935427487339678,
+    "association_recall": 0.9935322543662691,
     "completed": 12,
     "compute": {
       "controller": {
@@ -148,20 +148,20 @@
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 35.93419780419821,
-    "localization_lap1": 0.035231032949577405,
-    "localization_racing": 0.024114243418552728,
+    "lap1": 35.933911108690545,
+    "localization_lap1": 0.03527102716063709,
+    "localization_racing": 0.024140310441500838,
     "map_coverage": 1.0,
-    "map_rms": 0.018129727336956194,
+    "map_rms": 0.018118926593158766,
     "max_lateral_true": 0.77184300486341,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.557850839787136,
-    "racing_mean": 23.004359814276725,
+    "racing_mean": 23.00439366252977,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.030532468737034583,
+    "tracking_racing": 0.03051290385440041,
     "variant": "mpc",
-    "yaw_racing": 0.0004196836514921921
+    "yaw_racing": 0.0004201100697149229
   }
 ]

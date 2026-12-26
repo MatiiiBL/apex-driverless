@@ -69,6 +69,7 @@ private:
     std::uint64_t map_revision_ = 0;
     bool have_revision_ = false;
     std::optional<Vec2> previous_;
+    bool behind_ = false;  // at the last update, the car was behind the line of that moment
     double distance_ = 0.0;
     double distance_at_crossing_ = 0.0;
     int crossings_ = 0;

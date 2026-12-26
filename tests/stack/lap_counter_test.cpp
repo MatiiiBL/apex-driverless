@@ -125,6 +125,39 @@ TEST(LapCounter, NeedsAMinimumDistanceBetweenCrossings) {
     EXPECT_EQ(counter.crossings(), 1);
 }
 
+// The map refines the line between two control steps. Moved from just ahead of the car to just
+// behind it, the line was crossed all the same; moved the other way, it is crossed once.
+TEST(LapCounter, ALineMovedOverTheCarIsCrossedOnce) {
+    const auto line_at = [](double x, std::uint64_t revision) {
+        ConeMap map;
+        for (const double y : {1.75, -1.75}) {
+            MapCone cone;
+            cone.position = {x, y};
+            cone.color = ConeColor::BigOrange;
+            map.cones.push_back(cone);
+        }
+        map.revision = revision;
+        return map;
+    };
+    for (const double moved_to : {5.97, 6.0, 6.03}) {
+        LapCounter counter(Pose2{}, LapCounterConfig{});
+        counter.update_line(line_at(6.0, 1));
+        (void)counter.update({5.0, 0.0});
+        (void)counter.update({5.98, 0.0});
+        ASSERT_EQ(counter.crossings(), 0);
+        counter.update_line(line_at(moved_to, 2));
+        for (double x = 6.1; x < 20.0; x += 0.1) (void)counter.update({x, 0.0});
+        EXPECT_EQ(counter.crossings(), 1) << moved_to;
+    }
+    // Moved back past a car that passes beside it (outside its span and margin): no crossing.
+    LapCounter beside(Pose2{}, LapCounterConfig{});
+    beside.update_line(line_at(6.0, 1));
+    (void)beside.update({5.98, 4.0});
+    beside.update_line(line_at(5.97, 2));
+    (void)beside.update({6.1, 4.0});
+    EXPECT_EQ(beside.crossings(), 0);
+}
+
 TEST(LapCounter, RejectsInvalidConfigs) {
     LapCounterConfig config;
     config.min_lap_distance = 0.0;

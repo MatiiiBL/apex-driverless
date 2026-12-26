@@ -8,7 +8,7 @@ namespace apex {
 
 // Simplified Pacejka "magic formula" for the lateral force of one axle:
 //   Fy = -mu Fz sin(C atan(B alpha - E (B alpha - atan(B alpha))))
-// with slip angle alpha in radians. B = 12, C = 1.45 peak near 7.5 degrees of slip, typical of
+// with slip angle alpha in radians. B = 12, C = 1.45 peak near 9.0 degrees of slip, typical of
 // FS slicks.
 struct TireParams {
     double B = 12.0;  // stiffness factor

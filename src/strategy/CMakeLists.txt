@@ -5,4 +5,5 @@ apex_module(strategy
         dp.cpp
         lap_model.cpp
         scoring.cpp
+        validate.cpp
     PUBLIC_DEPS apex::core apex::planning)

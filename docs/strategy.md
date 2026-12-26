@@ -88,15 +88,15 @@ the tyre temperature distribution", *Meccanica* 49, 2014, reduced to one node; S
 
 ```
 C dT/dt = eta_h P_slip - hA(v) (T - T_amb)
-P_slip  = |Fy| v |tan alpha| + |Fx| v s(Fx)          (frictional power at the contact patch)
+P_slip  = |Fy| v min(1, |tan alpha|) + |Fx| v s(Fx)  (frictional power at the contact patch)
 s(Fx)   = s_peak |Fx| / (mu Fz)                         (slip ratio, linear up to the peak)
 hA(v)   = n A (h0 + h1 v^0.8)                           (forced convection, flat-plate scaling)
 ```
 
 `|Fy| v |tan alpha|` is the lateral force times the lateral sliding speed at the contact patch
-(Pacejka 2012, chapter 1). The single-track model has no longitudinal slip state, so the
-longitudinal sliding power uses a slip ratio linear in the force utilisation, reaching
-`s_peak` at the friction limit.
+(Pacejka 2012, chapter 1). Past 45 degrees, in a spin, it is taken as `v`, the speed of the centre
+of mass: `tan alpha` has no bound there. That ignores what the yaw rate adds at the axle. The single-track model has no longitudinal slip state, so the longitudinal sliding power
+uses a slip ratio linear in the force utilisation, reaching `s_peak` at the friction limit.
 
 | Parameter | Value | Source |
 |---|---|---|
@@ -294,21 +294,24 @@ feasible) and the `T` axis the nearer node. (Rounding `R` up between feasible no
 first implementation, is conservative per lap but the rounding compounds over nine laps; a test
 caught it.) The lap simulator is called once per
 `(T node, action)`, both axles at the node's temperature keeping the start's front-rear offset,
-because lap time and energy do not depend on `R` (SoC changes `V_oc` and so `I^2 R`, under 1 %
-over a lap) and wear is frozen at the start's value (under 1 % of grip over ten laps). Both hold
-for a plan of about ten laps from a SoC well above the floor on tyres with the default
-`wear_energy`. They do not hold for a replan from a battery near its floor (the outlet power limit
-falls with SoC through the current limit, so later laps' SoC use is under-predicted), for a long
-stint, or for a much smaller `wear_energy`. There the table's plan is less good, not unsafe:
-the forward extraction predicts each lap exactly from the state reached. The table is shared by
-every `lambda`.
+because lap time and energy hardly depend on `R` and wear is frozen at the start's value (under
+1 % of grip over ten laps with the default `wear_energy`). A lap's SoC use does depend on the
+SoC: in the lap model, a lap of `mixed` at (0.55, 80 kW, full regen) takes 0.060 of a 700 Wh pack
+when full and 0.082 at SoC 0.2, because the voltage falls. Its cell energy grew by only 5 % (48.3 to 50.9 Wh), so the SoC constraint is tracked as
+the cells' energy above the floor, which is exact because `V_oc` is linear in SoC. (The first
+version tracked SoC itself with the start's use per lap; on small packs it spent too much early
+and left no feasible last lap.) The table is shared by every `lambda`.
 
 **Extraction.** The policy is not read off the grid: from the true start, every action of the
 lap is predicted exactly from the state reached, and the feasible one with the least
 `c_k + V_{k+1}(x')` is taken (with no finite value, the feasible one using the least resource;
-with none feasible, the least energy, and the plan says it is infeasible). So every constraint is
-checked exactly along the plan, and the grid's approximation can cost optimality but never
-feasibility.
+with none feasible, the least energy, then the least grip, and the plan says it is infeasible). So
+every constraint is checked exactly along the plan. If the approximations of the table still lead
+to an infeasible plan, the best constant action of section 4.3 replaces it when that one is
+feasible: they can cost optimality, but never a finish that a constant pace would reach. In the
+lap model, on the oval with packs of 1.02 to 2 times the least a 3, 4 or 9 lap run needs, the plan
+was from 3 % faster to 0.1 % slower than the best constant action (default grid); with only 12
+actions, up to 1.6 % slower.
 
 Measured cost (release build, Apple M4 laptop, niced, default grid of 75 actions, one of the
 reference racelines of 316-472 m): 1.3-1.8 s for one solve (2250 lap simulations for the table
@@ -578,8 +581,8 @@ checked with `uptime` before each batch, release build. No sweeps, no
 
 About 22 ten-lap runs. Each table reports: total time, per-lap times, cones (penalty time),
 energy (meter, Wh), SoC at the end, maximum tyre temperature, trackdrive points against the
-stated `Tmin`, points slope, and in S2 hypothetical efficiency points. Every number in the
-README and in commit messages comes from these files under `results/strategy/`.
+stated `Tmin`, points slope, and in S2 hypothetical efficiency points. Every closed-loop result
+in the README and in section 10 comes from these files under `results/strategy/`.
 
 ## 9. Implementation plan
 
@@ -626,14 +629,16 @@ Done. As built:
 - `RunResult` carries no `points`: they need `Tmin` of a set of runs, so
   `tools/strategy/compare.py` computes them over the runs it is given.
 - The truth's motor power uses the traction-limited drive force (the tyres' `fx` sum), and
-  regen the motors' share of the commanded braking force.
+  regen the motors' share of the braking force the tyres carry.
 - The software integrates its models every control step with `strategy::estimate_inputs`
   (the lap model's force split and slip inversion applied to its speed, `v r` and its own
   command), as designed; the noisy-sensor option of 5.2 is not built.
 - T-B1 is two tests: `StrategyRun.ExplicitOffKeysChangeNothing` (everywhere) and
   `cli.golden_default`, a SHA-256 of the default 2-lap `technical` replay recorded with the
   b93832d binary, registered only for the Release build on macOS arm64 outside CI (libm and
-  compiler differences make a cross-platform hash meaningless). Verified by hand as well: the
+  compiler differences make a cross-platform hash meaningless). The hash was taken again when the
+  MPC's iteration limit went from 30 to 60, which the replay's copy of the config shows; nothing
+  else in the file differs. Verified by hand as well: the
   10-lap `mixed` README replay is byte-identical, and so is its viewer export
   (`viewer/runs/mixed.json` and LiDAR sidecar).
 - T-B3's bound on the reference-speed step at the line and T-B4 (lap-model accuracy tolerances)
@@ -687,10 +692,11 @@ R1/R3 tables and the screenshot).
 
 19 ten-lap runs, release build of 37a7ff1, `nice -n 19`, one at a time, about 4 minutes of one
 core in all. Configs, full result files and per-run tables: `results/strategy/` (its README).
-Truth models on with the provisional `h1` and `wear_energy`: **R0 (calibration) has not been
-made**, so these numbers measure the method under assumed parameters, not a real car. One run
-per cell except where seeds are named; the simulator is deterministic per seed. Points use
-`Tmin` = the fastest run of each table (section 1).
+Some runs were repeated later with a newer build; that README says which and what moved (no lap time
+or lap energy below). Truth models on with the provisional `h1` and `wear_energy`: **R0
+(calibration) has not been made**, so these numbers measure the method under assumed parameters, not
+a real car. One run per cell except where seeds are named; the simulator is deterministic per seed.
+Points use `Tmin` = the fastest run of each table (section 1).
 
 **R1 + R2, S1 (rules trackdrive), seed 1.** DP plan against the best constant action:
 

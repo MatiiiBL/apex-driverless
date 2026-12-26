@@ -10,5 +10,9 @@ Written by the control benchmarks (Release build, `make PRESET=release build`), 
 | `trace_<controller>.csv` | the same | Per control call on the "mixed" layout: time, station, lateral error, speed, reference speed, commands |
 | `stack/`, `stack_oracles/` | `build/release/apps/apex sweep --config <dir>/sweep.json --out <dir>` | The full stack with each controller, four laps of generated tracks 1-8 and the oval, without and with both oracles: `summary.md`, every run's result in `runs.json` |
 
+The timing fields (`compute`, `wall_time`, the time columns of the tables) are those of the original
+runs, `qp_bench` on a quiet machine and `closed_loop` on a shared one. Everything else was
+regenerated later with the current code.
+
 Both executables take `--out <dir>` (default `results/control`, relative to the working
 directory) and are deterministic; their timings depend on the machine and its load.

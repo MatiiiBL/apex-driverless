@@ -15,6 +15,9 @@ class Scoring(unittest.TestCase):
         self.assertAlmostEqual(compare.trackdrive_points(200.0, 200.0, 10), 200.0)
         self.assertAlmostEqual(compare.trackdrive_points(500.0, 200.0, 10), 50.0)  # past Tmax
         self.assertAlmostEqual(compare.trackdrive_slope(250.0, 200.0), -0.96)
+        # Faster than --tmin: the maximum, not more.
+        self.assertAlmostEqual(compare.trackdrive_points(250.0, 300.0, 10), 200.0)
+        self.assertEqual(compare.trackdrive_slope(250.0, 300.0), 0.0)
 
     def test_efficiency(self):
         self.assertAlmostEqual(compare.efficiency_points(100.0, 100.0), 75.0)

@@ -49,20 +49,20 @@ void from_json(const nlohmann::json& j, SweepConfig& config);
 // One run of a sweep and where it sits in the experiment.
 struct SweepRun {
     std::string variant;
-    std::string track;  // track_label of its track
+    std::string track;  // track_label of its track, with "-2", "-3"... where that repeats
     std::uint64_t seed = 0;
     RunConfig config;
 };
 
 // A short, file-name-safe name for a track spec: "gen7", the layout's name, the file's stem,
-// "oval".
+// "oval" for the default oval and its size for any other ("oval80x20").
 [[nodiscard]] std::string track_label(const TrackSpec& spec);
 
 // Every run of the sweep, variants outermost, then tracks, then seeds. Each run's config is the
 // base patched by its variant, with the track and seed set and the name
 // "<variant>/<track>/s<seed>". Throws std::invalid_argument naming the run for a config that
-// does not parse or validate, for duplicate variant names, or for an oracle_variant that is not
-// one of the variants.
+// does not parse or validate, for duplicate variant names, for a patch that sets the track or
+// the seed (the lists do), or for an oracle_variant that is not one of the variants.
 [[nodiscard]] std::vector<SweepRun> expand_sweep(const SweepConfig& config);
 
 using RunFunction = std::function<RunResult(const RunConfig&)>;

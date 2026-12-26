@@ -8,12 +8,12 @@ double trackdrive_points(double t_team, double t_min, int laps_completed, double
     const double laps = 0.025 * p_max * std::max(0, laps_completed);
     if (!(t_team > 0.0) || !(t_min > 0.0)) return laps;
     const double t_max = 2.0 * t_min;
-    return 0.75 * p_max * (t_max / std::min(t_team, t_max) - 1.0) + laps;
+    return 0.75 * p_max * (t_max / std::clamp(t_team, t_min, t_max) - 1.0) + laps;
 }
 
 double trackdrive_points_slope(double t_team, double t_min, double p_max) {
     const double t_max = 2.0 * t_min;
-    if (!(t_team > 0.0) || t_team >= t_max) return 0.0;
+    if (!(t_team > 0.0) || t_team < t_min || t_team >= t_max) return 0.0;
     return -0.75 * p_max * t_max / (t_team * t_team);
 }
 

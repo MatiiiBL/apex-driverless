@@ -8,10 +8,12 @@ namespace apex::strategy {
 
 // D 9.3.3 and D 9.3.4: 0.75 Pmax (Tmax / Tteam - 1) + 0.025 Pmax per completed lap, with
 // Tmax = 2 Tmin, Tteam capped at Tmax. Tmin is the fastest corrected time of the field (an
-// assumption in simulation). Returns 0 for non-positive times.
+// assumption in simulation), so a team faster than it is itself the fastest and scores as at
+// Tmin. Non-positive times score the completed laps alone.
 [[nodiscard]] double trackdrive_points(double t_team, double t_min, int laps_completed,
                                        double p_max = 200.0);
-// d(points)/d(Tteam) = -0.75 Pmax Tmax / Tteam^2 for Tteam < Tmax (points per second, < 0).
+// d(points)/d(Tteam) = -0.75 Pmax Tmax / Tteam^2 for Tmin <= Tteam < Tmax (points per second,
+// < 0), else 0.
 [[nodiscard]] double trackdrive_points_slope(double t_team, double t_min, double p_max = 200.0);
 
 // D 9.4.2: efficiency factor EF = T^2 E (T uncorrected driving time in s, E used energy in kWh).

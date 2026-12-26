@@ -119,19 +119,16 @@ public:
         return lin;
     }
 
-    // One Gauss-Newton step: solves J^T J dx = -J^T r with a sparse LDL^T factorization (the
-    // pattern is analyzed once, with an approximate minimum degree ordering). Returns the
-    // largest component of the step, or a negative value if the factorization failed.
+    // One Gauss-Newton step: solves J^T J dx = -J^T r with a sparse LDL^T factorization
+    // (approximate minimum degree ordering). The pattern is analyzed on every step: it leaves
+    // out entries that are exactly zero, such as sin(yaw) at yaw 0, which the next step fills in.
+    // Returns the largest component of the step, or a negative value if the factorization failed.
     double step() {
         const Linearizer lin = linearize();
         const Eigen::SparseMatrix<double> j = lin.jacobian(cols_);
         const Eigen::SparseMatrix<double> h = (j.transpose() * j).pruned();
         const Eigen::VectorXd g = j.transpose() * lin.residual();
-        if (!analyzed_) {
-            solver_.analyzePattern(h);
-            analyzed_ = true;
-        }
-        solver_.factorize(h);
+        solver_.compute(h);
         if (solver_.info() != Eigen::Success) return -1.0;
         const Eigen::VectorXd dx = solver_.solve(-g);
         if (solver_.info() != Eigen::Success || !dx.allFinite()) return -1.0;
@@ -165,7 +162,6 @@ private:
     Eigen::Index rows_ = 0;
     Eigen::Index cols_ = 0;
     Eigen::SimplicialLDLT<Eigen::SparseMatrix<double>> solver_;
-    bool analyzed_ = false;
 };
 
 }  // namespace

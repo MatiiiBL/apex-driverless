@@ -41,6 +41,35 @@ TEST(LateralModel, ForcesBeyondThePeakSaturate) {
     EXPECT_EQ(none.utilization, 0.0);
 }
 
+TEST(LateralModel, KnowsWhenASlidingTireIsPastItsPeak) {
+    TireParams tire;
+    for (const double curvature : {0.0, 0.5, -1.0}) {
+        tire.E = curvature;
+        // The peak found by scanning the formula, not by the expression under test.
+        double peak = 0.0;
+        double best = 0.0;
+        for (double a = 0.0; a < 0.7; a += 1e-4) {
+            const double b = tire.B * a;
+            const double y = std::sin(tire.C * std::atan(b - tire.E * (b - std::atan(b))));
+            if (y > best) {
+                best = y;
+                peak = a;
+            }
+        }
+        ASSERT_NEAR(best, 1.0, 1e-6);
+        for (const double sign : {-1.0, 1.0}) {
+            EXPECT_FALSE(past_tire_peak(tire, sign * (peak - 0.001), 0.95)) << curvature;
+            EXPECT_TRUE(past_tire_peak(tire, sign * (peak + 0.001), 0.95)) << curvature;
+        }
+        // The falling branch never gives less than sin(C pi / 2) = 0.76 of the capacity.
+        EXPECT_TRUE(past_tire_peak(tire, 0.6, 0.77));
+        EXPECT_FALSE(past_tire_peak(tire, 0.6, 0.75));
+    }
+    tire.E = 0.0;
+    tire.C = 1.0;  // rises towards its limit for ever
+    EXPECT_FALSE(past_tire_peak(tire, 1.5, 1.0));
+}
+
 TEST(LateralModel, AxleLoadsBalanceWeightDownforceAndTransfer) {
     const VehicleParams car;
     const double weight = car.mass * kGravity;

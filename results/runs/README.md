@@ -1,6 +1,6 @@
 # Evaluation results
 
-Produced by `tools/run_evaluation.sh` at commit 8e568dc. The methodology, the definitions of every column and the analysis are in [docs/evaluation.md](../../docs/evaluation.md); each sweep's config is in [configs/](configs/) and every run's full result in `<sweep>/runs.json`.
+Produced by `tools/run_evaluation.sh` with the code of commit 006636b, except for the compute tables: this rerun shared the machine with other work, so they are those of the previous one, at commit 8e568dc. The methodology, the definitions of every column and the analysis are in [docs/evaluation.md](../../docs/evaluation.md); each sweep's config is in [configs/](configs/) and every run's full result in `<sweep>/runs.json`.
 
 ## Baseline: the full stack against the oracles
 
@@ -11,7 +11,7 @@ Produced by `tools/run_evaluation.sh` at commit 8e568dc. The methodology, the de
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
-| stack | 0.019 | 1.000 | 0.038 | 0.024 | 0.02 | 1.000 | 0.993 | 0.028 | 0.78 |
+| stack | 0.019 | 1.000 | 0.038 | 0.025 | 0.02 | 1.000 | 0.993 | 0.028 | 0.78 |
 | oracle | 0.002 | 1.000 | 0.000 | 0.000 | 0.00 | 1.000 | 1.000 | 0.029 | 0.76 |
 
 Compute time per call, p50 / worst p99 (µs):
@@ -88,7 +88,7 @@ Compute time per call, p50 / worst p99 (µs):
 | noise-0.5 | 12/12 | 35.94 | 23.01 | 14.57 | – | 0.00 | 0.00 | 0.0 |
 | noise-1 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
 | noise-2 | 12/12 | 35.93 | 23.03 | 14.55 | – | 0.00 | 0.00 | 0.0 |
-| noise-4 | 12/12 | 35.89 | 23.01 | 14.60 | – | 0.42 | 0.00 | 0.8 |
+| noise-4 | 12/12 | 35.88 | 23.05 | 14.60 | – | 0.50 | 0.00 | 1.0 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -96,7 +96,7 @@ Compute time per call, p50 / worst p99 (µs):
 | noise-0.5 | 0.011 | 1.000 | 0.025 | 0.016 | 0.02 | 1.000 | 0.994 | 0.031 | 0.77 |
 | noise-1 | 0.018 | 1.000 | 0.035 | 0.024 | 0.02 | 1.000 | 0.994 | 0.031 | 0.77 |
 | noise-2 | 0.038 | 1.000 | 0.082 | 0.048 | 0.05 | 1.000 | 0.991 | 0.030 | 0.78 |
-| noise-4 | 0.137 | 0.998 | 0.186 | 0.159 | 0.18 | 1.000 | 0.799 | 0.039 | 1.06 |
+| noise-4 | 0.152 | 0.998 | 0.193 | 0.173 | 0.18 | 1.000 | 0.798 | 0.043 | 1.06 |
 
 Compute time per call, p50 / worst p99 (µs):
 
@@ -124,7 +124,7 @@ Compute time per call, p50 / worst p99 (µs):
 |---|---|---|---|---|---|---|---|---|---|
 | nominal | 0.018 | 1.000 | 0.035 | 0.024 | 0.02 | 1.000 | 0.994 | 0.031 | 0.77 |
 | processing-2x | 0.023 | 1.000 | 0.038 | 0.028 | 0.02 | 1.000 | 0.994 | 0.031 | 0.77 |
-| processing-4x | 0.017 | 1.000 | 0.038 | 0.027 | 0.03 | 1.000 | 0.994 | 0.030 | 0.78 |
+| processing-4x | 0.016 | 1.000 | 0.039 | 0.027 | 0.03 | 1.000 | 0.994 | 0.030 | 0.78 |
 | actuators-2x | 0.021 | 1.000 | 0.043 | 0.026 | 0.02 | 1.000 | 0.994 | 0.031 | 0.78 |
 | actuators-2x-unmodeled | 0.020 | 1.000 | 0.054 | 0.025 | 0.02 | 1.000 | 0.994 | 0.054 | 0.78 |
 
@@ -148,7 +148,7 @@ Compute time per call, p50 / worst p99 (µs):
 | grip-100 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
 | grip-90 | 12/12 | 35.98 | 23.08 | 14.62 | – | 0.00 | 0.00 | 0.0 |
 | grip-80 | 12/12 | 36.00 | 23.20 | 14.70 | – | 0.00 | 0.00 | 0.0 |
-| grip-70 | 6/12 | 35.79 | 24.71 | 15.93 | – | 25.50 | 1.83 | 69.3 |
+| grip-70 | 7/12 | 35.80 | 24.73 | 15.91 | – | 23.67 | 1.33 | 60.7 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -156,7 +156,7 @@ Compute time per call, p50 / worst p99 (µs):
 | grip-100 | 0.018 | 1.000 | 0.035 | 0.024 | 0.02 | 1.000 | 0.994 | 0.031 | 0.77 |
 | grip-90 | 0.017 | 1.000 | 0.050 | 0.024 | 0.02 | 1.000 | 0.994 | 0.052 | 0.75 |
 | grip-80 | 0.024 | 1.000 | 0.158 | 0.038 | 0.04 | 1.000 | 0.994 | 0.109 | 0.80 |
-| grip-70 | 0.142 | 1.000 | 0.285 | 1.561 | 0.63 | 0.989 | 0.759 | 0.750 | 6.75 |
+| grip-70 | 0.141 | 1.000 | 0.285 | 1.591 | 0.97 | 0.989 | 0.767 | 0.822 | 6.75 |
 
 Compute time per call, p50 / worst p99 (µs):
 
@@ -173,4 +173,4 @@ Compute time per call, p50 / worst p99 (µs):
 Runs that did not finish:
 
 - grip-70: off the track by 5.0 m (2 runs)
-- grip-70: stalled for 10 s (4 runs)
+- grip-70: stalled for 10 s (3 runs)

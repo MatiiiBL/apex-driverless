@@ -278,6 +278,10 @@ int run(const Settings& settings) {
     for (int t = 0; t < settings.tracks; ++t) {
         const std::uint64_t track_seed = settings.seed + static_cast<std::uint64_t>(t);
         const Track track = sim::generate_track(track_seed);
+        // Splitting twice makes tracks share noise streams (rng.hpp): of the default 8 tracks x 8
+        // streams 29 are distinct. The poses, the LiDAR and each camera variant still draw
+        // differently on every track, but one track's LiDAR stream is another's pose stream. Kept,
+        // because the published numbers and the default covariance model come from these streams.
         const Rng track_rng = Rng(settings.seed).split(static_cast<std::uint64_t>(t));
         Rng pose_rng = track_rng.split(0);
         Rng lidar_rng = track_rng.split(1);

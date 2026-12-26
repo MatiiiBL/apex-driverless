@@ -1,11 +1,11 @@
 {
   "association": {
-    "correct": 41900,
-    "matchable": 42130,
-    "matched": 41900,
-    "observations": 42698,
+    "correct": 41903,
+    "matchable": 42133,
+    "matched": 41903,
+    "observations": 42701,
     "precision": 1.0,
-    "recall": 0.994540707334441
+    "recall": 0.9945410960529751
   },
   "completed": true,
   "compute": {
@@ -19,7 +19,7 @@
       "solver_failures": 0
     },
     "estimation_predict": {
-      "count": 59732,
+      "count": 59733,
       "max_us": 11.084,
       "mean_us": 0.14029304225544859,
       "p50_us": 0.125,
@@ -28,7 +28,7 @@
     },
     "estimation_update": {
       "ambiguous": 0,
-      "associated": 41900,
+      "associated": 41903,
       "count": 2986,
       "failed_updates": 0,
       "invalid_inputs": 0,
@@ -36,7 +36,7 @@
       "max_us": 796.2909999999999,
       "mean_us": 104.24507903549886,
       "new_landmarks": 186,
-      "observations": 42698,
+      "observations": 42701,
       "p50_us": 83.958,
       "p90_us": 158.375,
       "p99_us": 396.875,
@@ -59,7 +59,7 @@
       "p99_us": 113.5
     },
     "perception": {
-      "cones_reported": 42698,
+      "cones_reported": 42701,
       "count": 2986,
       "max_us": 288.75,
       "mean_us": 192.3467347622238,
@@ -73,7 +73,7 @@
     },
     "realtime_factor": 28.316120916407023,
     "sim_tick": {
-      "count": 298662,
+      "count": 298668,
       "mean_us": 5.791795970015993
     },
     "stack_control": {
@@ -210,26 +210,26 @@
       }
     },
     "stopping": {
-      "duration": 2.9029999999997913,
+      "duration": 2.9089999999997906,
       "lateral": {
-        "max": 0.033810376541253476,
-        "rms": 0.014931442009541435,
+        "max": 0.03577937944425123,
+        "rms": 0.020357289312862147,
         "samples": 146
       },
       "position": {
-        "max": 0.017335980295455283,
-        "rms": 0.010329920689783337,
+        "max": 0.018686480532775343,
+        "rms": 0.012149139119980222,
         "samples": 146
       },
       "yaw": {
-        "max": 0.0013944890951305133,
-        "rms": 0.0007334107858372656,
+        "max": 0.0014141530303327654,
+        "rms": 0.0008188669564715893,
         "samples": 146
       }
     }
   },
   "powertrain": {
-    "energy_total_wh": 562.3605919210418,
+    "energy_total_wh": 569.5341421548649,
     "energy_wh": 565.473940201569,
     "laps": [
       {
@@ -363,18 +363,18 @@
         "time": 28.266855498650727
       }
     ],
-    "soc_end": 0.9265312833887535,
-    "t_tyre_max": 39.29031062709305,
+    "soc_end": 0.9254639852713237,
+    "t_tyre_max": 39.22272544040868,
     "wear_end": [
-      0.021646228850152573,
-      0.02778097244142109
+      0.021710192670357183,
+      0.02768863545741233
     ]
   },
   "racing_best": 28.266855498650727,
   "racing_mean": 28.347498217003977,
   "score": 293.9046426094205,
   "seed": 3,
-  "sim_time": 298.66200000000003,
+  "sim_time": 298.668,
   "stopped": true,
   "strategy": {
     "budget_wh": 1035.0,
@@ -580,7 +580,7 @@
         "pred_soc_end": 0.9374852590189295,
         "pred_t_tyre_end": [
           35.686945163814876,
-          39.196954882188066
+          39.19695488218807
         ],
         "pred_time": 28.176362685939967,
         "pred_utilisation": 0.64430800540452,

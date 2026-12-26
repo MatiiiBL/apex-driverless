@@ -131,6 +131,18 @@ TEST(FullStack, FinishesCleanlyWithTheOracles) {
     }
 }
 
+// On one QP of this lap the interior-point method cycles from its warm start, at any limit. The
+// solver's safeguard, which starts at iteration 30, ends that, if the MPC allows it more than 30.
+TEST(FullStack, NoMpcQpReachesTheIterationLimit) {
+    RunConfig config = mission(generated(1), 1);
+    config.seed = 2;
+    const RunResult r = run_stack(config);
+    expect_clean_finish(r, 1);
+    const nlohmann::json& controller = r.compute.at("controller");
+    EXPECT_GT(controller.at("count").get<std::size_t>(), 1000U);
+    EXPECT_EQ(controller.at("solver_failures").get<std::size_t>(), 0U);
+}
+
 // A one-lap mission stops straight from the exploration path, with no raceline, and only
 // brakes once the lap is done.
 TEST(FullStack, ExploresAndStopsCleanly) {

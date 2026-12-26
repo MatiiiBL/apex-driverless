@@ -1,7 +1,7 @@
 [
   {
     "association_precision": 1.0,
-    "association_recall": 0.9935427487339678,
+    "association_recall": 0.9935322543662691,
     "completed": 12,
     "compute": {
       "controller": {
@@ -38,21 +38,21 @@
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 35.93419780419821,
-    "localization_lap1": 0.035231032949577405,
-    "localization_racing": 0.024114243418552728,
+    "lap1": 35.933911108690545,
+    "localization_lap1": 0.03527102716063709,
+    "localization_racing": 0.024140310441500838,
     "map_coverage": 1.0,
-    "map_rms": 0.018129727336956194,
+    "map_rms": 0.018118926593158766,
     "max_lateral_true": 0.77184300486341,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.557850839787136,
-    "racing_mean": 23.004359814276725,
+    "racing_mean": 23.00439366252977,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.030532468737034583,
+    "tracking_racing": 0.03051290385440041,
     "variant": "nominal",
-    "yaw_racing": 0.0004196836514921921
+    "yaw_racing": 0.0004201100697149229
   },
   {
     "association_precision": 1.0,
@@ -111,7 +111,7 @@
   },
   {
     "association_precision": 1.0,
-    "association_recall": 0.9936785732810042,
+    "association_recall": 0.9935900068076462,
     "completed": 12,
     "compute": {
       "controller": {
@@ -148,21 +148,21 @@
     "errors": 0,
     "gap_pairs": 0,
     "gap_to_oracle": null,
-    "lap1": 36.31824870500939,
-    "localization_lap1": 0.03802324733862098,
-    "localization_racing": 0.026824832904872756,
+    "lap1": 36.320041549340594,
+    "localization_lap1": 0.039221646641402014,
+    "localization_racing": 0.026670567968140577,
     "map_coverage": 1.0,
-    "map_rms": 0.01716334458076461,
+    "map_rms": 0.016338451836597313,
     "max_lateral_true": 0.7757649772494777,
     "off_course": 0.0,
     "penalty_seconds": 0.0,
     "racing_best": 14.565066831658385,
-    "racing_mean": 23.0031265235191,
+    "racing_mean": 23.003796949160307,
     "runs": 12,
     "stopped": 12,
-    "tracking_racing": 0.030191112265410495,
+    "tracking_racing": 0.03022620968695403,
     "variant": "processing-4x",
-    "yaw_racing": 0.00047414939316329255
+    "yaw_racing": 0.00046173964625993805
   },
   {
     "association_precision": 1.0,

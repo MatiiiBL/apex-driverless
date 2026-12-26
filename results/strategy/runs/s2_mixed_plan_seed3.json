@@ -1,11 +1,11 @@
 {
   "association": {
-    "correct": 40675,
-    "matchable": 40897,
-    "matched": 40675,
-    "observations": 41465,
+    "correct": 40671,
+    "matchable": 40893,
+    "matched": 40671,
+    "observations": 41461,
     "precision": 1.0,
-    "recall": 0.9945717289776757
+    "recall": 0.9945711980045484
   },
   "completed": true,
   "compute": {
@@ -19,7 +19,7 @@
       "solver_failures": 0
     },
     "estimation_predict": {
-      "count": 58087,
+      "count": 58088,
       "max_us": 20.209,
       "mean_us": 0.19020538158278344,
       "p50_us": 0.167,
@@ -28,7 +28,7 @@
     },
     "estimation_update": {
       "ambiguous": 1,
-      "associated": 40675,
+      "associated": 40671,
       "count": 2903,
       "failed_updates": 0,
       "invalid_inputs": 0,
@@ -36,7 +36,7 @@
       "max_us": 882.9159999999999,
       "mean_us": 144.07443541164292,
       "new_landmarks": 186,
-      "observations": 41465,
+      "observations": 41461,
       "p50_us": 123.70799999999998,
       "p90_us": 216.917,
       "p99_us": 432.83299999999997,
@@ -59,7 +59,7 @@
       "p99_us": 129.084
     },
     "perception": {
-      "cones_reported": 41465,
+      "cones_reported": 41461,
       "count": 2903,
       "max_us": 663.209,
       "mean_us": 246.59781467447468,
@@ -73,11 +73,11 @@
     },
     "realtime_factor": 20.71031393663011,
     "sim_tick": {
-      "count": 290435,
+      "count": 290440,
       "mean_us": 7.312623258214904
     },
     "stack_control": {
-      "count": 14521,
+      "count": 14522,
       "max_us": 5930747.0,
       "mean_us": 729.6663288341045,
       "p50_us": 308.292,
@@ -98,7 +98,7 @@
   },
   "dnf_reason": "",
   "error": "",
-  "final_state": "stopping",
+  "final_state": "finished",
   "lap1": 38.777158656384664,
   "laps": [
     38.777158656384664,
@@ -129,7 +129,7 @@
     },
     "time": 40.64
   },
-  "max_lateral_true": 0.7797783743521735,
+  "max_lateral_true": 0.7437427094373911,
   "name": "S2 mixed plan seed 3",
   "penalties": {
     "cones_hit": 0,
@@ -153,6 +153,24 @@
         "max": 0.0059740980251328235,
         "rms": 0.003292331155565618,
         "samples": 2007
+      }
+    },
+    "finished": {
+      "duration": 0.001,
+      "lateral": {
+        "max": 0.003095550595261956,
+        "rms": 0.003095550595261956,
+        "samples": 1
+      },
+      "position": {
+        "max": 0.007590553999390476,
+        "rms": 0.007590553999390476,
+        "samples": 1
+      },
+      "yaw": {
+        "max": 0.001260784490802358,
+        "rms": 0.001260784490802358,
+        "samples": 1
       }
     },
     "map_finalized": {
@@ -210,26 +228,26 @@
       }
     },
     "stopping": {
-      "duration": 2.8759999999997943,
+      "duration": 2.879999999999794,
       "lateral": {
-        "max": 0.16828273784033465,
-        "rms": 0.05672033983357752,
+        "max": 0.06148679628496256,
+        "rms": 0.024220281462585782,
         "samples": 144
       },
       "position": {
-        "max": 0.030555358403665772,
-        "rms": 0.01396796948781948,
+        "max": 0.018165567680523086,
+        "rms": 0.010948800043795608,
         "samples": 144
       },
       "yaw": {
-        "max": 0.0013045826243173186,
-        "rms": 0.0007935329755986112,
+        "max": 0.0013054392393476721,
+        "rms": 0.0007186383119244434,
         "samples": 144
       }
     }
   },
   "powertrain": {
-    "energy_total_wh": 593.3146124786142,
+    "energy_total_wh": 601.7604960102881,
     "energy_wh": 597.693733269096,
     "laps": [
       {
@@ -363,18 +381,18 @@
         "time": 26.04487404925959
       }
     ],
-    "soc_end": 0.9221452032407862,
-    "t_tyre_max": 41.11224750342607,
+    "soc_end": 0.920891780994244,
+    "t_tyre_max": 40.889408718041956,
     "wear_end": [
-      0.023938332753698437,
-      0.0306000690277814
+      0.024025737862146717,
+      0.03029831646798088
     ]
   },
   "racing_best": 26.04487404925959,
   "racing_mean": 27.43659808953861,
   "score": 285.70654146223217,
   "seed": 3,
-  "sim_time": 290.435,
+  "sim_time": 290.44,
   "stopped": true,
   "strategy": {
     "budget_wh": 1035.0,
@@ -642,6 +660,12 @@
       "reason": "10 laps completed",
       "time": 287.56,
       "to": "stopping"
+    },
+    {
+      "from": "stopping",
+      "reason": "stopped",
+      "time": 290.44,
+      "to": "finished"
     }
   ],
   "wall_time": 14.023688916

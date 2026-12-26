@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -137,6 +138,49 @@ TEST(QpSolver, LargeDenseProblemConverges) {
         EXPECT_EQ(result.status, QpStatus::Solved) << "n = " << n;
         EXPECT_LE(result.iterations, 20U) << "n = " << n;
     }
+}
+
+// Mehrotra's corrector alone can cycle on a well-conditioned, strictly convex problem: on this
+// one x1 jumped between the ends of its box forever, at any iteration limit.
+TEST(QpSolver, DoesNotCycleOnAStrictlyConvexBox) {
+    const double scale = 82.907949475103067;
+    QpProblem qp;
+    qp.P = MatrixXd(3, 3);
+    qp.P << 10.0, -2.0, 4.0, -2.0, 2.0, 0.0, 4.0, 0.0, 5.0;
+    qp.P *= scale;
+    qp.q = scale * Eigen::Vector3d(-1.0, 3.0, 3.0);
+    qp.lower = Eigen::Vector3d(1.0, -1.0, 1.0);
+    qp.upper = Eigen::Vector3d(kInf, 0.0, kInf);
+    qp.G.resize(0, 3);
+    const QpResult result = solve_qp(qp);
+    ASSERT_EQ(result.status, QpStatus::Solved);
+    EXPECT_LT((result.x - Eigen::Vector3d(1.0, -0.5, 1.0)).lpNorm<Eigen::Infinity>(), 1e-6);
+}
+
+TEST(QpSolver, SolvesRandomStrictlyConvexBoxes) {
+    Rng rng(42);
+    int unsolved = 0;
+    std::size_t most_iterations = 0;
+    for (int i = 0; i < 20000; ++i) {
+        const double scale = std::pow(10.0, rng.uniform(-2.0, 2.0));
+        QpProblem qp;
+        qp.P = scale * random_spd(3, rng);
+        qp.q = VectorXd(3);
+        qp.lower = VectorXd(3);
+        qp.upper = VectorXd(3);
+        for (Eigen::Index j = 0; j < 3; ++j) {
+            qp.q[j] = 5.0 * scale * rng.normal();
+            const double inside = rng.normal();
+            qp.lower[j] = inside - rng.uniform(0.1, 2.1);
+            qp.upper[j] = inside + rng.uniform(0.1, 2.1);
+        }
+        qp.G.resize(0, 3);
+        const QpResult result = solve_qp(qp);
+        if (result.status != QpStatus::Solved) ++unsolved;
+        most_iterations = std::max(most_iterations, result.iterations);
+    }
+    EXPECT_EQ(unsolved, 0);
+    EXPECT_LT(most_iterations, 45U);  // well inside the limit of 50
 }
 
 // P only semidefinite, with a direction that neither P nor any bound or row constrains: the

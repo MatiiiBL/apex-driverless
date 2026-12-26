@@ -6,7 +6,9 @@ compared run for run with the same car given perfect perception and state, and a
 controller, the oracles, sensor noise, latency and grip. How a run is executed and scored, and
 the exact definition of every metric, are in [runner.md](runner.md); how the car is assembled is
 in [stack.md](stack.md). Every table here comes from `results/runs/`, every figure from
-`tools/plot_evaluation.py` or `tools/plot_replay.py`; the numbers are those of commit 8e568dc.
+`tools/plot_evaluation.py` or `tools/plot_replay.py`. The numbers are those of the commit named in
+[results/runs/README.md](../results/runs/README.md), except for the compute times, which are those
+of commit 8e568dc.
 
 ![The default car on the mixed layout: the map after lap 1 and the path of all ten laps](img/evaluation-replay.png)
 
@@ -21,8 +23,8 @@ to 0.41% of the lap time its raceline predicts. Perfect perception and state wou
 3.3 s faster, 36.75 s against 40.06 s, and faster in every run: the exploration planner's paths
 used to stop before every hairpin and to start with a kink that the speed profile slowed the
 car for (Failure analysis, "Fixed since the previous evaluation"). The only runs that fail are
-six of the twelve in which the track has 70% of the grip the planner assumes; at four times the
-default sensor noise every run finishes, and 5 cones fall in 12 runs, all in racing laps.
+five of the twelve in which the track has 70% of the grip the planner assumes; at four times the
+default sensor noise every run finishes, and 6 cones fall in 12 runs, all in racing laps.
 
 ## Reproducing
 
@@ -41,8 +43,8 @@ number except the wall-clock compute times, which are measured separately (see
 [Compute](#compute)).
 
 The figure above and the animation `docs/img/replay.gif` are one run (config
-`results/runs/configs/replay.json`) recorded with `apex replay`; the recording (750 KB) is not
-kept in the repository:
+`results/runs/configs/replay.json`) recorded with `apex replay`; the recording (81 MB, nearly
+all of it LiDAR scans) is not kept in the repository:
 
 ```
 build/release/apps/apex replay --config results/runs/configs/replay.json --out replay.json
@@ -63,12 +65,12 @@ layouts.
 | gen1 | 431.5 | 203 | 7.3 | 60.5 | 3 | 5 | 1 | 1 |
 | gen2 | 391.4 | 180 | 7.7 | 61.5 | 2 | 1 | 5 | 3 |
 | gen3 | 231.1 | 109 | 7.2 | 59.5 | 1 | 2 | 2 | 1 |
-| gen4 | 407.4 | 186 | 7.1 | 44.5 | 2 | 2 | 3 | 1 |
-| gen5 | 394.6 | 183 | 7.2 | 33.5 | 3 | 2 | 3 | 2 |
+| gen4 | 407.4 | 186 | 7.1 | 66.5 | 2 | 2 | 3 | 1 |
+| gen5 | 394.6 | 183 | 7.2 | 42.0 | 3 | 2 | 3 | 2 |
 | gen6 | 486.9 | 216 | 6.8 | 62.5 | 1 | 2 | 4 | 4 |
-| gen7 | 405.2 | 195 | 7.1 | 31.0 | 4 | 1 | 1 | 5 |
+| gen7 | 405.2 | 195 | 7.1 | 57.5 | 4 | 1 | 1 | 5 |
 | gen8 | 253.4 | 121 | 8.2 | 56.0 | 2 | 1 | 1 | 2 |
-| technical | 315.0 | 152 | 6.4 | 26.5 | 3 | 2 | 1 | 1 |
+| technical | 315.0 | 152 | 6.4 | 41.0 | 3 | 2 | 1 | 1 |
 | flowing | 473.5 | 201 | 7.0 | 61.0 | 1 | 1 | 8 | 2 |
 | mixed | 414.5 | 186 | 6.8 | 39.0 | 2 | 1 | 3 | 4 |
 
@@ -155,16 +157,17 @@ Over the 33 runs of the stack:
   (flowing, seed 2).
 - **Localization** while exploring (mapping): 2.7 cm RMS at the median run, 3.8 cm on average
   and 19 cm in the worst run (flowing, seed 3); while racing on the frozen map: 1.8 cm
-  median, 2.4 cm average, heading 0.02° RMS.
-- **What the error comes from.** With perfect perception the map error is unchanged (1.8 cm in
-  the oracle sweep with and without it): perception's detections are not the limit. With perfect
+  median, 2.5 cm average, heading 0.02° RMS.
+- **What the error comes from.** With perfect perception the mean map error is unchanged (1.8 cm
+  in the oracle sweep with and without it), though the median falls from 1.4 to 0.8 cm (8 of 12
+  runs improve): perception's detections do not set the worst maps. With perfect
   state the map is 0.4 cm (mapping with known poses): the map error is the pose error of the
   SLAM filter while mapping, which grows with the sensors' noise (below).
 
 ### Data association
 
-Of 1 352 967 cone observations, 1 325 616 were matched to a confirmed landmark, every one of
-them to the landmark of its own cone: a **precision of 100%**. Of the 1 335 265 observations of
+Of 1 353 039 cone observations, 1 325 669 were matched to a confirmed landmark, every one of
+them to the landmark of its own cone: a **precision of 100%**. Of the 1 335 336 observations of
 a cone that already had a landmark, 99.3% were matched to it (**recall**); the rest were gated
 out or fed a tentative landmark. The truth ids only score the association: the stack's truth-id
 test relabels them all and gets bit-identical commands (stack.md).
@@ -221,20 +224,20 @@ with eight runs at once, are 1.8 to 2.2 times higher at p99 and are not used.
 
 ![Ablations: racing-lap change against the reference variant, and penalties](img/evaluation-ablations.png)
 
-- **Oracles.** Perfect perception changes little (+0.06% racing lap, the same map error).
+- **Oracles.** Perfect perception changes little (+0.06% racing lap, the same mean map error).
   Perfect state makes racing laps 0.17% faster and the map exact (0.4 cm). None of the four
   variants knocked a cone in 48 runs.
 - **Sensor noise.** From noiseless sensors to twice the default noise every run finishes with
   no penalty and racing laps within 0.13% of the default's, while the map error grows from 0.7
   to 3.8 cm and the racing localization error from 1.4 to 4.8 cm, roughly in proportion. At four
-  times the noise every run still finishes and the racing laps are as fast (+0.02%), but the map
-  error reaches 13.7 cm and the racing localization error 15.9 cm, and three runs knock 5 cones,
+  times the noise every run still finishes and the racing laps are nearly as fast (+0.19%), but the
+  map error reaches 15.2 cm and the racing localization error 17.3 cm, and four runs knock 6 cones,
   all in racing laps, where that error decides them (Failure analysis). The association recall
-  falls to 80%: 8.5% of the observations (21 823 of 257 687) fall between the association gate
-  and the new-landmark gate and are left out, and 5.8% more are inside a gate but left out of
-  the joint hypothesis. Three of those 12 maps miss one or two cones, one (gen1, seed 2) has 20
-  duplicate landmarks, and in 9 of the runs the estimator loses the map for a moment and widens
-  its gates (1 to 22 times per run).
+  falls to 80%: 8.5% of the observations (21 921 of 258 224) fall between the association gate
+  and the new-landmark gate and are left out, and 5.7% more are inside a gate but left out of
+  the joint hypothesis. Three of those 12 maps miss one or two cones, two (gen1 and mixed, seed 2)
+  have 20 and 10 duplicate landmarks, and in 9 of the runs the estimator loses the map for a
+  moment and widens its gates (1 to 22 times per run).
 - **Latency.** Doubling or quadrupling the processing latency (LiDAR results 200 ms after the
   scan) or doubling the actuators' dead times changes neither completion nor the racing laps
   (±0.05%). An actuator delay the MPC does not know about almost doubles its tracking error
@@ -245,13 +248,13 @@ with eight runs at once, are 1.8 to 2.2 times higher at p99 and are not used.
 - **Friction mismatch.** The planner keeps the tires' nominal grip and plans with 70% of it.
   With 10% more grip the racing laps are 0.23% faster; with 10% and 20% less, 0.33% and 0.87%
   slower, still with no penalty. At 70% of the nominal grip the envelope's margin is gone: the
-  six runs on the reference layouts finish with 19 to 33 cones each, and the six on the
-  generated tracks leave the track (two) or stall (four) during their first to fifth racing
-  lap. Lap 1 takes as long as with full grip, since exploring plans with 70% of the nominal
-  grip, but that is now all the grip there is, and the localization error while mapping reaches
-  0.89 m RMS (0.14 m at most with full grip; 0.59 m already at 80%): flowing, seed 1 maps its
-  cones at 0.90 m RMS and still finishes. Adapting the envelope to the measured grip is the
-  obvious next step; the stack does not do it.
+  six runs on the reference layouts finish with 19 to 32 cones each, and of the six on the
+  generated tracks one finishes with 30 and five leave the track (two) or stall (three) during
+  their first or second racing lap. Lap 1 takes as long as with full grip, since exploring plans
+  with 70% of the nominal grip, but that is now all the grip there is, and the localization error
+  while mapping reaches 0.89 m RMS (0.14 m at most with full grip; 0.59 m already at 80%):
+  flowing, seed 1 maps its cones at 0.90 m RMS and still finishes. Adapting the envelope to the
+  measured grip is the obvious next step; the stack does not do it.
 
 ![Map and localization error against sensor noise](img/evaluation-noise.png)
 
@@ -259,27 +262,36 @@ with eight runs at once, are 1.8 to 2.2 times higher at p99 and are not used.
 
 Every run that did not finish, and every penalty, by cause. The baseline has none.
 
-**1. Friction mismatch at 70% grip (expected).** The six DNFs and the 306 cones of the grip-70
-variant are the planner using grip the track does not have (above). To reproduce one:
+**1. Friction mismatch at 70% grip (expected).** The five DNFs and the 284 cones of the grip-70
+variant are the planner using grip the track does not have (above). Which of the runs on the
+generated tracks fail, and how, changes with any small change to the software: before the two
+fixes below six of them did. To reproduce one:
 `{"track": {"seed": 1}, "seed": 1, "friction_scale": 0.7}` with `apex run`.
 
 **2. Pure pursuit (characteristic).** Its 14 cones, in 6 of its 12 runs, are the corner
 cutting described under Tracking.
 
-**3. Racing at four times the sensor noise (observed).** Three of the 12 runs at ×4 knock 5
+**3. Racing at four times the sensor noise (observed).** Four of the 12 runs at ×4 knock 6
 cones, every one in a racing lap with the estimate 0.1 to 0.4 m off the truth or a cone line
 mapped off by that noise: gen1, seed 2 (2 cones in lap 2; its map has 20 duplicate landmarks),
-technical, seed 2 (2, lap 7) and flowing, seed 2 (1, lap 10). None falls while exploring. The
-previous evaluation's 12 runs at ×4 knocked none, but the rate is low and which runs it hits
-changes with the lap-1 path: over 44 runs at ×4 (11 tracks, 4 seeds) the previous planner
-knocked 6 cones in 3 runs, this one 9 in 6, all in racing laps. Config:
+technical, seed 2 (2, lap 7), flowing, seed 2 (1, lap 10) and mixed, seed 2 (1, lap 9; 10
+duplicates). None falls while exploring. The rate is low, and which runs it hits changes with
+anything that changes lap 1: over 44 runs at ×4 (11 tracks, 4 seeds) this version knocks 10 cones
+in 7 runs, the one before the two fixes below 9 in 6 (the cone in mixed, seed 2 is the difference)
+and the previous evaluation's planner 6 in 3, all in racing laps. Config:
 `{"track": {"seed": 1}, "seed": 2, "sensor_noise_scale": 4.0}`.
 
-**4. The MPC's QP solver hits its iteration limit, rarely (observed, harmless).** About one
-command in 100 000 (9 in the 66 baseline runs, at most 3 in one run) reaches the solver's 30
-iterations, and the controller uses its fallback for that step. Outside grip-70, which has 61
-of them, no run with one has a penalty. Example:
-`{"track": {"seed": 2}, "seed": 2, "oracles": {"perception": true, "state": true}}`.
+**Fixed since these sweeps first ran** (commit 8e568dc; every sweep was rerun with both fixes):
+
+- **The MPC's QP solver hit its iteration limit, rarely** (control). About one command in 100 000
+  (9 in the 66 baseline runs) reached the solver's 30 iterations, and the controller used its
+  fallback for that step. Six of those nine QPs needed 34 to 38 iterations; on the other three the
+  interior-point method cycled at any limit. From iteration 30 on its steps are now safeguarded
+  (docs/control.md, "The QP solver"), and no QP of the 330 runs fails. The seven baseline runs that
+  had a failure change by at most 0.01 s a lap. Config: `{"track": {"seed": 1}, "seed": 2}`.
+- **The velocity filter believed a sliding tire** (estimation). Past its peak a tire's force falls
+  again, and the filter read it as that of a small slip angle (docs/estimation.md, section 1). In
+  these sweeps it shows only at 70% and 80% grip and in one pure-pursuit run.
 
 **Fixed since the previous evaluation** (commit f8037da):
 
@@ -309,9 +321,9 @@ of them, no run with one has a penalty. Example:
   observation, because only observations within 20 m could start a landmark. The limit is now
   the 30 m of fused observations. Every ×4 run finishes, and the issue's config
   (`{"track": {"seed": 1}, "seed": 1, "sensor_noise_scale": 3.0}`, two laps) maps 203 landmarks
-  for 203 cones at 3.2 cm and finishes with no penalty.
+  for 203 cones at 4.6 cm and finishes with no penalty.
 - **Duplicate landmarks on the longest track** (estimation, the same fix). gen6, seed 2 mapped
-  224 landmarks for 216 cones at 58 cm RMS; it now maps 216 at 2.1 cm, and no baseline run has
+  224 landmarks for 216 cones at 58 cm RMS; it now maps 216 at 3.5 cm, and no baseline run has
   a duplicate. Config: `{"track": {"seed": 6}, "seed": 2}`.
 
 ## Limitations

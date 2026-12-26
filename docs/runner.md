@@ -133,8 +133,10 @@ A sweep (`SweepConfig`, JSON) is a base run crossed with tracks, seeds and *vari
 is a name and a JSON merge patch (RFC 7386) applied to the base's JSON before it is parsed, so
 `{"stack": {"controller": {"kind": "stanley"}}}` changes the controller and nothing else, and a
 patched true car still carries the nominal model along unless the patch sets `nominal` too.
+A patch may not set the track or the seed, which come from the sweep's own lists.
 `expand_sweep` validates every run before any starts and names it
-`<variant>/<track>/s<seed>`; an error names the variant or run at fault.
+`<variant>/<track>/s<seed>`, with a different label for every track (`oval80x20` for an oval of
+another size, `-2` after a repeated file name); an error names the variant or run at fault.
 
 `run_parallel` runs the configs on a pool of worker threads, each taking the next run not yet
 taken from an atomic counter and writing its result into that run's own slot. Runs share no
@@ -169,7 +171,7 @@ build/release/bench/runner/apex_runner_bench            # 3 laps with the MPC; [
 
 The MPC's command is most of a run's compute: with Stanley (7 µs a command;
 `apex_runner_bench 3 stanley`) the same runs go 94 to 96 times faster than real time. The
-simulator's tick includes the LiDAR's 57 600 rays every 100 ms, amortized; a whole scan through
+simulator's tick includes the LiDAR's 57 664 rays every 100 ms, amortized; a whole scan through
 perception, estimation and planning costs 0.3 ms at the median and 0.9 ms at p99, against a
 100 ms period. The sweep pool runs the three layouts 2.8 times faster on three threads than on
 one (each run is one thread, and three runs keep three threads busy).

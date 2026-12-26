@@ -72,7 +72,8 @@ Two rules make the stop deliberately conservative:
   the first corner. Braking there at a fixed 5 m/s² along the curving path spun the car on the
   oval; braking at the racing envelope's limit made the MPC lose the car into the first corner
   of the flowing layout and of generated track 6 (it went to full lock at 16 m/s and spun).
-  Within half the grip all of them stop cleanly in about 2.5 s.
+  Within half the grip all of them stop cleanly; the 33 baseline runs take 2.5 to 3.7 s to stop
+  (3.1 s on average).
 - *It only brakes*: in `Stopping` the commanded acceleration is clamped to zero or less. A
   controller that has lost the car (after a spin it faces the wrong way and is not yet at
   rest) would otherwise drive it to recover its reference; the MPC did exactly that before the
@@ -88,7 +89,8 @@ distance), so the first crossing is counted even with a late detection. A crossi
 the estimated position moves across the line in the driving direction within the line's span
 extended by 1.5 m at each end (localization error near a cone must not make the car pass
 beside it), and at least 30 m of driving after the previous one (the line moves a little as the
-map refines it, and a move just as the car passes must not count twice). The first crossing
+map refines it, and a move just as the car passes must not count twice). A line the map moves
+back past the car between two control steps counts as crossed too. The first crossing
 starts lap 1 and starts recording the driven path; the second closes it.
 
 The driven path, poses every 0.5 m from the first crossing on, is what `build_track_model`
@@ -144,5 +146,7 @@ When lap 1 closes and the raceline exists, it solves the plan for laps 2 to `mis
 it re-runs `apply_speed_profile` on the raceline for the lap's grip factor and power cap (the
 controllers read speeds from the path) and every command carries the lap's `power_cap` and
 `regen_fraction`; `replan` re-solves first, from the software's state, at the first plan's
-lambda. `strategy_state()`, `strategy_lap()` and `strategy_telemetry()` (plan, per-lap
+lambda. The stop and the emergency brake use no regen: their braking is planned for the
+hydraulic split, and through the motors' rear-biased one the car spun after the line on two of
+five generated tracks. `strategy_state()`, `strategy_lap()` and `strategy_telemetry()` (plan, per-lap
 estimates, replans) are the views for the replay.

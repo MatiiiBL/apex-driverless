@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <string_view>
 
 #include <nlohmann/json_fwd.hpp>
 
@@ -80,6 +81,10 @@ struct BatteryParams {
     double soc_initial = 1.0;
 };
 
+// Throw std::invalid_argument, naming `where`, if an enabled model's parameters are out of range.
+void validate(const TyreThermalParams& p, std::string_view where);
+void validate(const BatteryParams& p, std::string_view where);
+
 // Per-axle forces at the contact patch and the speed, from which sliding power follows.
 struct AxleLoad {
     double fx = 0.0;     // longitudinal force (N), either sign
@@ -109,9 +114,9 @@ struct PowertrainInputs {
 
 // ---- Tyres ----
 
-// Frictional power at one axle's contact patch: |Fy| v |tan alpha| + |Fx| v s, with the slip ratio
-// s = slip_peak |Fx| / (mu Fz), capped at slip_peak (the single-track model has no longitudinal
-// slip state). Zero for a non-positive load or friction.
+// Frictional power at one axle's contact patch: |Fy| v min(1, |tan alpha|) + |Fx| v s, with the
+// slip ratio s = slip_peak |Fx| / (mu Fz), capped at slip_peak (the single-track model has no
+// longitudinal slip state). Zero for a non-positive load or friction.
 [[nodiscard]] double sliding_power(const AxleLoad& axle, double speed, double slip_peak);
 // hA(v), W/K.
 [[nodiscard]] double tyre_convection(const TyreThermalParams& p, double speed);
@@ -125,6 +130,7 @@ struct PowertrainInputs {
 
 // ---- Battery ----
 
+// Below SoC 0 (a plan the pack cannot finish) it stays at the empty pack's voltage.
 [[nodiscard]] double open_circuit_voltage(const BatteryParams& p, double soc);
 // Charge between SoC 0 and 1 (A s).
 [[nodiscard]] double battery_charge(const BatteryParams& p);
@@ -132,8 +138,8 @@ struct PowertrainInputs {
 // R I^2 - V_oc I + P_out = 0. Beyond the pack's maximum power V_oc^2 / (4 R) it returns the
 // current at that maximum.
 [[nodiscard]] double battery_current(const BatteryParams& p, double soc, double p_out);
-// The largest outlet power allowed when driving: min(power_cap, max_power_out) and the power at
-// max_current. Without the battery model, power_cap alone.
+// The largest outlet power allowed when driving: min(power_cap, max_power_out) and the most the
+// pack delivers within max_current. Without the battery model, power_cap alone.
 [[nodiscard]] double max_outlet_power(const BatteryParams& p, double soc, double power_cap);
 // The largest mechanical drive force at speed v (N): eta_drive max_outlet_power / v.
 [[nodiscard]] double drive_force_limit(const BatteryParams& p, double soc, double power_cap,

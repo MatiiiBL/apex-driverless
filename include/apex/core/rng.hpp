@@ -15,7 +15,8 @@ public:
     explicit Rng(std::uint64_t seed = 1);
     // An independent stream for `stream`: Rng(seed).split(k) never overlaps split(j), j != k, in
     // practice. Give each consumer (each sensor, the track generator, ...) its own stream, so
-    // adding draws in one never shifts another's numbers.
+    // adding draws in one never shifts another's numbers. Split only a root: seeds combine by XOR,
+    // so split(a).split(b) is split(b).split(a) and split(a).split(a) is the root's own stream.
     [[nodiscard]] Rng split(std::uint64_t stream) const;
 
     std::uint64_t next_u64();

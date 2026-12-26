@@ -30,7 +30,7 @@ struct SmoothingOptions {
     // are not data. The smoothness term alone places them, bending the path from its pinned
     // start into the first point that is data, instead of fitting whatever was interpolated
     // between the two (the exploration planner's straight run from the car to its first
-    // midpoint).
+    // midpoint). The last point is always data.
     double free_start = 0.0;
 };
 

@@ -1,5 +1,6 @@
 #include "apex/stack/lap_counter.hpp"
 
+#include <cmath>
 #include <stdexcept>
 
 #include <nlohmann/json.hpp>
@@ -72,6 +73,17 @@ void LapCounter::update_line(const ConeMap& map) {
 }
 
 bool LapCounter::update(const Vec2& position) {
+    const Vec2 span = line_.left - line_.right;
+    const double length = span.norm();
+    const bool valid = length > 1e-6;
+    const Vec2 along = valid ? Vec2(span / length) : Vec2::Zero();
+    // Driving forward over the line, its left end is on the car's left: the forward normal is
+    // the line direction turned 90 degrees clockwise.
+    const Vec2 forward{along.y(), -along.x()};
+    const Vec2 middle = 0.5 * (line_.left + line_.right);
+    // Which side of the line in force at the last update the car was on, and is on now.
+    const bool was_behind = behind_;
+    behind_ = valid && (position - middle).dot(forward) < 0.0;
     if (!previous_) {
         previous_ = position;
         return false;
@@ -80,20 +92,16 @@ bool LapCounter::update(const Vec2& position) {
     previous_ = position;
     distance_ += (position - from).norm();
 
-    const Vec2 span = line_.left - line_.right;
-    const double length = span.norm();
-    if (!(length > 1e-6)) return false;
-    const Vec2 along = span / length;
-    // Driving forward over the line, its left end is on the car's left: the forward normal is
-    // the line direction turned 90 degrees clockwise.
-    const Vec2 forward{along.y(), -along.x()};
-    const Vec2 middle = 0.5 * (line_.left + line_.right);
-    const bool forward_crossing =
-        (from - middle).dot(forward) < 0.0 && (position - middle).dot(forward) >= 0.0;
-    if (!forward_crossing) return false;
-    const Vec2 a = line_.right - config_.line_margin * along;
-    const Vec2 b = line_.left + config_.line_margin * along;
-    if (!segment_intersection(from, position, a, b)) return false;
+    if (!valid || (position - middle).dot(forward) < 0.0) return false;
+    if ((from - middle).dot(forward) < 0.0) {
+        const Vec2 a = line_.right - config_.line_margin * along;
+        const Vec2 b = line_.left + config_.line_margin * along;
+        if (!segment_intersection(from, position, a, b)) return false;
+    } else {
+        // The car was behind the line, and the map has since moved the line back past it.
+        const double beside = std::abs((position - middle).dot(along));
+        if (!was_behind || beside > 0.5 * length + config_.line_margin) return false;
+    }
     if (crossings_ > 0 && distance_ - distance_at_crossing_ < config_.min_lap_distance) {
         return false;
     }

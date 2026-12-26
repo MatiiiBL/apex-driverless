@@ -4,6 +4,7 @@
 #include <atomic>
 #include <exception>
 #include <filesystem>
+#include <format>
 #include <mutex>
 #include <set>
 #include <stdexcept>
@@ -98,8 +99,14 @@ std::string track_label(const TrackSpec& spec) {
             return spec.layout;
         case TrackSpec::Source::File:
             return std::filesystem::path(spec.file).stem().string();
-        case TrackSpec::Source::Oval:
-            return "oval";
+        case TrackSpec::Source::Oval: {
+            const TrackSpec standard;
+            if (spec.oval_straight == standard.oval_straight &&
+                spec.oval_radius == standard.oval_radius) {
+                return "oval";
+            }
+            return std::format("oval{}x{}", spec.oval_straight, spec.oval_radius);
+        }
     }
     return "track";
 }
@@ -125,20 +132,39 @@ std::vector<SweepRun> expand_sweep(const SweepConfig& config) {
                                     "' is not a variant");
     }
 
+    // One label per track: two files may share a stem.
+    std::vector<std::string> labels;
+    for (const TrackSpec& track : tracks) {
+        const std::string label = track_label(track);
+        std::string unique = label;
+        for (int n = 2; std::find(labels.begin(), labels.end(), unique) != labels.end(); ++n) {
+            unique = std::format("{}-{}", label, n);
+        }
+        labels.push_back(std::move(unique));
+    }
+
     std::vector<SweepRun> runs;
     runs.reserve(variants.size() * tracks.size() * seeds.size());
     for (const SweepVariant& variant : variants) {
+        for (const auto& [key, list] : {std::pair{"track", "tracks"}, std::pair{"seed", "seeds"}}) {
+            if (variant.patch.contains(key)) {
+                throw std::invalid_argument(
+                    std::format("sweep variant '{}': a patch cannot set '{}'; list it in the "
+                                "sweep's '{}'",
+                                variant.name, key, list));
+            }
+        }
         json patched = config.base;
         patched.merge_patch(variant.patch);
         const RunConfig arm = parse_run(patched, "sweep variant '" + variant.name + "'");
-        for (const TrackSpec& track : tracks) {
+        for (std::size_t t = 0; t < tracks.size(); ++t) {
             for (const std::uint64_t seed : seeds) {
                 SweepRun run;
                 run.variant = variant.name;
-                run.track = track_label(track);
+                run.track = labels[t];
                 run.seed = seed;
                 run.config = arm;
-                run.config.track = track;
+                run.config.track = tracks[t];
                 run.config.seed = seed;
                 run.config.name = variant.name + "/" + run.track + "/s" + std::to_string(seed);
                 try {

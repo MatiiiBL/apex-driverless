@@ -6,7 +6,7 @@
 | grip-100 | 12/12 | 35.93 | 23.00 | 14.56 | – | 0.00 | 0.00 | 0.0 |
 | grip-90 | 12/12 | 35.98 | 23.08 | 14.62 | – | 0.00 | 0.00 | 0.0 |
 | grip-80 | 12/12 | 36.00 | 23.20 | 14.70 | – | 0.00 | 0.00 | 0.0 |
-| grip-70 | 6/12 | 35.79 | 24.71 | 15.93 | – | 25.50 | 1.83 | 69.3 |
+| grip-70 | 7/12 | 35.80 | 24.73 | 15.91 | – | 23.67 | 1.33 | 60.7 |
 
 | Variant | Map RMS (m) | Map coverage | Localization RMS, lap 1 (m) | Localization RMS, racing (m) | Yaw RMS, racing (deg) | Association precision | Association recall | Tracking RMS, racing (m) | Max offset from centerline (m) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@
 | grip-100 | 0.018 | 1.000 | 0.035 | 0.024 | 0.02 | 1.000 | 0.994 | 0.031 | 0.77 |
 | grip-90 | 0.017 | 1.000 | 0.050 | 0.024 | 0.02 | 1.000 | 0.994 | 0.052 | 0.75 |
 | grip-80 | 0.024 | 1.000 | 0.158 | 0.038 | 0.04 | 1.000 | 0.994 | 0.109 | 0.80 |
-| grip-70 | 0.142 | 1.000 | 0.285 | 1.561 | 0.63 | 0.989 | 0.759 | 0.750 | 6.75 |
+| grip-70 | 0.141 | 1.000 | 0.285 | 1.591 | 0.97 | 0.989 | 0.767 | 0.822 | 6.75 |
 
 Compute time per call, p50 / worst p99 (µs):
 
@@ -31,4 +31,4 @@ Compute time per call, p50 / worst p99 (µs):
 Runs that did not finish:
 
 - grip-70: off the track by 5.0 m (2 runs)
-- grip-70: stalled for 10 s (4 runs)
+- grip-70: stalled for 10 s (3 runs)

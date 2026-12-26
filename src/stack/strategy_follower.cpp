@@ -58,9 +58,8 @@ void StrategyFollower::integrate(const StateEstimate& estimate, const ControlCom
         force = std::max(force, -nominal_.max_brake_force);
     }
     if (speed < 0.1) force = 0.0;  // held at rest: no power, no sliding
-    const double regen = have_action_ ? action_.regen : 0.0;
-    const PowertrainInputs in = strategy::estimate_inputs(nominal_, models, state_, speed, force,
-                                                          speed * estimate.yaw_rate, regen);
+    const PowertrainInputs in = strategy::estimate_inputs(
+        nominal_, models, state_, speed, force, speed * estimate.yaw_rate, command.regen_fraction);
     step_powertrain(models.tyre, models.battery, state_, in, dt);
 }
 

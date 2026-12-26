@@ -28,6 +28,14 @@
 // general sparse solver such as OSQP pays for a sparse LDL' factorization of the whole KKT system
 // every time the matrices change, which an LTV MPC does at every step.
 //
+// Safeguard: Mehrotra's heuristics can cycle, even on a strictly convex and strictly feasible QP:
+// the predictor promises a long step, so the corrector barely centers, and its second-order term
+// throws a weakly penalized variable from one bound to the other, again and again. The iterate
+// then has tiny residuals and a complementarity that repeats every few iterations. From iteration
+// `safeguard_from` on, the steps drop the second-order term and center by at least
+// `safeguard_centering`. Solves that converge before that (normally within 15 iterations) are
+// unaffected.
+//
 // Termination: Solved when the stationarity, dynamics and inequality residuals are below
 // `tolerance` and every complementarity product lambda_i t_i below
 // `complementarity_tolerance` (absolute, infinity norms). Infeasibility is detected from the
@@ -37,7 +45,11 @@
 namespace apex::control::qp {
 
 struct InteriorPointSettings {
-    int max_iterations = 50;
+    int max_iterations = 60;
+    // Safeguarded steps from this iteration on, centering by at least sigma = safeguard_centering
+    // (above). A limit of safeguard_from or less leaves them out.
+    int safeguard_from = 30;
+    double safeguard_centering = 0.3;
     double tolerance = 1e-6;
     double complementarity_tolerance = 1e-6;
     // At the iteration limit, residuals within this factor of the tolerances count as
@@ -82,7 +94,8 @@ public:
     // On the MPC's QPs, whose late-stage inputs are weakly penalized, the method then crossed a
     // whole input box per iteration and stopped at its iteration limit on problems a cold
     // start solves in 7 iterations; centring costs one or two iterations when the warm start is
-    // good.
+    // good. It makes that rare, not impossible (about one MPC call in 100,000): the safeguard
+    // above finishes the rest.
     QpStatus solve(const OcpQp<Nx, Nu>& problem, OcpSolution<Nx, Nu>& solution,
                    const OcpSolution<Nx, Nu>* warm_start = nullptr) {
         solution.iterations = 0;
@@ -115,7 +128,7 @@ public:
                                                                  : QpStatus::MaxIterations);
             }
             // A failed step leaves the iterate untouched: if it is already close, it is usable.
-            if (!newton_step(problem, mu)) {
+            if (!newton_step(problem, mu, iteration >= settings_.safeguard_from)) {
                 return finish(problem, solution,
                               converged(settings_.inaccurate_factor) ? QpStatus::SolvedInaccurate
                                                                      : QpStatus::NumericalError);
@@ -315,7 +328,7 @@ private:
     }
 
     // One predictor-corrector step. False on a failed factorization or non-finite direction.
-    bool newton_step(const OcpQp<Nx, Nu>& problem, double mu) {
+    bool newton_step(const OcpQp<Nx, Nu>& problem, double mu, bool safeguarded) {
         const std::size_t n = problem.horizon();
         for (std::size_t k = 0; k <= n; ++k) {
             const OcpStage<Nx, Nu>& stage = problem.stages[k];
@@ -347,7 +360,8 @@ private:
             }
             mu_affine /= static_cast<double>(m);
             const double ratio = mu > 0.0 ? mu_affine / mu : 0.0;
-            const double sigma = std::clamp(ratio * ratio * ratio, 0.0, 1.0);
+            const double sigma = std::clamp(ratio * ratio * ratio,
+                                            safeguarded ? settings_.safeguard_centering : 0.0, 1.0);
             // The centering target never goes below a tenth of the complementarity tolerance.
             // Products far below it buy nothing, but they inflate the barrier weights
             // lambda / t of the active constraints, and the round-off of the Newton direction
@@ -355,7 +369,8 @@ private:
             const double target = std::max(sigma * mu, 0.1 * settings_.complementarity_tolerance);
             // Corrector: the predictor's second-order term and Mehrotra's centering.
             for (std::size_t i = 0; i < m; ++i) {
-                r_c_[i] = lambda_[i] * t_[i] + dlambda_aff_[i] * dt_aff_[i] - target;
+                const double second_order = safeguarded ? 0.0 : dlambda_aff_[i] * dt_aff_[i];
+                r_c_[i] = lambda_[i] * t_[i] + second_order - target;
             }
             solve_direction(problem);
             alpha = std::min(1.0, settings_.fraction_to_boundary * max_step());

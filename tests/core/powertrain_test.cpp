@@ -88,6 +88,16 @@ TEST(SlidingPower, LateralAndLongitudinalTerms) {
     EXPECT_DOUBLE_EQ(sliding_power(lateral, 0.0, 0.1), 0.0);
 }
 
+// In a spin, with the car going sideways, tan(alpha) grows without bound; the sliding speed is
+// then taken as the car's speed.
+TEST(SlidingPower, SidewaysIsAtMostTheForceTimesTheSpeed) {
+    for (const double alpha : {0.8, 1.2, 1.57, 0.5 * 3.14159265358979323846, 2.5}) {
+        const AxleLoad load{.fy = -1000.0, .fz = 1500.0, .alpha = alpha, .mu = 1.6};
+        EXPECT_LE(sliding_power(load, 5.0, 0.1), 5000.0) << alpha;
+        EXPECT_GE(sliding_power(load, 5.0, 0.1), 0.7 * 5000.0) << alpha;
+    }
+}
+
 // ---- T-A2: grip ----
 
 TEST(Grip, ParabolaAboutTheOptimumWithAFloor) {
@@ -181,6 +191,42 @@ TEST(Battery, OutletPowerIsCapped) {
     // Without the model, the cap alone, at the wheels.
     EXPECT_DOUBLE_EQ(max_outlet_power({}, 1.0, 50e3), 50e3);
     EXPECT_DOUBLE_EQ(drive_force_limit({}, 1.0, 50e3, 20.0), 50e3 / 20.0);
+}
+
+// Beyond V^2 / (4 R) the pack cannot deliver the power asked: the current stays at V / (2 R).
+TEST(Battery, CurrentBeyondThePeakPowerIsThePeaks) {
+    const BatteryParams b = battery_on();
+    const double v = open_circuit_voltage(b, 0.0);
+    const double peak = v * v / (4.0 * b.resistance);
+    for (const double share : {1.0, 1.2, 3.0}) {
+        EXPECT_NEAR(battery_current(b, 0.0, share * peak), v / (2.0 * b.resistance), 1e-9) << share;
+    }
+}
+
+// With a resistance so high that the peak comes before max_current, the limit is the peak, not
+// the smaller power at max_current.
+TEST(Battery, OutletPowerOfAHighResistancePackIsItsPeak) {
+    BatteryParams b = battery_on();
+    for (const double resistance : {0.8, 1.2}) {
+        b.resistance = resistance;
+        const double v = open_circuit_voltage(b, 0.0);
+        EXPECT_NEAR(max_outlet_power(b, 0.0, 80e3), v * v / (4.0 * resistance), 1e-6);
+    }
+}
+
+// Overdrawn (a plan the pack cannot finish), the state of charge keeps falling and stays finite.
+TEST(Battery, BelowEmptyTheChargeKeepsFalling) {
+    BatteryParams b = battery_on();
+    b.capacity_wh = 50.0;
+    PowertrainState s = initial_powertrain_state({}, b);
+    double last = s.soc;
+    for (int i = 0; i < 2000; ++i) {
+        step_powertrain({}, b, s, {.speed = 15.0, .p_out = 40e3}, 0.1);
+        ASSERT_LT(s.soc, last) << i;
+        last = s.soc;
+    }
+    EXPECT_LT(s.soc, -10.0);
+    EXPECT_TRUE(std::isfinite(s.e_cell_wh));
 }
 
 TEST(Battery, RegenForceLimits) {

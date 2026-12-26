@@ -20,11 +20,11 @@ lag and rate limits) with the true state as the estimate. The controllers only e
 own *nominal* copy of `VehicleParams`.
 
 **In numbers** (details and the commands that reproduce them below): on eight tracks at 85 % of
-the grip, the MPC tracks the centerline to 1.9 cm RMS (7 cm worst), Stanley to 9 cm and pure
-pursuit to 10 cm, all without a cone or an excursion; the MPC costs 0.25 ms of CPU per call at
-p50 and 0.31 ms at p99, against a 2 ms budget, and never failed a solve in 69,000 calls. Its QP
-solver is 5-6x faster than OSQP at horizons 20-60, at the same 1e-6 tolerance. In the full
-stack the MPC drives lap 1 of all nine test tracks without a cone ("Lap 1").
+the grip, the MPC tracks the centerline to 2.6 cm RMS (15 cm worst), Stanley to 9 cm and pure
+pursuit to 10 cm, all without a cone or an excursion; the MPC costs 0.26 ms of CPU per call at
+p50 and at most 0.52 ms at p99, against a 2 ms budget, and solved all of the evaluation's 69,164
+QPs. Its QP solver is 4.7-6.7x faster than OSQP at horizons 20-60, at the same 1e-6 tolerance.
+In the full stack the MPC drives lap 1 of all nine test tracks without a cone ("Lap 1").
 
 ## Shared pieces
 
@@ -353,8 +353,16 @@ factorizes once and solves twice (predictor and corrector).
   bound to the other) and hit its iteration limit on QPs that a cold start solves in 7
   iterations (E. A. Yildirim, S. J. Wright, "Warm-start strategies in interior-point methods for
   linear programming", SIAM J. Optimization 12(3), 2002, on why interior-point warm starts need
-  this care). Centring costs the warm start most of its gain on smooth problems (7.4 iterations
-  against 7.9 cold on the MPC's QPs below) and none of its robustness.
+  this care). Centring costs the warm start most of its gain on smooth problems (see the table
+  below) and made these stalls rare, but it did not end them (next item).
+- Safeguard: Mehrotra's method can cycle, even on a strictly convex, strictly feasible QP. The
+  predictor promises a long step, so the corrector hardly centers, and its second-order term
+  throws a weakly penalized variable from one bound to the other, for ever. It does so on 25 of
+  33,000 random QPs cold. In the evaluation's baseline about one MPC call in 100,000 needed more
+  than 30 iterations from its warm start, and a third of those cycled. From iteration 30 on, which
+  a normal solve never reaches, the steps drop the second-order term and center by at least 0.3;
+  all of those QPs then converge. The MPC allows 60 iterations, 1.3-1.6 ms at the 22-26 µs per
+  iteration (median, mean) of the benchmark's warm solves at N = 30.
 
 **Correctness** (`tests/control/qp_solver_test.cpp`, `mpc_test.cpp`): solutions match OSQP
 (polished, at 1e-10) on random MPC-structured QPs with 2-6 states and 1-3 inputs over horizons
@@ -374,31 +382,33 @@ splitting solver for quadratic programs", Mathematical Programming Computation 1
 cold and warm-started the same way. OSQP pays its setup, a sparse LDL' factorization of the
 whole KKT matrix, whenever the matrices change, which in an LTV MPC is every call; its
 solve-only time is listed as the floor it would reach if that came free. Microseconds per QP,
-Release build, one core of an Apple M4 (results/control/qp_bench.md):
+Release build, one core of an Apple M4 (results/control/qp_bench.md). The times are those of the
+original run on a quiet machine, whose QPs took up to 0.7 (IPM) and 9 (OSQP) iterations fewer; the
+iteration counts are the current code's:
 
 | N | IPM cold p50 / p99 | iterations | IPM warm p50 / p99 | iterations | OSQP cold p50 / p99 | iterations | OSQP warm p50 / p99 | iterations | OSQP solve-only p50 |
 |---|---|---|---|---|---|---|---|---|---|
-| 20 | 95 / 262 | 7.4 | 93 / 258 | 7.3 | 638 / 1372 | 142 | 487 / 1242 | 93 | 554 |
-| 30 | 185 / 462 | 7.9 | 163 / 422 | 7.4 | 1058 / 2543 | 140 | 813 / 1908 | 95 | 920 |
-| 40 | 281 / 627 | 8.3 | 234 / 585 | 7.5 | 1557 / 3771 | 149 | 1138 / 2482 | 96 | 1375 |
-| 50 | 363 / 824 | 8.5 | 318 / 749 | 7.6 | 1974 / 4916 | 149 | 1505 / 3128 | 100 | 1735 |
-| 60 | 458 / 990 | 8.6 | 398 / 915 | 7.8 | 2513 / 6393 | 152 | 1855 / 3777 | 101 | 2236 |
+| 20 | 95 / 262 | 7.6 | 93 / 258 | 7.5 | 638 / 1372 | 144 | 487 / 1242 | 98 | 554 |
+| 30 | 185 / 462 | 8.2 | 163 / 422 | 7.7 | 1058 / 2543 | 146 | 813 / 1908 | 102 | 920 |
+| 40 | 281 / 627 | 8.8 | 234 / 585 | 7.9 | 1557 / 3771 | 156 | 1138 / 2482 | 104 | 1375 |
+| 50 | 363 / 824 | 9.0 | 318 / 749 | 8.2 | 1974 / 4916 | 159 | 1505 / 3128 | 104 | 1735 |
+| 60 | 458 / 990 | 9.3 | 398 / 915 | 8.4 | 2513 / 6393 | 161 | 1855 / 3777 | 104 | 2236 |
 
 ![Time per QP against the horizon](img/control-qp-time.png)
 
-- The structure-exploiting method is 5-6x faster than OSQP, cold against cold and warm against
-  warm, at every horizon and at p50 and p99 alike, and about 5x faster than OSQP's solve
+- The structure-exploiting method is 4.7-6.7x faster than OSQP at p50, cold against cold and warm
+  against warm, at every horizon (4.1-6.5x at p99), and about 5x faster than OSQP's solve
   alone, without the factorization. Both grow linearly with the horizon, the Riccati recursion
   by construction and OSQP's sparse factorization because the KKT matrix of an OCP-QP is
   banded.
-- The interior-point method needs 7-9 iterations, nearly independent of the horizon; its warm
-  start, primal only since lap 1 taught that lesson (above), saves half an iteration here. ADMM
-  needs 140-150 iterations cold and 95-100 warm to reach 1e-6, because its convergence is linear
+- The interior-point method needs 7.5-9.3 iterations, nearly independent of the horizon; its warm
+  start, primal only since lap 1 taught that lesson (above), saves up to an iteration here. ADMM
+  needs 144-161 iterations cold and 98-104 warm to reach 1e-6, because its convergence is linear
   and the MPC's QPs are ill-conditioned (weights from 0.02 to 2000).
 - Accuracy: on the same scale (the KKT residuals recomputed from the problem data), the
   interior-point method's median residual is 4e-13 (it overshoots the tolerance on its last
-  step), OSQP's 5e-10 to 2e-8; every solve of both met 1e-6. The two solutions differ by at
-  most 5e-3 in some state or input, in the directions the cost barely curves (an acceleration
+  step), OSQP's 8e-10 to 3e-8; every solve of both met 1e-6. The two solutions differ by at
+  most 6e-3 in some state or input, in the directions the cost barely curves (an acceleration
   weight of 0.02), where a 1e-6 stationarity allows that much.
 - Measured on a quiet machine (load average 3-5 on 10 cores). An earlier run during other
   workers' builds (load 15-55) gave p50s 1.5-3x higher and p99s up to 10x higher for both
@@ -425,8 +435,7 @@ metrics are over the flying second lap. Full tables: `results/control/closed_loo
 All three hold the profile's lap time to within 0.1 s (the profile, not the controller, sets
 the pace here). The MPC tracks three to four times more tightly with the smoothest steering. It
 sees the curvature coming over its 1.5 s horizon and starts turning in when the model says,
-while the geometric laws react to errors they have already made. It never failed a solve on the
-nominal car.
+while the geometric laws react to errors they have already made.
 
 Before the rollout was steered along the path ("Warm start") the MPC tracked at 0.019 m (worst
 0.07 m): its linearization point then followed its own plan, where the steered rollout follows
@@ -442,12 +451,12 @@ call 1.0 ms), against the 2 ms budget at p99 (docs/design.md, section 6): the QP
 of it, the 30 linearizations, the rollout and the delay prediction the rest. This run shared the
 machine with other evaluation sweeps: the geometric controllers, whose code did not change,
 measured 1.5-2 times slower than on the previous, quiet run (13 / 16 and 7 / 13 us), and the
-MPC's p99 there was 0.31 ms. 13 solves failed, all with the true car well off the nominal one
-(90 ms of steering dead time on "technical" and "mixed", 20 % less friction on "mixed"), and
-the fallback covered them. During other workers' builds (load average 30 to 110 on 10 cores)
-the scheduler has preempted single calls for up to 15 ms and the wall-clock p99 measured the
-load, not the controller, which is why the evaluation reports both (`compute` and
-`compute_cpu` in closed_loop.json).
+MPC's p99 there was 0.31 ms. Every solve converged. Before the solver's safeguard 13 failed, all
+with the true car well off the nominal one (90 ms of steering dead time on "technical" and
+"mixed", 20 % less friction on "mixed"), and the fallback covered them. During other workers'
+builds (load average 30 to 110 on 10 cores) the scheduler has preempted single calls for up to
+15 ms and the wall-clock p99 measured the load, not the controller, which is why the evaluation
+reports both (`compute` and `compute_cpu` in closed_loop.json).
 
 **Robustness.** The controllers keep the nominal parameters while the true car changes; means
 over the three reference layouts:
@@ -456,7 +465,7 @@ over the three reference layouts:
 |---|---|---|---|
 | none | 0.097 / 0.24 m | 0.091 / 0.25 m | 0.027 / 0.09 m |
 | steering dead time 60 ms (nominal 30) | 0.075 / 0.23 m | 0.067 / 0.20 m | 0.061 / 0.16 m |
-| steering dead time 90 ms | 0.055 / 0.26 m | 0.076 / 0.44 m; left the track on "flowing" | 0.133 / 0.40 m |
+| steering dead time 90 ms | 0.055 / 0.26 m | 0.076 / 0.44 m; left the track on "flowing" | 0.132 / 0.41 m |
 | friction x0.9 | 0.112 / 0.41 m | 0.095 / 0.23 m | 0.072 / 0.20 m |
 | friction x0.8 | 0.165 / 0.39 m; left the track on "flowing" | 0.156 / 0.48 m | 0.194 / 0.56 m |
 | mass and yaw inertia +20 % | 0.099 / 0.25 m | 0.091 / 0.25 m | 0.032 / 0.10 m |
@@ -464,7 +473,7 @@ over the three reference layouts:
 
 - *Dead time.* This is the MPC's weak spot. It predicts through the nominal 60 ms of steering
   delay and plans on it, so 30 or 60 ms more, unmodelled, cost it accuracy roughly in
-  proportion (0.027, 0.061, 0.133 m): at 90 ms pure pursuit tracks better. Pure pursuit even
+  proportion (0.027, 0.061, 0.132 m): at 90 ms pure pursuit tracks better. Pure pursuit even
   *improves* with delay, which makes it turn in later and offsets its residual tendency to cut.
   Stanley, whose heading term reacts fastest, leaves the track once at 90 ms. A real car's
   delays would be identified, not guessed; the MPC is the one that rewards it.
@@ -490,7 +499,8 @@ causes, each fixed and each checked by a test that reproduces it without the sta
 1. **The solver's warm start** stalled when the active set moved, as it does at every replan:
    the path's braking end moves forward, so the previous plan's last stages sit on the wrong
    acceleration bound. A QP the warm-started solver could not finish in 30 iterations solved
-   cold in 7. The warm start is now primal only (see "The QP solver").
+   cold in 7. The warm start is now primal only, which left about one such QP in 100,000 calls;
+   the solver's safeguard finishes those (see "The QP solver").
 2. **The linearization point** was the previous plan's states re-projected onto the new path.
    After the first fallback they no longer matched the path, the model linearized there was
    unstable (spectral radius up to 1.7 per stage), and the QP's optimum about it absurd (90 m/s,
@@ -507,29 +517,28 @@ causes, each fixed and each checked by a test that reproduces it without the sta
    by default (`bound_open_references`); the raceline, built from the finished map, is.
 
 Apex runs on the default oval with the task's configuration (two laps, 150 s limit): with both
-oracles, 2 laps, lap 1 in 17.6 s, no cone, no excursion and no failed solve, lateral RMS
-2.8 cm; with neither oracle, lap 1 in 17.4 s, again clean, lateral RMS 3.0 cm. Over generated
+oracles, 2 laps, lap 1 in 15.8 s, no cone, no excursion and no failed solve, lateral RMS in
+lap 1 2.7 cm; with neither oracle, lap 1 in 15.6 s, again clean, 2.9 cm. Over generated
 tracks 1-8 and the oval, four laps each (results/control/stack*):
 
 | Configuration | Controller | Completed | Lap 1, mean (s) | Best lap (s) | Cones / run | Off course / run |
 |---|---|---|---|---|---|---|
-| both oracles | MPC | 9/9 | 37.43 | 10.24 | 0.00 | 0.00 |
-| both oracles | Stanley | 9/9 | 35.73 | 10.27 | 0.00 | 0.00 |
-| both oracles | pure pursuit | 9/9 | 38.48 | 10.29 | 0.67 | 0.11 |
-| full stack | MPC | 9/9 | 37.31 | 10.26 | 0.00 | 0.00 |
-| full stack | Stanley | 9/9 | 35.79 | 10.29 | 0.00 | 0.00 |
-| full stack | pure pursuit | 9/9 | 38.52 | 10.30 | 0.44 | 0.00 |
+| both oracles | MPC | 9/9 | 34.28 | 10.24 | 0.00 | 0.00 |
+| both oracles | Stanley | 9/9 | 33.86 | 10.27 | 0.00 | 0.00 |
+| both oracles | pure pursuit | 9/9 | 35.72 | 10.29 | 0.89 | 0.00 |
+| full stack | MPC | 9/9 | 34.13 | 10.25 | 0.00 | 0.00 |
+| full stack | Stanley | 9/9 | 33.67 | 10.29 | 0.00 | 0.00 |
+| full stack | pure pursuit | 9/9 | 35.52 | 10.31 | 0.67 | 0.00 |
 
 The MPC now runs all four laps of every track without a cone or an excursion, with or without
-the oracles; its lap 1 is 1.5-1.7 s slower on average than Stanley's (it brakes for the end of
-each short path the planner hands it; 0.2-0.3 s of that came with the steered rollout). Pure
-pursuit knocked 5-6 cones per run in lap 1 with a 1.5 m minimum lookahead, all at walking pace
-in tight corners; the 2 m minimum ("Pure pursuit") brings that to under one. Most of the gap to
-Stanley was the planner's: its paths stopped short of hairpins and began with a kink, and the
-MPC, which brakes ahead for the dips its horizon sees, slowed for both where Stanley, following
-the speed at the car, barely did. With both fixed (docs/planning.md, "Curvature against
-length" and "The free start") the MPC's lap 1 is 0.2 s behind Stanley's in the evaluation's
-controller ablation (35.93 against 35.73 s; docs/evaluation.md).
+the oracles; its lap 1 is 0.4-0.5 s slower on average than Stanley's. Pure pursuit knocked 5-6
+cones per run in lap 1 with a 1.5 m minimum lookahead, all at walking pace in tight corners. With
+the 2 m minimum ("Pure pursuit") its lap 1 is clean; the cones left in the table fall in its first
+racing lap, at 17-22 m/s, and in the stop. The MPC's gap to Stanley was 1.5-1.7 s until two faults
+of the planner's were fixed: its paths stopped short of hairpins and began with a kink, and the MPC, which brakes ahead for the dips its horizon sees,
+slowed for both where Stanley, following the speed at the car, barely did (docs/planning.md,
+"Curvature against length" and "The free start"). In the evaluation's controller ablation the gap
+is 0.2 s (35.93 against 35.73 s; docs/evaluation.md).
 
 ## The stop and the switch at speed
 
@@ -587,6 +596,7 @@ oval, run seeds 1-3, with and without both oracles):
 |---|---|---|---|---|---|---|
 | before | 52/60 | 21 | 7 | 2 | 10.8 m | 65 |
 | after | 60/60 | 0 | 0 | 0 | 0.08 m | 27 |
+| 2026-12-26, with the QP safeguard | 60/60 | 0 | 0 | 0 | 0.06 m | 0 |
 
 Each fix alone fell short: with only the steered rollout the runs were clean but failed 37
 solves and lap 1 was 0.7 s slower than with both; with only the traction limits one stop on
@@ -620,9 +630,9 @@ The benchmarks and sweeps are deterministic apart from their timings.
 - The rollout steers by Stanley's law, so the QP is linearized near the path rather than on
   its own plan: 0.7 cm more tracking RMS in the evaluation than a rollout that follows the
   plan's steering, the price of never linearizing around a plan gone wrong.
-- Pure pursuit still knocks a cone every two or three runs in the stack's lap 1, at walking
-  pace in tight corners; Stanley, which steers on the front axle's errors rather than a point
-  ahead, is the safer geometric controller there.
+- Pure pursuit still knocks 14 cones in the 18 stack runs, in the first racing lap and in the stop;
+  Stanley, which steers on the front axle's errors rather than a point ahead, knocks none and is the
+  safer geometric controller.
 - The MPC tracks a given path and speed profile. It does not trade path for time (a contouring
   formulation would) and leaves the friction estimate to the planner.
 - Each actuator is approximated as a pure delay of its dead time plus its lag time constant,

@@ -2313,9 +2313,9 @@
       "value": 0.06
     },
     {
-      "calls": 2391,
+      "calls": 2392,
       "compute": {
-        "count": 2391,
+        "count": 2392,
         "max_us": 785.625,
         "mean_us": 267.42116687578346,
         "p50_us": 257.20799999999997,
@@ -2335,17 +2335,17 @@
       "dnf": "",
       "finished": true,
       "laps": [
-        23.465720705834762,
-        23.21291363715038
+        23.46586533393752,
+        23.213085197872356
       ],
-      "lateral_max": 0.29142611015819647,
-      "lateral_rms": 0.1248529329018363,
+      "lateral_max": 0.2914475900980961,
+      "lateral_rms": 0.12474954352315579,
       "off_course": 0,
       "outside_bounds_s": 0.0,
       "penalty_s": 0.0,
       "profile_lap_time": 23.009050306996436,
-      "solver_failures": 2,
-      "steer_rate_rms": 0.2757095299669057,
+      "solver_failures": 0,
+      "steer_rate_rms": 0.27560430142790104,
       "sweep": "steer dead time (s)",
       "track": "technical",
       "value": 0.09
@@ -2769,9 +2769,9 @@
       "value": 0.06
     },
     {
-      "calls": 2839,
+      "calls": 2838,
       "compute": {
-        "count": 2839,
+        "count": 2838,
         "max_us": 829.125,
         "mean_us": 268.48579077139783,
         "p50_us": 255.291,
@@ -2791,17 +2791,17 @@
       "dnf": "",
       "finished": true,
       "laps": [
-        27.876604613131793,
-        27.747465134645623
+        27.874264776252517,
+        27.74420409573317
       ],
-      "lateral_max": 0.40431284592890315,
-      "lateral_rms": 0.14905910010509946,
+      "lateral_max": 0.40550957473065624,
+      "lateral_rms": 0.14758539556108274,
       "off_course": 0,
       "outside_bounds_s": 0.0,
       "penalty_s": 0.0,
       "profile_lap_time": 27.426404633933288,
-      "solver_failures": 10,
-      "steer_rate_rms": 0.3164709482090409,
+      "solver_failures": 0,
+      "steer_rate_rms": 0.31579866952809466,
       "sweep": "steer dead time (s)",
       "track": "mixed",
       "value": 0.09
@@ -2868,16 +2868,16 @@
       "finished": true,
       "laps": [
         28.06413565146398,
-        27.931777984406313
+        27.93156378452412
       ],
-      "lateral_max": 0.4401390250772849,
-      "lateral_rms": 0.1807290370376546,
+      "lateral_max": 0.4385184108839347,
+      "lateral_rms": 0.18060102753967888,
       "off_course": 0,
       "outside_bounds_s": 0.0,
       "penalty_s": 0.0,
       "profile_lap_time": 27.426404633933288,
-      "solver_failures": 1,
-      "steer_rate_rms": 0.24010551432172994,
+      "solver_failures": 0,
+      "steer_rate_rms": 0.24009100519210408,
       "sweep": "friction scale",
       "track": "mixed",
       "value": 0.8

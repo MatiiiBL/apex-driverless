@@ -42,6 +42,15 @@ struct SlipAngle {
 [[nodiscard]] SlipAngle slip_angle_for_force(const TireParams& tire, double fz, double fy,
                                              double fx = 0.0);
 
+// Whether an axle moving at slip angle `alpha` (rad, either sign) is past the peak of the tire
+// curve while `utilization` is a force the curve gives there. Past the peak, at
+// B alpha - E (B alpha - atan(B alpha)) = tan(pi / (2 C)), the force falls again, towards
+// sin(C pi / 2) of the capacity, and slip_angle_for_force, which inverts the rising branch,
+// answers with a much smaller angle than the true one. Never true for C <= 1, a curve without a
+// peak. For 1 < C < 2 that lowest force is positive, and below it only the rising branch fits, so
+// a wrong `alpha` cannot rule out the inverse for good.
+[[nodiscard]] bool past_tire_peak(const TireParams& tire, double alpha, double utilization);
+
 struct AxleSlip {
     SlipAngle front;
     SlipAngle rear;

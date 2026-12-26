@@ -86,6 +86,11 @@ SlipAngle slip_angle_for_force(const TireParams& tire, double fz, double fy, dou
     return result;
 }
 
+bool past_tire_peak(const TireParams& tire, double alpha, double utilization) {
+    if (!(tire.C > 1.0) || utilization < std::sin(0.5 * kPi * tire.C)) return false;
+    return inner(tire, std::abs(alpha)) > std::tan(0.5 * kPi / tire.C);
+}
+
 AxleSlip predict_axle_slip(const VehicleParams& vehicle, double speed, double ax, double ay,
                            double yaw_accel) {
     const double wheelbase = vehicle.wheelbase();

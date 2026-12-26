@@ -69,6 +69,10 @@ struct StrategyConfig {
     double max_speed = 30.0;  // the raceline profile's speed cap (m/s)
 };
 
+// Throws std::invalid_argument for a config the planner cannot use (an empty grid, a limit out of
+// range). A strategy that is off need not pass.
+void validate(const StrategyConfig& config);
+
 // Every action of the grid, grip factor slowest-varying, regen fastest.
 [[nodiscard]] std::vector<LapAction> grid_actions(const ActionGrid& grid);
 
@@ -116,19 +120,20 @@ struct Plan {
 
 // Dynamic programming over laps (docs/strategy.md, section 4.2). State: the resource used so far
 // and the mean tyre temperature. The resource is whichever constraint the planned laps could
-// exhaust sooner, meter energy against the budget or SoC against the floor, tracked exactly;
-// the other is converted into it with the largest ratio of the two over the predictions
-// (conservative). The value function lives on the grid's nodes, interpolated linearly on both
-// axes; next to an infeasible node the resource axis takes the higher-resource node (never
+// exhaust sooner, meter energy against the budget or the cells' energy against the SoC floor,
+// tracked exactly; the other is converted into it with the largest ratio of the two over the
+// predictions (conservative). The value function lives on the grid's nodes, interpolated linearly
+// on both axes; next to an infeasible node the resource axis takes the higher-resource node (never
 // optimistic about finishing) and temperature the nearer node. Lap predictions on the grid come
-// from the lap function with both axles at the node's temperature (keeping the start's
-// front-rear offset) and the start's wear and SoC: for about ten laps from a SoC well above the
-// floor with the default wear_energy, wear moves grip by well under 1 % and SoC changes losses by
-// about as much. A replan near the SoC floor (the outlet power limit falls with SoC), a long
-// stint or a much smaller wear_energy breaks this; the plan is then less good but not unsafe. The
-// plan is then extracted forward from the true start: at each lap every action is predicted exactly
-// from the state reached, and the feasible one minimising stage cost plus the value of its outcome
-// is taken (with none feasible, the one using the least energy).
+// from the lap function with both axles at the node's temperature (keeping the start's front-rear
+// offset) and the start's wear and SoC: for about ten laps with the default wear_energy, wear
+// moves grip by well under 1 % and SoC a lap's cell energy by about 5 % from full to nearly empty.
+//
+// The plan is then extracted forward from the true start: at each lap every action is predicted
+// exactly from the state reached, and the feasible one minimising stage cost plus the value of its
+// outcome is taken (with none feasible, the one using the least energy, then the least grip). If
+// that plan breaks a constraint and constant_baseline's does not, the latter is returned: the
+// result is feasible whenever a constant action is.
 [[nodiscard]] Plan solve_dp(const LapFunction& lap, const StrategyConfig& config,
                             const PlanStart& start, double lambda);
 

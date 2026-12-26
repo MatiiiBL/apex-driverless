@@ -129,6 +129,7 @@ json evaluate(const std::string& source, std::uint64_t seed, const Track& track,
     eval::AssociationScore association;
     eval::NeesAccumulator velocity_nees(3);
     double velocity_sum[3] = {};
+    double worst_vy = 0.0;
     double velocity_count = 0.0;
     Time next_pose_nees = 1.0;
     Time next_velocity_nees = 2.0;
@@ -156,6 +157,7 @@ json evaluate(const std::string& source, std::uint64_t seed, const Track& track,
             const Vec3 error(velocity.vx() - t.vx, velocity.vy() - t.vy,
                              velocity.yaw_rate() - t.yaw_rate);
             for (int i = 0; i < 3; ++i) velocity_sum[i] += error[i] * error[i];
+            worst_vy = std::max(worst_vy, std::abs(error[1]));
             velocity_count += 1.0;
             if (imu->stamp >= next_velocity_nees) {
                 velocity_nees.add(eval::nees(error, velocity.velocity_covariance()));
@@ -192,6 +194,7 @@ json evaluate(const std::string& source, std::uint64_t seed, const Track& track,
         {"velocity",
          {{"vx_rms", std::sqrt(velocity_sum[0] / n)},
           {"vy_rms", std::sqrt(velocity_sum[1] / n)},
+          {"vy_max", worst_vy},
           {"yaw_rate_rms", std::sqrt(velocity_sum[2] / n)},
           {"nees_mean", vn.mean},
           {"nees_samples", vn.samples},

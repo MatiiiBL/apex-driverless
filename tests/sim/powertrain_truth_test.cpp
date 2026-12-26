@@ -1,5 +1,6 @@
 // The simulator's opt-in tyre and battery truth (docs/strategy.md, section 5.1; test T-B2).
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -173,6 +174,52 @@ TEST_F(WorldTruth, CorneringHeatsTheTyresAndGripFollows) {
     // Below the optimum, warmer is grippier.
     EXPECT_GT(s.grip[0], grip_temperature(c.powertrain.tyre, 30.0) * (1.0 - 1e-3));
     EXPECT_NEAR(s.grip[0], grip_scale(c.powertrain.tyre, s.t_tyre[0], s.wear[0]), 1e-12);
+}
+
+// Spun until it slides sideways with no forward speed, the car heats its tyres by no more than
+// friction can.
+TEST_F(WorldTruth, ASpinHeatsTheTyresByAPhysicalAmount) {
+    const WorldConfig c = config(true, false);
+    World world(make_oval_track(), c);
+    world.command({0.0, 0.0, 6.0});
+    while (world.truth().vx < 15.0 && world.time() < 10.0) (void)world.step();
+    world.command({world.time(), 0.2, -5.0});
+    double sideways = 0.0;
+    for (int i = 0; i < 3000; ++i) {
+        (void)world.step();
+        if (world.truth().vx <= 0.0) sideways = std::max(sideways, std::abs(world.truth().vy));
+    }
+    ASSERT_GT(sideways, 1.0);
+    // Even if all of the kinetic energy heated a single axle, it would warm by 5.4 K.
+    EXPECT_LT(world.powertrain().t_tyre[0], 31.0);
+    EXPECT_LT(world.powertrain().t_tyre[1], 31.0);
+    EXPECT_LT(world.powertrain().wear[1], 0.05);
+}
+
+// Braking beyond the tyres' grip returns at most eta_regen of the car's kinetic energy.
+TEST_F(WorldTruth, RegenReturnsNoMoreThanTheTyresBrake) {
+    for (const double friction : {1.0, 0.7, 0.5}) {
+        WorldConfig c = config(false, true);
+        c.friction_scale = friction;
+        World world(make_oval_track(200.0, 30.0), c);
+        world.command({0.0, 0.0, 8.0});
+        while (world.truth().vx < 15.0 && world.time() < 20.0) (void)world.step();
+        ControlCommand coast{world.time(), 0.0, 0.0};
+        coast.regen_fraction = 1.0;
+        world.command(coast);
+        for (int i = 0; i < 300; ++i) (void)world.step();
+        const double kinetic = 0.5 * c.vehicle.mass * world.truth().vx * world.truth().vx;
+        ControlCommand brake{world.time(), 0.0, -12.0};
+        brake.regen_fraction = 1.0;
+        world.command(brake);
+        double returned = 0.0;
+        while (world.truth().vx > 0.0 && world.time() < 40.0) {
+            (void)world.step();
+            returned -= world.powertrain().p_out_w * World::kTickSeconds;
+        }
+        EXPECT_GT(returned, 0.5 * c.powertrain.battery.eta_regen * kinetic) << friction;
+        EXPECT_LT(returned, c.powertrain.battery.eta_regen * kinetic) << friction;
+    }
 }
 
 TEST_F(WorldTruth, ObserveOnlyKeepsGripAtOne) {

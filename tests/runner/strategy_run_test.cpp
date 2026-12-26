@@ -1,6 +1,7 @@
 // The race strategy in closed loop (docs/strategy.md, sections 5 and 7: T-B1, T-B5, T-B6 and the
 // short integration run): defaults unchanged, configs, results and replays.
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -167,6 +168,51 @@ TEST(StrategyRun, TheCarFollowsThePlan) {
     for (const json& lap : block["actual"])
         for (const char* key : {"lap", "time", "energy_wh", "t_tyre_end"})
             EXPECT_TRUE(lap.contains(key)) << key;
+}
+
+// The stop after the last lap is planned for the hydraulic brakes' split. With the last lap's regen
+// still braking through the rear-biased drive split, the car spun after the line on these tracks.
+TEST(StrategyRun, StopsWithoutRegenAndWithoutSpinning) {
+    class StopObserver final : public RunObserver {
+    public:
+        void on_start(const Track& /*track*/) override {}
+        void on_control(const TickView& tick) override {
+            using stack::MissionState;
+            const MissionState state = tick.driver.mission_state();
+            if (state == MissionState::Racing) racing_regen = tick.command.regen_fraction;
+            if (state != MissionState::Stopping && state != MissionState::Finished) return;
+            stopping_regen = std::max(stopping_regen, tick.command.regen_fraction);
+            const VehicleState& truth = tick.truth;
+            if (truth.vx > 3.0) {
+                sideslip = std::max(sideslip, std::abs(std::atan2(truth.vy, truth.vx)));
+            }
+        }
+        double racing_regen = 0.0;
+        double stopping_regen = 0.0;
+        double sideslip = 0.0;
+    };
+    for (const int seed : {6, 7}) {
+        RunConfig config = short_oval(2);
+        config.track = json{{"seed", seed}}.get<TrackSpec>();
+        config.seed = 3;
+        config.truth_models.tyre.enabled = true;
+        config.truth_models.battery.enabled = true;
+        strategy::StrategyConfig& s = config.stack.strategy;
+        s.mode = strategy::StrategyMode::constant;
+        s.models.tyre = config.truth_models.tyre;
+        s.models.battery = config.truth_models.battery;
+        s.grid.grip_factor = {0.55};
+        s.grid.power_cap_kw = {40.0};
+        s.grid.regen = {1.0};
+        StopObserver stop;
+        const RunResult r = run_stack(config, &stop);
+        ASSERT_TRUE(r.completed) << r.dnf_reason;
+        EXPECT_EQ(stop.racing_regen, 1.0);
+        EXPECT_EQ(stop.stopping_regen, 0.0) << "track " << seed;
+        EXPECT_LT(stop.sideslip, 0.1) << "track " << seed;  // rad; 2 deg measured
+        EXPECT_EQ(r.cones_hit, 0u) << "track " << seed;
+        EXPECT_EQ(r.off_course, 0u) << "track " << seed;
+    }
 }
 
 TEST(StrategyRun, BatteryDnfWhenTheChargeRunsOut) {
