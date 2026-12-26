@@ -132,7 +132,7 @@ TEST(Lidar, MatchesBruteForceExactly) {
                      simulate_lidar_brute_force(coarse, over, track.cones, 0.0));
 }
 
-// The default 57,600-ray scan from the staging position, once (the comparison above covers
+// The default 57,664-ray scan from the staging position, once (the comparison above covers
 // the geometry; this covers the default channel layout and step).
 TEST(Lidar, MatchesBruteForceAtFullResolution) {
     const Track track = reference_track("technical");

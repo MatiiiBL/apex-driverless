@@ -129,7 +129,9 @@ Iz r'          = lf (Fxf sin d + Fyf cos d) - lr Fyr
 - **Normal loads**: static weight split by lr/L and lf/L, downforce `rho ClA v^2 / 2` split by
   `aero_balance_front`, and longitudinal load transfer `h (Fxf + Fxr) / L`. Drag is taken to act
   at the CoG height, so it transfers no load. The transfer depends on the traction-limited
-  forces, which depend on the loads; one fixed-point pass settles it.
+  forces, which depend on the loads. One fixed-point pass is exact while neither axle is
+  traction-limited; under saturated braking the total force stays within about 80 N (2%) at the
+  nominal grip.
 - **Longitudinal force**: the actuator force F, limited by the motors to `max_power / vx` and to
   `max_drive_force`, tapering to zero over the last 1 m/s below `max_speed`, split by
   `drive_split_front` (driving) or `brake_split_front` (braking), and each axle limited to
@@ -170,7 +172,7 @@ electric car rather than a specific team's.
 |---|---|---|
 | Mass, yaw inertia | 240 kg, 130 kg m^2 | car without driver, with the autonomous system |
 | lf, lr, CoG height | 0.80 m, 0.75 m, 0.27 m | 1.55 m wheelbase, 48% of the weight on the front axle |
-| Tires | B = 12, C = 1.45, E = 0, mu = 1.6 | peak near 8.8 degrees of slip; cornering stiffness `B C mu Fz` = 31.7 kN/rad front, 33.8 kN/rad rear at rest |
+| Tires | B = 12, C = 1.45, E = 0, mu = 1.6 | peak near 9.0 degrees of slip; cornering stiffness `B C mu Fz` = 31.7 kN/rad front, 33.8 kN/rad rear at rest |
 | Aero | CdA 1.40 m^2, ClA 3.50 m^2, 45% front | 840 N of downforce at 20 m/s |
 | Rolling resistance | 0.015 | |
 | Powertrain | 80 kW, 3000 N, 40% front | 80 kW is the FS rules' power limit; power-limited above 26.7 m/s |

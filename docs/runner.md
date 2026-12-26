@@ -171,7 +171,7 @@ build/release/bench/runner/apex_runner_bench            # 3 laps with the MPC; [
 
 The MPC's command is most of a run's compute: with Stanley (7 µs a command;
 `apex_runner_bench 3 stanley`) the same runs go 94 to 96 times faster than real time. The
-simulator's tick includes the LiDAR's 57 600 rays every 100 ms, amortized; a whole scan through
+simulator's tick includes the LiDAR's 57 664 rays every 100 ms, amortized; a whole scan through
 perception, estimation and planning costs 0.3 ms at the median and 0.9 ms at p99, against a
 100 ms period. The sweep pool runs the three layouts 2.8 times faster on three threads than on
 one (each run is one thread, and three runs keep three threads busy).

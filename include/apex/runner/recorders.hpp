@@ -12,8 +12,8 @@
 #include "apex/runner/run.hpp"
 
 // Observers that record a run for later inspection: a CSV time series for analysis and a
-// compact replay for animations. Both sample at their own period, never every tick, so a
-// ten-lap run stays a few megabytes.
+// replay for animations. Both sample at their own period, never every tick. A ten-lap replay is
+// about 80 MB, nearly all of it LiDAR scans; without them it is under 1 MB.
 namespace apex::runner {
 
 // One CSV row every `period` seconds of simulated time (at the first control step at or after

@@ -72,7 +72,8 @@ Two rules make the stop deliberately conservative:
   the first corner. Braking there at a fixed 5 m/s² along the curving path spun the car on the
   oval; braking at the racing envelope's limit made the MPC lose the car into the first corner
   of the flowing layout and of generated track 6 (it went to full lock at 16 m/s and spun).
-  Within half the grip all of them stop cleanly in about 2.5 s.
+  Within half the grip all of them stop cleanly; the 33 baseline runs take 2.5 to 3.7 s to stop
+  (3.1 s on average).
 - *It only brakes*: in `Stopping` the commanded acceleration is clamped to zero or less. A
   controller that has lost the car (after a spin it faces the wrong way and is not yet at
   rest) would otherwise drive it to recover its reference; the MPC did exactly that before the

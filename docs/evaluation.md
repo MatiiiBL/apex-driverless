@@ -41,8 +41,8 @@ number except the wall-clock compute times, which are measured separately (see
 [Compute](#compute)).
 
 The figure above and the animation `docs/img/replay.gif` are one run (config
-`results/runs/configs/replay.json`) recorded with `apex replay`; the recording (750 KB) is not
-kept in the repository:
+`results/runs/configs/replay.json`) recorded with `apex replay`; the recording (81 MB, nearly
+all of it LiDAR scans) is not kept in the repository:
 
 ```
 build/release/apps/apex replay --config results/runs/configs/replay.json --out replay.json
@@ -156,8 +156,9 @@ Over the 33 runs of the stack:
 - **Localization** while exploring (mapping): 2.7 cm RMS at the median run, 3.8 cm on average
   and 19 cm in the worst run (flowing, seed 3); while racing on the frozen map: 1.8 cm
   median, 2.4 cm average, heading 0.02° RMS.
-- **What the error comes from.** With perfect perception the map error is unchanged (1.8 cm in
-  the oracle sweep with and without it): perception's detections are not the limit. With perfect
+- **What the error comes from.** With perfect perception the mean map error is unchanged (1.8 cm
+  in the oracle sweep with and without it), though the median falls from 1.4 to 0.8 cm (8 of 12
+  runs improve): perception's detections do not set the worst maps. With perfect
   state the map is 0.4 cm (mapping with known poses): the map error is the pose error of the
   SLAM filter while mapping, which grows with the sensors' noise (below).
 
@@ -221,7 +222,7 @@ with eight runs at once, are 1.8 to 2.2 times higher at p99 and are not used.
 
 ![Ablations: racing-lap change against the reference variant, and penalties](img/evaluation-ablations.png)
 
-- **Oracles.** Perfect perception changes little (+0.06% racing lap, the same map error).
+- **Oracles.** Perfect perception changes little (+0.06% racing lap, the same mean map error).
   Perfect state makes racing laps 0.17% faster and the map exact (0.4 cm). None of the four
   variants knocked a cone in 48 runs.
 - **Sensor noise.** From noiseless sensors to twice the default noise every run finishes with
@@ -309,9 +310,9 @@ of them, no run with one has a penalty. Example:
   observation, because only observations within 20 m could start a landmark. The limit is now
   the 30 m of fused observations. Every ×4 run finishes, and the issue's config
   (`{"track": {"seed": 1}, "seed": 1, "sensor_noise_scale": 3.0}`, two laps) maps 203 landmarks
-  for 203 cones at 3.2 cm and finishes with no penalty.
+  for 203 cones at 4.6 cm and finishes with no penalty.
 - **Duplicate landmarks on the longest track** (estimation, the same fix). gen6, seed 2 mapped
-  224 landmarks for 216 cones at 58 cm RMS; it now maps 216 at 2.1 cm, and no baseline run has
+  224 landmarks for 216 cones at 58 cm RMS; it now maps 216 at 3.5 cm, and no baseline run has
   a duplicate. Config: `{"track": {"seed": 6}, "seed": 2}`.
 
 ## Limitations

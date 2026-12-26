@@ -194,8 +194,9 @@ VehicleModel::Evaluation VehicleModel::evaluate(const Vector& x) const {
     }
 
     // Normal loads, and the longitudinal force each axle can carry. The load transfer depends on
-    // the traction-limited forces, which depend on the loads: one fixed-point pass settles it to
-    // well under a newton.
+    // the traction-limited forces, which depend on the loads. One fixed-point pass is exact while
+    // neither axle is traction-limited; under saturated braking the total force stays within about
+    // 80 N (2 %) at the nominal grip.
     const double v_air = std::max(vx, 0.0);
     const double downforce = p.downforce(v_air);
     const double static_front =

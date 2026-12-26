@@ -32,7 +32,7 @@ without a color, 2 clutter landmarks per 100 m. Worst case: 15 cm, 20%, 10%, 50%
 | Mean distance from the true centerline | 0.11 m | 0.19 m | 0.11 m |
 | A path's largest distance from it, 95th percentile | 0.54 m | 1.59 m | 0.65 m |
 | Mean path length | 18.3 m | 16.1 m | 22.4 m |
-| `plan()` latency p50 / p99 / max (budget p99 10 ms) | 39 / 97 / 111 us | 36 / 93 / 115 us | 51 / 101 / 108 us |
+| `plan()` latency p50 / p99 / max (budget p99 10 ms) | 40 / 100 / 124 us | 36 / 94 / 113 us | 51 / 100 / 107 us |
 
 Before the start search beyond 6 m and the 1 m cone clearance, nominal and worst-case maps
 found a path in 98.8% and 93.1% of the plans, 97.6% and 89.9% of all plans inside. Before the

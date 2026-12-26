@@ -195,7 +195,7 @@ the simulator computes.
    the speed at the car, not the dip ahead of it); the MPC's lap 1 is now 0.2 s behind
    Stanley's. On the open-loop evaluation below the paths are as long and slightly more often
    inside the track. At four times the sensor noise, over 44 ten-lap runs (11 tracks, 4
-   seeds), the mean score fell from 252.31 to 251.29 s; the runs knocked 9 cones, against 4
+   seeds; the code of 2026-11-24), the mean score fell from 252.31 to 251.29 s; the runs knocked 9 cones, against 4
    before and 6 with the planner of the previous version, all of them in racing laps, where the
    map and localization error of that noise (0.1-0.4 m at the hits) decides them, none while
    exploring.
@@ -248,7 +248,7 @@ is *inside* when every point of it is between the true cone lines. On 20 generat
 | Mean distance from the true centerline | 0.11 m | 0.19 m | 0.11 m |
 | A path's largest distance from it, 95th percentile | 0.54 m | 1.59 m | 0.65 m |
 | Mean path length | 18.3 m | 16.1 m | 22.4 m |
-| `plan()` latency p50 / p99 / max | 39 / 97 / 111 us | 36 / 93 / 115 us | 51 / 101 / 108 us |
+| `plan()` latency p50 / p99 / max | 40 / 100 / 124 us | 36 / 94 / 113 us | 51 / 100 / 107 us |
 
 Before the wider start and the clearance, 98.8% (nominal) and 93.1% (worst case) of the plans
 found a path, and 97.6% and 89.9% of all plans were inside. The wider start finds paths where
@@ -261,7 +261,7 @@ the paths were 16.4, 14.3 and 20.2 m long. Charged per meter but with the straig
 the car to the first midpoint fitted as data (before the free start), 98.3%, 93.7% and 98.1%
 of all plans were inside.
 
-The latency is well inside the 10 ms budget: p99 under 0.1 ms on this run, 0.2 ms with the
+The latency is well inside the 10 ms budget: p99 at most 0.1 ms on this run, 0.2 ms with the
 machine shared with other jobs, 1.0 ms on the busiest. Triangulating 40-80 cones and a beam of
 12 over at most 24 edges is little work.
 
@@ -275,7 +275,7 @@ usually on the outside of a curve, leaves no edge that spans the track (no path:
 brakes on its previous path and the next scan, 100 ms later, usually fills the gap); and a
 wrongly colored or clutter landmark at the frontier pulls the last meters of a path out of the
 track (the car stops before them, and replans long before it gets there). The worst single
-plan of the worst-case level ran 14 m off, onto a neighboring part of the track.
+plan of the worst-case level ran 25 m off (14 m before the curvature was charged per meter).
 
 ### In closed loop with noisy perception
 

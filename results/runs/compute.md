@@ -4,7 +4,7 @@ Measured at commit f8037da, after the evaluation's sweeps, with nothing else run
 machine (load average 1.2 at the start). The full stack (`apex_runner_bench`) and the
 exploration planner were measured again at commit 8e568dc, after the planner's changes, the
 machine otherwise idle (load average 1.6); the other modules' benchmarks are those of f8037da,
-their code unchanged since. The machine is an Apple M4 (4 performance and 6 efficiency cores,
+their code unchanged between those two commits. Later fixes have not been timed. The machine is an Apple M4 (4 performance and 6 efficiency cores,
 16 GB), macOS 27.0.1, Apple clang 21.0.0, the Release preset (`-O3 -DNDEBUG`). The programs ran
 one after the other, each once, in 1 min 41 s in all; each is single-threaded except the
 scaling part of `apex_runner_bench`. Times are wall-clock per call (`Stopwatch` and
@@ -56,8 +56,8 @@ Every module is within its budget at p99; the tightest is the MPC, at 358 µs ag
   p99 12 µs, max 0.52 ms; a LiDAR scan (57 664 rays) p50 0.47 ms; a camera frame 5 µs; a vehicle
   model step 0.35 µs.
 
-**Full stack**: `apex_runner_bench`, three laps with the MPC on each reference layout (87 to
-97 s simulated per run), the highest p50 and p99 of the three runs; the raceline is optimized
+**Full stack**: `apex_runner_bench`, three laps with the MPC on each reference layout (83 to
+95 s simulated per run), the highest p50 and p99 of the three runs; the raceline is optimized
 once per run.
 
 | Layout | Real-time factor | Simulator tick (mean) | Perception p50 / p99 | Cone update p50 / p99 | Exploration p50 / p99 | MPC p50 / p99 | Whole scan p50 / p99 |
@@ -68,7 +68,7 @@ once per run.
 
 A whole scan (perception, estimation and planning together) costs at most 0.9 ms against the
 LiDAR's 100 ms period, and a whole control step 358 µs against 20 ms. In the stack a cone update
-carries about 19 observations (15 790 in 842 scans on technical) against 8.7 in the estimation
+carries about 19 observations (15 583 in 832 scans on technical) against 8.7 in the estimation
 benchmark: the likely reason its p99 is higher at a similar map size.
 The sweep pool runs the three layouts in 6.32 s on one thread, 4.14 s on two (1.53×, with three
 runs for two threads) and 2.26 s on three (2.79×). At f8037da, before lap 1 got faster, the
@@ -86,7 +86,7 @@ once: their p99 are 1.8 to 2.2 times those above, and are not used.
 | sim | world 165× real time, tick p99 12 µs; LiDAR scan p50 0.47 ms; vehicle step 0.35 µs; camera frame p50 5 µs | 42.7×, 1.09 ms; 1.54 ms; 1.2 µs; 15 µs (results/sim/bench.json) | 3 to 4 times slower in the file, recorded at a load average of about 130 (results/sim/README.md) |
 | perception | `on_lidar` 198 / 244 µs, max 310 µs | 215 / 484 µs, max 1 154 µs (results/perception/summary.md) | p99 twice as high in the file, recorded with five other workers running (docs/perception.md) |
 | estimation | update at 200-250 landmarks 294 / 423 µs; prediction 0.2 µs | 296 / 426 µs; 0.2 µs (results/estimation/latency.json) | none |
-| planning, exploration | 40 / 101 µs | 39 / 97 µs (results/planning/exploration.json) | none |
+| planning, exploration | 40 / 101 µs | 40 / 100 µs (results/planning/exploration.json) | none |
 | planning, raceline | 22 ms p50, 50 ms max | 32 ms, 97 ms (results/planning/raceline.json) | 1.5 to 2 times slower in the file, measured on a shared machine (results/planning/README.md) |
 | planning, QP | raceline QPs, median: 7.0 ms, OSQP 99 ms | 10.0 ms, 129 ms (results/planning/qp.json) | 1.4 times slower in the file; the same ratio to OSQP |
 | control, closed loop | MPC 253 / 325 µs; Stanley 6.9 / 7.3 µs; pure pursuit 13.2 / 14.5 µs | 263 / 579 µs; 9.9 / 14.0 µs; 22.8 / 34.1 µs (results/control/closed_loop.md) | p99 up to 1.8 times higher in the file, and Stanley's and pure pursuit's p50 1.4 to 1.7 times |
