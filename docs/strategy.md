@@ -294,21 +294,24 @@ feasible) and the `T` axis the nearer node. (Rounding `R` up between feasible no
 first implementation, is conservative per lap but the rounding compounds over nine laps; a test
 caught it.) The lap simulator is called once per
 `(T node, action)`, both axles at the node's temperature keeping the start's front-rear offset,
-because lap time and energy do not depend on `R` (SoC changes `V_oc` and so `I^2 R`, under 1 %
-over a lap) and wear is frozen at the start's value (under 1 % of grip over ten laps). Both hold
-for a plan of about ten laps from a SoC well above the floor on tyres with the default
-`wear_energy`. They do not hold for a replan from a battery near its floor (the outlet power limit
-falls with SoC through the current limit, so later laps' SoC use is under-predicted), for a long
-stint, or for a much smaller `wear_energy`. There the table's plan is less good, not unsafe:
-the forward extraction predicts each lap exactly from the state reached. The table is shared by
-every `lambda`.
+because lap time and energy hardly depend on `R` and wear is frozen at the start's value (under
+1 % of grip over ten laps with the default `wear_energy`). A lap's SoC use does depend on the
+SoC: in the lap model, a lap of `mixed` at (0.55, 80 kW, full regen) takes 0.060 of a 700 Wh pack
+when full and 0.082 at SoC 0.2, because the voltage falls. Its cell energy grew by only 5 % (48.3 to 50.9 Wh), so the SoC constraint is tracked as
+the cells' energy above the floor, which is exact because `V_oc` is linear in SoC. (The first
+version tracked SoC itself with the start's use per lap; on small packs it spent too much early
+and left no feasible last lap.) The table is shared by every `lambda`.
 
 **Extraction.** The policy is not read off the grid: from the true start, every action of the
 lap is predicted exactly from the state reached, and the feasible one with the least
 `c_k + V_{k+1}(x')` is taken (with no finite value, the feasible one using the least resource;
-with none feasible, the least energy, and the plan says it is infeasible). So every constraint is
-checked exactly along the plan, and the grid's approximation can cost optimality but never
-feasibility.
+with none feasible, the least energy, then the least grip, and the plan says it is infeasible). So
+every constraint is checked exactly along the plan. If the approximations of the table still lead
+to an infeasible plan, the best constant action of section 4.3 replaces it when that one is
+feasible: they can cost optimality, but never a finish that a constant pace would reach. In the
+lap model, on the oval with packs of 1.02 to 2 times the least a 3, 4 or 9 lap run needs, the plan
+was from 3 % faster to 0.1 % slower than the best constant action (default grid); with only 12
+actions, up to 1.6 % slower.
 
 Measured cost (release build, Apple M4 laptop, niced, default grid of 75 actions, one of the
 reference racelines of 316-472 m): 1.3-1.8 s for one solve (2250 lap simulations for the table
@@ -578,8 +581,8 @@ checked with `uptime` before each batch, release build. No sweeps, no
 
 About 22 ten-lap runs. Each table reports: total time, per-lap times, cones (penalty time),
 energy (meter, Wh), SoC at the end, maximum tyre temperature, trackdrive points against the
-stated `Tmin`, points slope, and in S2 hypothetical efficiency points. Every number in the
-README and in commit messages comes from these files under `results/strategy/`.
+stated `Tmin`, points slope, and in S2 hypothetical efficiency points. Every closed-loop result
+in the README and in section 10 comes from these files under `results/strategy/`.
 
 ## 9. Implementation plan
 

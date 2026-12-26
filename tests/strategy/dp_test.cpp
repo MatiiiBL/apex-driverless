@@ -144,6 +144,96 @@ TEST(Dp, ReportsAnInfeasibleBudget) {
     for (const PlannedLap& l : plan.laps) EXPECT_DOUBLE_EQ(l.action.power_cap, 40e3);
 }
 
+// Laps that cost far more charge on an emptier pack, which the lap table (predicted at the start's
+// charge) cannot see: the DP alone overspends early. It falls back to the constant plan.
+TEST(Dp, FallsBackToAFeasibleConstantPlan) {
+    StrategyConfig config = toy_config();
+    config.models.battery.enabled = true;
+    config.models.battery.capacity_wh = 1000.0;
+    const LapFunction lap = [&config](const PowertrainState& s, const LapAction& a) {
+        LapOutcome o = toy_lap(s, a, false);
+        const double use = o.energy_wh * (s.soc < 0.6 ? 2.0 : 1.0);
+        o.end.e_cell_wh = s.e_cell_wh + use;
+        o.end.soc = s.soc - use / config.models.battery.capacity_wh;
+        return o;
+    };
+    // Six laps: 60 Wh each leaves 0.64, 100 Wh each ends below the floor.
+    config.soc_floor = 0.36;
+    const PlanStart start = toy_start(6);
+    const Plan constant = constant_baseline(lap, config, start, 0.0);
+    ASSERT_TRUE(constant.feasible);
+    const Plan plan = solve_dp(lap, config, start, 0.0);
+    EXPECT_TRUE(plan.feasible);
+    EXPECT_LE(plan.cost, constant.cost + 1e-9);
+}
+
+// A prediction that is not a number is never feasible, and never the least energy.
+TEST(Dp, NonFinitePredictionsAreInfeasible) {
+    StrategyConfig config = toy_config();
+    config.models.battery.enabled = true;
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const LapFunction lap = [nan](const PowertrainState& s, const LapAction& a) {
+        LapOutcome o = toy_lap(s, a, false);
+        o.end.soc = nan;
+        if (a.grip_factor < 0.65 && a.power_cap < 60e3) o.end.e_meter_wh = nan;
+        return o;
+    };
+    EXPECT_FALSE(solve_dp(lap, config, toy_start(2), 0.0).feasible);
+    const Plan constant = constant_baseline(lap, config, toy_start(2), 0.0);
+    EXPECT_FALSE(constant.feasible);
+    EXPECT_TRUE(std::isfinite(constant.energy_wh));
+
+    // The constraints on the tyres, with a charge that is fine.
+    for (double LapOutcome::* field : {&LapOutcome::max_t_tyre, &LapOutcome::utilisation}) {
+        const LapFunction tyres = [nan, field](const PowertrainState& s, const LapAction& a) {
+            LapOutcome o = toy_lap(s, a, false);
+            o.*field = nan;
+            return o;
+        };
+        EXPECT_FALSE(solve_dp(tyres, toy_config(), toy_start(2), 0.0).feasible);
+        EXPECT_FALSE(constant_baseline(tyres, toy_config(), toy_start(2), 0.0).feasible);
+    }
+    // The lap model's running maxima skip a temperature that stops being a number mid-lap: only
+    // the state at the lap's end shows it.
+    const LapFunction melted = [nan](const PowertrainState& s, const LapAction& a) {
+        LapOutcome o = toy_lap(s, a, false);
+        o.end.t_tyre = {nan, nan};
+        o.max_t_tyre = 60.0;
+        return o;
+    };
+    EXPECT_FALSE(solve_dp(melted, toy_config(), toy_start(2), 0.0).feasible);
+    EXPECT_FALSE(constant_baseline(melted, toy_config(), toy_start(2), 0.0).feasible);
+}
+
+// With only the tyre model on every plan uses no energy. When none is feasible, the constant
+// fallback is the action that asks least of the tyres, whatever the grid's order.
+TEST(ConstantBaseline, FallsBackToTheGentlestActionOnEqualEnergy) {
+    StrategyConfig config = toy_config();
+    config.grid.grip_factor = {0.7, 0.6};
+    config.grip_utilisation_max = 0.5;
+    const LapFunction lap = [](const PowertrainState& s, const LapAction& a) {
+        LapOutcome o = toy_lap(s, a, false);
+        o.energy_wh = 0.0;
+        o.end.e_meter_wh = s.e_meter_wh;
+        o.utilisation = a.grip_factor;
+        return o;
+    };
+    const Plan constant = constant_baseline(lap, config, toy_start(3), 0.0);
+    EXPECT_FALSE(constant.feasible);
+    ASSERT_FALSE(constant.laps.empty());
+    EXPECT_DOUBLE_EQ(constant.laps[0].action.grip_factor, 0.6);
+
+    // An unknown grip use is not the gentlest.
+    const LapFunction unknown = [&lap](const PowertrainState& s, const LapAction& a) {
+        LapOutcome o = lap(s, a);
+        if (a.grip_factor > 0.65) o.utilisation = std::numeric_limits<double>::quiet_NaN();
+        return o;
+    };
+    const Plan known = constant_baseline(unknown, config, toy_start(3), 0.0);
+    ASSERT_FALSE(known.laps.empty());
+    EXPECT_DOUBLE_EQ(known.laps[0].action.grip_factor, 0.6);
+}
+
 TEST(Dp, NoLapsLeftGivesAnEmptyPlan) {
     const LapFunction lap = [](const PowertrainState& s, const LapAction& a) {
         return toy_lap(s, a, false);
@@ -245,6 +335,73 @@ TEST(DpOnLapModel, RespectsTheSocFloorAndTheTyreLimit) {
     const Plan constant = constant_baseline(lap, config, start, 0.0);
     if (constant.feasible) {
         EXPECT_LE(plan.cost, constant.cost * 1.005);
+    }
+}
+
+// The state of charge falls faster as the pack empties (its voltage drops), so the charge a lap
+// takes at the start understates what the last ones take. A plan must still exist whenever a
+// constant action finishes.
+TEST(DpOnLapModel, FeasibleWheneverAConstantActionIs) {
+    StrategyConfig config = real_config();
+    config.grid.grip_factor = {0.55, 0.65, 0.75};
+    config.grid.temp_bins = 12;
+    config.grid.energy_bins = 50;
+    int constant_feasible = 0;
+    for (const int laps : {4, 9}) {
+        const Plan frugal =
+            rollout(make_lap_function(oval(), VehicleParams{}, config), config,
+                    real_start(config, laps, 40.0),
+                    std::vector<LapAction>(static_cast<std::size_t>(laps),
+                                           {.grip_factor = 0.55, .power_cap = 40e3, .regen = 1.0}),
+                    0.0);
+        const double needed = frugal.laps.back().predicted.end.e_cell_wh / (1.0 - config.soc_floor);
+        for (const double margin : {1.02, 1.06, 1.1, 1.2, 1.3, 1.5}) {
+            StrategyConfig small = config;
+            small.models.battery.capacity_wh = margin * needed;
+            const LapFunction lap = make_lap_function(oval(), VehicleParams{}, small);
+            const PlanStart start = real_start(small, laps, 40.0);
+            const Plan constant = constant_baseline(lap, small, start, 0.0);
+            const Plan plan = solve_dp(lap, small, start, 0.0);
+            if (!constant.feasible) continue;
+            ++constant_feasible;
+            EXPECT_TRUE(plan.feasible)
+                << laps << " laps, " << margin << ": ends at " << plan.soc_end;
+        }
+    }
+    EXPECT_GE(constant_feasible, 8);
+}
+
+// With only the tyre model on every action uses the same energy, none: when no action is
+// feasible, the fallback is the one that asks least of the tyres, not the fastest.
+TEST(DpOnLapModel, InfeasibleOnColdTyresTakesTheGentlestAction) {
+    StrategyConfig config = real_config();
+    config.models.battery.enabled = false;
+    config.grip_utilisation_max = 0.5;
+    const LapFunction lap = make_lap_function(oval(), VehicleParams{}, config);
+    const Plan plan = solve_dp(lap, config, real_start(config, 3, 25.0), 0.0);
+    EXPECT_FALSE(plan.feasible);
+    ASSERT_EQ(plan.laps.size(), 3u);
+    for (const PlannedLap& l : plan.laps) EXPECT_DOUBLE_EQ(l.action.grip_factor, 0.6);
+}
+
+// A pack far too small for the laps: the plan is infeasible, its predictions stay finite, and it
+// uses the least energy to the end.
+TEST(DpOnLapModel, OverdrawnPackKeepsToTheLeastEnergy) {
+    StrategyConfig config = real_config();
+    config.grid.temp_bins = 8;
+    for (const double capacity : {10.0, 20.0, 35.0, 60.0}) {
+        config.models.battery.capacity_wh = capacity;
+        const LapFunction lap = make_lap_function(oval(), VehicleParams{}, config);
+        const PlanStart start = real_start(config, 9, 40.0);
+        for (const Plan& plan :
+             {solve_dp(lap, config, start, 0.0), constant_baseline(lap, config, start, 0.0)}) {
+            EXPECT_FALSE(plan.feasible) << capacity;
+            for (const PlannedLap& l : plan.laps) {
+                EXPECT_TRUE(std::isfinite(l.predicted.end.soc)) << capacity << " lap " << l.lap;
+                EXPECT_DOUBLE_EQ(l.action.power_cap, 40e3) << capacity << " lap " << l.lap;
+                EXPECT_DOUBLE_EQ(l.action.regen, 1.0) << capacity << " lap " << l.lap;
+            }
+        }
     }
 }
 
