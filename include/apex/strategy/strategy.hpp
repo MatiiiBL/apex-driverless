@@ -69,6 +69,10 @@ struct StrategyConfig {
     double max_speed = 30.0;  // the raceline profile's speed cap (m/s)
 };
 
+// Throws std::invalid_argument for a config the planner cannot use (an empty grid, a limit out of
+// range). A strategy that is off need not pass.
+void validate(const StrategyConfig& config);
+
 // Every action of the grid, grip factor slowest-varying, regen fastest.
 [[nodiscard]] std::vector<LapAction> grid_actions(const ActionGrid& grid);
 

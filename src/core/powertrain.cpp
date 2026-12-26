@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
+#include <string>
 
 #include <nlohmann/json.hpp>
 
@@ -14,7 +16,43 @@ using nlohmann::json;
 namespace {
 constexpr double kSecondsPerHour = 3600.0;
 constexpr double kRegenMeterFactor = 0.9;  // FS Rules 2026, D 7.9.5
+
+bool positive(double v) {
+    return std::isfinite(v) && v > 0.0;
+}
+
+void require(bool ok, std::string_view where, const char* what) {
+    if (!ok) throw std::invalid_argument(std::string(where) + ": " + what);
+}
 }  // namespace
+
+void validate(const TyreThermalParams& t, std::string_view where) {
+    if (!t.enabled) return;
+    require(positive(t.heat_capacity) && positive(t.area) && positive(t.wear_energy) &&
+                positive(t.window_half) && positive(t.slip_peak),
+            where, "tyre heat_capacity, area, wear_energy, window_half and slip_peak must be > 0");
+    require(std::isfinite(t.t_ambient) && std::isfinite(t.t_initial) && std::isfinite(t.t_opt),
+            where, "tyre temperatures must be finite");
+    require(t.h0 >= 0.0 && t.h1 >= 0.0 && t.heat_share >= 0.0 && t.heat_share <= 1.0, where,
+            "tyre h0, h1 must be >= 0 and heat_share in [0, 1]");
+    require(t.grip_floor > 0.0 && t.grip_floor <= 1.0 && t.k_temp >= 0.0 && t.k_wear >= 0.0 &&
+                t.k_wear < 1.0,
+            where, "tyre grip_floor must be in (0, 1], k_temp >= 0 and k_wear in [0, 1)");
+}
+
+void validate(const BatteryParams& b, std::string_view where) {
+    if (!b.enabled) return;
+    require(
+        positive(b.eta_drive) && b.eta_drive <= 1.0 && positive(b.eta_regen) && b.eta_regen <= 1.0,
+        where, "battery efficiencies must be in (0, 1]");
+    require(positive(b.max_power_out) && positive(b.max_current) && b.max_regen_power >= 0.0 &&
+                b.max_regen_force >= 0.0,
+            where, "battery power and current limits must be positive");
+    require(b.cells_series > 0 && positive(b.v_cell_min) && b.v_cell_max > b.v_cell_min, where,
+            "battery needs cells_series > 0 and 0 < v_cell_min < v_cell_max");
+    require(positive(b.capacity_wh) && b.resistance >= 0.0, where, "battery capacity must be > 0");
+    require(b.soc_initial > 0.0 && b.soc_initial <= 1.0, where, "battery soc_initial in (0, 1]");
+}
 
 double sliding_power(const AxleLoad& axle, double speed, double slip_peak) {
     if (!(axle.fz > 0.0) || !(axle.mu > 0.0)) return 0.0;

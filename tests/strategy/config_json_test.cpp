@@ -1,4 +1,6 @@
+#include <cstddef>
 #include <stdexcept>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
@@ -83,6 +85,42 @@ TEST(StrategyJson, ModelParamsRoundTrip) {
     EXPECT_EQ(json(json(battery).get<BatteryParams>()), json(battery));
     const LapAction action{.grip_factor = 0.6, .power_cap = 5e4, .regen = 0.5};
     EXPECT_EQ(json(action).get<LapAction>(), action);
+}
+
+// Each of these used to throw (or plan nonsense) only once lap 1 was over.
+TEST(StrategyConfigValidation, RejectsWhatThePlannerCannotUse) {
+    EXPECT_NO_THROW(validate(StrategyConfig{}));
+    const std::vector<void (*)(StrategyConfig&)> bad = {
+        [](StrategyConfig& c) { c.grid.grip_factor.clear(); },
+        [](StrategyConfig& c) { c.grid.grip_factor = {0.0, 0.6}; },
+        [](StrategyConfig& c) { c.grid.power_cap_kw.clear(); },
+        [](StrategyConfig& c) { c.grid.power_cap_kw = {-10.0}; },
+        [](StrategyConfig& c) { c.grid.regen.clear(); },
+        [](StrategyConfig& c) { c.grid.temp_bins = static_cast<std::size_t>(-1); },
+        [](StrategyConfig& c) { c.grid.temp_grid_max = 20.0; },
+        [](StrategyConfig& c) { c.max_speed = 0.0; },
+        [](StrategyConfig& c) { c.grip_utilisation_max = 0.0; },
+        [](StrategyConfig& c) { c.soc_floor = 1.0; },
+        [](StrategyConfig& c) { c.energy_budget_wh = -5.0; },
+        [](StrategyConfig& c) { c.lambda = -1.0; },
+        [](StrategyConfig& c) {
+            c.scenario = Scenario::energy_limited;
+            c.lambda_sweep.clear();
+        },
+        [](StrategyConfig& c) {
+            c.models.battery.enabled = true;
+            c.models.battery.capacity_wh = 0.0;
+        },
+    };
+    for (std::size_t i = 0; i < bad.size(); ++i) {
+        StrategyConfig c;
+        bad[i](c);
+        EXPECT_THROW(validate(c), std::invalid_argument) << "case " << i;
+    }
+    // A trackdrive plan and a fixed lambda do not use the sweep.
+    StrategyConfig unused;
+    unused.lambda_sweep.clear();
+    EXPECT_NO_THROW(validate(unused));
 }
 
 TEST(StrategyJson, ModeNames) {

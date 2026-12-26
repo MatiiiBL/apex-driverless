@@ -66,8 +66,8 @@ std::vector<std::int32_t> mapped_truth_ids(const ConeMap& map) {
     return result;
 }
 
-// The configs used only mid-run (lap 1's track model and raceline, the stop) are checked here too:
-// control() must not throw (docs/design.md, "Errors").
+// The configs used only mid-run (lap 1's track model and raceline, the strategy, the stop) are
+// checked here too: control() must not throw (docs/design.md, "Errors").
 const StackConfig& validated(const StackConfig& c, const VehicleParams& nominal) {
     if (!(c.hold_brake >= 0.0) || !(c.emergency_brake > 0.0) || !(c.driven_path_spacing > 0.0)) {
         throw std::invalid_argument("stack: decelerations and spacings must be positive");
@@ -76,6 +76,7 @@ const StackConfig& validated(const StackConfig& c, const VehicleParams& nominal)
     planning::validate(c.raceline);
     (void)planning::GgvEnvelope(nominal, c.raceline.speed);
     (void)planning::GgvEnvelope(nominal, c.stop_profile);
+    if (c.strategy.mode != strategy::StrategyMode::off) strategy::validate(c.strategy);
     return c;
 }
 

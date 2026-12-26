@@ -68,36 +68,8 @@ double axle_sliding_power(double fx, double fy, double fz, double alpha, double 
 }  // namespace
 
 void validate_powertrain_truth(const PowertrainTruthConfig& c) {
-    const auto require = [](bool ok, const char* what) {
-        if (!ok) throw std::invalid_argument(std::string("truth_models: ") + what);
-    };
-    const auto positive = [](double v) { return std::isfinite(v) && v > 0.0; };
-    if (c.tyre.enabled) {
-        const TyreThermalParams& t = c.tyre;
-        require(positive(t.heat_capacity) && positive(t.area) && positive(t.wear_energy) &&
-                    positive(t.window_half) && positive(t.slip_peak),
-                "tyre heat_capacity, area, wear_energy, window_half and slip_peak must be > 0");
-        require(std::isfinite(t.t_ambient) && std::isfinite(t.t_initial) && std::isfinite(t.t_opt),
-                "tyre temperatures must be finite");
-        require(t.h0 >= 0.0 && t.h1 >= 0.0 && t.heat_share >= 0.0 && t.heat_share <= 1.0,
-                "tyre h0, h1 must be >= 0 and heat_share in [0, 1]");
-        require(t.grip_floor > 0.0 && t.grip_floor <= 1.0 && t.k_temp >= 0.0 && t.k_wear >= 0.0 &&
-                    t.k_wear < 1.0,
-                "tyre grip_floor must be in (0, 1], k_temp >= 0 and k_wear in [0, 1)");
-    }
-    if (c.battery.enabled) {
-        const BatteryParams& b = c.battery;
-        require(positive(b.eta_drive) && b.eta_drive <= 1.0 && positive(b.eta_regen) &&
-                    b.eta_regen <= 1.0,
-                "battery efficiencies must be in (0, 1]");
-        require(positive(b.max_power_out) && positive(b.max_current) && b.max_regen_power >= 0.0 &&
-                    b.max_regen_force >= 0.0,
-                "battery power and current limits must be positive");
-        require(b.cells_series > 0 && positive(b.v_cell_min) && b.v_cell_max > b.v_cell_min,
-                "battery needs cells_series > 0 and 0 < v_cell_min < v_cell_max");
-        require(positive(b.capacity_wh) && b.resistance >= 0.0, "battery capacity must be > 0");
-        require(b.soc_initial > 0.0 && b.soc_initial <= 1.0, "battery soc_initial in (0, 1]");
-    }
+    validate(c.tyre, "truth_models");
+    validate(c.battery, "truth_models");
 }
 
 struct World::Impl {

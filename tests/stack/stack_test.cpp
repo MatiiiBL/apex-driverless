@@ -181,6 +181,12 @@ TEST(Stack, RejectsInvalidBrakesAndPathSpacing) {
     c = {};
     c.exploration.speed.grip_factor = 0.0;
     EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
+    // A strategy's config is used when lap 1 closes; one that is off is not used at all.
+    c = {};
+    c.strategy.grid.grip_factor.clear();
+    EXPECT_NO_THROW(Stack(c, VehicleParams{}, SensorRig{}, start));
+    c.strategy.mode = strategy::StrategyMode::plan;
+    EXPECT_THROW(Stack(c, VehicleParams{}, SensorRig{}, start), std::invalid_argument);
     // Holding no brake at rest is allowed.
     c = {};
     c.hold_brake = 0.0;

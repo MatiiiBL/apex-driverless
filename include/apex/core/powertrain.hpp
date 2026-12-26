@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <string_view>
 
 #include <nlohmann/json_fwd.hpp>
 
@@ -79,6 +80,10 @@ struct BatteryParams {
     double resistance = 0.25;   // ohm, whole pack
     double soc_initial = 1.0;
 };
+
+// Throw std::invalid_argument, naming `where`, if an enabled model's parameters are out of range.
+void validate(const TyreThermalParams& p, std::string_view where);
+void validate(const BatteryParams& p, std::string_view where);
 
 // Per-axle forces at the contact patch and the speed, from which sliding power follows.
 struct AxleLoad {
