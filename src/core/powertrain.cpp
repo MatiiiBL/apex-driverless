@@ -49,7 +49,7 @@ double grip_scale(const TyreThermalParams& p, double t, double wear) {
 }
 
 double open_circuit_voltage(const BatteryParams& p, double soc) {
-    return p.cells_series * (p.v_cell_min + (p.v_cell_max - p.v_cell_min) * soc);
+    return p.cells_series * (p.v_cell_min + (p.v_cell_max - p.v_cell_min) * std::max(soc, 0.0));
 }
 
 double battery_charge(const BatteryParams& p) {
@@ -60,15 +60,19 @@ double battery_charge(const BatteryParams& p) {
 double battery_current(const BatteryParams& p, double soc, double p_out) {
     const double v = open_circuit_voltage(p, soc);
     if (!(p.resistance > 0.0)) return p_out / v;
-    const double discriminant = std::max(0.0, v * v - 4.0 * p.resistance * p_out);
+    const double power = std::min(p_out, v * v / (4.0 * p.resistance));
+    const double discriminant = std::max(0.0, v * v - 4.0 * p.resistance * power);
     // (V - sqrt(D)) / (2R) rewritten as 2 P / (V + sqrt(D)): no cancellation at small P.
-    return 2.0 * p_out / (v + std::sqrt(discriminant));
+    return 2.0 * power / (v + std::sqrt(discriminant));
 }
 
 double max_outlet_power(const BatteryParams& p, double soc, double power_cap) {
     if (!p.enabled) return power_cap;
     const double v = open_circuit_voltage(p, soc);
-    const double at_max_current = v * p.max_current - p.resistance * p.max_current * p.max_current;
+    // The outlet power V I - R I^2 grows with the current only up to V / (2 R).
+    const double current =
+        p.resistance > 0.0 ? std::min(p.max_current, v / (2.0 * p.resistance)) : p.max_current;
+    const double at_max_current = v * current - p.resistance * current * current;
     return std::max(0.0, std::min({power_cap, p.max_power_out, at_max_current}));
 }
 

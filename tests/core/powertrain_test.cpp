@@ -193,6 +193,42 @@ TEST(Battery, OutletPowerIsCapped) {
     EXPECT_DOUBLE_EQ(drive_force_limit({}, 1.0, 50e3, 20.0), 50e3 / 20.0);
 }
 
+// Beyond V^2 / (4 R) the pack cannot deliver the power asked: the current stays at V / (2 R).
+TEST(Battery, CurrentBeyondThePeakPowerIsThePeaks) {
+    const BatteryParams b = battery_on();
+    const double v = open_circuit_voltage(b, 0.0);
+    const double peak = v * v / (4.0 * b.resistance);
+    for (const double share : {1.0, 1.2, 3.0}) {
+        EXPECT_NEAR(battery_current(b, 0.0, share * peak), v / (2.0 * b.resistance), 1e-9) << share;
+    }
+}
+
+// With a resistance so high that the peak comes before max_current, the limit is the peak, not
+// the smaller power at max_current.
+TEST(Battery, OutletPowerOfAHighResistancePackIsItsPeak) {
+    BatteryParams b = battery_on();
+    for (const double resistance : {0.8, 1.2}) {
+        b.resistance = resistance;
+        const double v = open_circuit_voltage(b, 0.0);
+        EXPECT_NEAR(max_outlet_power(b, 0.0, 80e3), v * v / (4.0 * resistance), 1e-6);
+    }
+}
+
+// Overdrawn (a plan the pack cannot finish), the state of charge keeps falling and stays finite.
+TEST(Battery, BelowEmptyTheChargeKeepsFalling) {
+    BatteryParams b = battery_on();
+    b.capacity_wh = 50.0;
+    PowertrainState s = initial_powertrain_state({}, b);
+    double last = s.soc;
+    for (int i = 0; i < 2000; ++i) {
+        step_powertrain({}, b, s, {.speed = 15.0, .p_out = 40e3}, 0.1);
+        ASSERT_LT(s.soc, last) << i;
+        last = s.soc;
+    }
+    EXPECT_LT(s.soc, -10.0);
+    EXPECT_TRUE(std::isfinite(s.e_cell_wh));
+}
+
 TEST(Battery, RegenForceLimits) {
     const BatteryParams b = battery_on();
     EXPECT_DOUBLE_EQ(regen_force(b, 0.0, 2000.0, 10.0), 0.0);

@@ -125,6 +125,7 @@ struct PowertrainInputs {
 
 // ---- Battery ----
 
+// Below SoC 0 (a plan the pack cannot finish) it stays at the empty pack's voltage.
 [[nodiscard]] double open_circuit_voltage(const BatteryParams& p, double soc);
 // Charge between SoC 0 and 1 (A s).
 [[nodiscard]] double battery_charge(const BatteryParams& p);
@@ -132,8 +133,8 @@ struct PowertrainInputs {
 // R I^2 - V_oc I + P_out = 0. Beyond the pack's maximum power V_oc^2 / (4 R) it returns the
 // current at that maximum.
 [[nodiscard]] double battery_current(const BatteryParams& p, double soc, double p_out);
-// The largest outlet power allowed when driving: min(power_cap, max_power_out) and the power at
-// max_current. Without the battery model, power_cap alone.
+// The largest outlet power allowed when driving: min(power_cap, max_power_out) and the most the
+// pack delivers within max_current. Without the battery model, power_cap alone.
 [[nodiscard]] double max_outlet_power(const BatteryParams& p, double soc, double power_cap);
 // The largest mechanical drive force at speed v (N): eta_drive max_outlet_power / v.
 [[nodiscard]] double drive_force_limit(const BatteryParams& p, double soc, double power_cap,
